@@ -128,6 +128,14 @@
   #lb{position:fixed;inset:0;background:rgba(0,0,0,.9);z-index:60;display:none;align-items:center;justify-content:center;padding:12px}
   #lb.on{display:flex}
   #lb img{max-width:100%;max-height:100%;object-fit:contain}
+  #lb.closing{display:flex;background:transparent;pointer-events:auto}
+  #lb.closing img,#lb.closing .lbx{display:none}
+  #lb .lbx{position:absolute;top:14px;right:14px;width:44px;height:44px;border-radius:50%;border:none;background:rgba(255,255,255,.18);color:#fff;font-size:20px;cursor:pointer}
+  #picksheet{position:fixed;inset:0;z-index:70;display:none;background:rgba(0,0,0,.4);align-items:flex-end;justify-content:center}
+  #picksheet.on{display:flex}
+  #picksheet .ps{width:min(480px,100%);background:#fff;border-radius:14px 14px 0 0;padding:12px 12px calc(12px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:8px}
+  #picksheet button{font-family:inherit;font-size:16px;font-weight:700;min-height:52px;border:1px solid var(--grid);border-radius:10px;background:#fff;color:var(--ink);cursor:pointer}
+  #picksheet .psx{font-weight:400;color:var(--ink-soft)}
   .notebtn{border:1px solid rgba(0,0,0,.2);background:rgba(255,255,255,.65);border-radius:3px;padding:4px 9px;font-family:inherit;font-size:12px;color:var(--ink-soft);cursor:pointer}
   .notebtn:active{background:rgba(0,0,0,.06)}
   .notebtn{min-height:38px;padding:6px 11px;font-size:13px}
@@ -315,8 +323,10 @@
 <main class="wrap" id="main"></main>
 <div class="toast" id="toast"></div>
 <input type="file" id="imgin" accept="image/*" style="display:none">
+<input type="file" id="imgcam" accept="image/*" capture="environment" style="display:none">
+<div id="picksheet"><div class="ps"><button data-pick="cam">📷 카메라로 바로 찍기</button><button data-pick="lib">🖼 앨범에서 고르기</button><button data-pick="x" class="psx">취소</button></div></div>
 <input type="file" id="ttin" accept="image/*" style="display:none">
-<div id="lb"><img alt=""></div>
+<div id="lb"><img alt=""><button class="lbx" aria-label="닫기">✕</button></div>
 
 <script>
 const DAYK=['일','월','화','수','목','금','토'];
@@ -747,20 +757,29 @@ async function pushAll(){                     // 처음 불러올 때 등 바로
 }
 
 function shrink(file){
+  /* 폰 카메라 원본(수 MB)을 글자로 바꿔 통째로 읽으면 메모리가 모자라 앱이 튕길 수 있음
+     → 파일을 바로 줄여서 그림으로 읽고, 다 쓰면 바로 버림 */
+  const max=1500;
+  const draw=(src,w,h)=>{ const sc=Math.min(1,max/Math.max(w,h));
+    const c=document.createElement('canvas'); c.width=Math.round(w*sc); c.height=Math.round(h*sc);
+    c.getContext('2d').drawImage(src,0,0,c.width,c.height);
+    const out=c.toDataURL('image/jpeg',0.72); c.width=c.height=0; return out };
+  if(window.createImageBitmap){
+    return createImageBitmap(file,{imageOrientation:'from-image'}).then(bm=>{
+      const out=draw(bm,bm.width,bm.height); if(bm.close)bm.close(); return out;
+    }).catch(()=>shrinkOld(file));
+  }
+  return shrinkOld(file);
+}
+function shrinkOld(file){
   return new Promise((ok,no)=>{
-    const fr=new FileReader();
-    fr.onload=()=>{
-      const im=new Image();
-      im.onload=()=>{
-        const max=1500, sc=Math.min(1,max/Math.max(im.width,im.height));
-        const c=document.createElement('canvas');
-        c.width=Math.round(im.width*sc); c.height=Math.round(im.height*sc);
-        c.getContext('2d').drawImage(im,0,0,c.width,c.height);
-        ok(c.toDataURL('image/jpeg',0.72));
-      };
-      im.onerror=no; im.src=fr.result;
-    };
-    fr.onerror=no; fr.readAsDataURL(file);
+    const url=URL.createObjectURL(file), im=new Image();
+    im.onload=()=>{ const sc=Math.min(1,1500/Math.max(im.width,im.height));
+      const c=document.createElement('canvas'); c.width=Math.round(im.width*sc); c.height=Math.round(im.height*sc);
+      c.getContext('2d').drawImage(im,0,0,c.width,c.height);
+      const out=c.toDataURL('image/jpeg',0.72); c.width=c.height=0; URL.revokeObjectURL(url); ok(out) };
+    im.onerror=e=>{ URL.revokeObjectURL(url); no(e) };
+    im.src=url;
   });
 }
 async function upImg(dataUrl){
@@ -1097,9 +1116,13 @@ function moveChoiceHTML(it,idp,pushNow){
 function cleanOf(it,d){
   const how=(it.cx&&it.cx[d])||'', rel=[d];
   if(how)Object.keys(it.cx).forEach(k=>{ const v=it.cx[k]; if(v===how&&how.startsWith('pause:'))rel.push(k); if(v.startsWith('by:'+d+':'))rel.push(k) });
-  return Object.assign({},it,{skip:(it.skip||[]).filter(x=>rel.indexOf(x)<0),hide:(it.hide||[]).filter(x=>rel.indexOf(x)<0)});
+  const c=Object.assign({},it,{skip:(it.skip||[]).filter(x=>rel.indexOf(x)<0),hide:(it.hide||[]).filter(x=>rel.indexOf(x)<0)});
+  if(how==='stop'&&c.until===d)delete c.until;
+  return c;
 }
 const cxMode=how=>how.startsWith('date:')?'date':how.startsWith('pause:')?'pause':how.startsWith('by:')?'by':how;
+/* '이제 안 보기' = 이 날부터 매주 그만 (until). 지난 기록은 그대로, 되돌리면 다시 나옴 */
+function stopFrom(it,d){ it.until=d; it.hide=(it.hide||[]).concat([d]); it.cx=Object.assign({},it.cx); it.cx[d]='stop' }
 const md=d=>d.slice(5).replace('-','/')+'('+DAYK[parse(d).getDay()]+')';
 /* 결과를 말로: "다음 시험 11/16(월)에 Day 22를 봐요" */
 /* 버튼 아래 작은 글씨: 다음 시험 때 보기 = "11/16 Day 22", 건너뛰기 = "11/16엔 Day 23" */
@@ -1125,6 +1148,7 @@ function cxExplain(it,mode,arg){
   }
   if(mode==='next'){ const n=occ(Object.assign({},clean,{skip:clean.skip.concat([sel])}),sel);
     return n?'다음 시험 '+md(n.d)+'에 '+lab+'를 봐요.':'다음 번에 봐요.' }
+  if(mode==='stop')return '<b>'+md(sel)+'부터 이 시험은 매주 안 나와요.</b> 다시 보게 되면 "취소하고 원래대로" 또는 반 설정의 "다시 살리기"를 누르세요.';
   if(mode==='none'){ const n=occ(Object.assign({},clean,{hide:clean.hide.concat([sel])}),sel);
     return lab+'는 건너뛰어요.'+(n?' 다음 시험 '+md(n.d)+'은'+nl(n.q)+'.':'') }
   if(mode==='date'){ if(!arg)return '';
@@ -1165,6 +1189,7 @@ async function clearCx(it,d){
     it.skip=(it.skip||[]).filter(x=>days.indexOf(x)<0);
     days.forEach(k=>delete it.cx[k]);
   }
+  if(how==='stop'&&it.until===d)delete it.until;
   it.skip=(it.skip||[]).filter(x=>x!==d); it.hide=(it.hide||[]).filter(x=>x!==d);
   if(it.cx){ delete it.cx[d]; if(!Object.keys(it.cx).length)delete it.cx }
 }
@@ -1174,6 +1199,7 @@ function cancelledOn(d){
     const how=i.cx[d], o=how.startsWith('by:')?how.split(':')[1]:null;
     const undo=o?Object.keys(i.cx).filter(k=>k===o||i.cx[k]===how).concat([d]):[d];
     const tmp=Object.assign({},i,{skip:(i.skip||[]).filter(x=>undo.indexOf(x)<0),hide:(i.hide||[]).filter(x=>undo.indexOf(x)<0)});
+    if(how==='stop')delete tmp.until;
     const r=resolve(tmp,d); if(!r)return null;
     r.it=i; return {r,how:i.cx[d]};
   }).filter(Boolean).sort((a,b)=>rank(a.r)-rank(b.r)||cidx(a.r.cls)-cidx(b.r.cls));
@@ -1542,11 +1568,13 @@ function viewDay(){
         : isDay
         ? [['next','다음 수업',sb.next+' · 진도가 한 번 기다려요'],
            ['date','날짜 정하기','그 뒤 진도도 같이 밀려요'],
-           ['none','안 보기',sb.none],
-           ['pause','한동안 쉬기','시험대비 기간 등']]
+           ['none','이번만 안 보기',sb.none+' · 다음 주엔 다시 나와요'],
+           ['pause','한동안 쉬기','시험대비 기간 등'],
+           ['stop','이제 안 보기','이 시험 매주 그만 · 다음 주부터 안 나와요']]
         : [['date','날짜 정하기','이 시험만 그날로 옮겨요'],          // 단어·백지 등: 진도가 없어서 '다음 수업에'는 '안 봄'과 같음
-           ['none','안 보기','이번만 빠져요. 다음 시험은 원래대로'],
-           ['pause','한동안 쉬기','시험대비 기간 등']];
+           ['none','이번만 안 보기','이번만 빠져요 · 다음 주엔 다시 나와요'],
+           ['pause','한동안 쉬기','시험대비 기간 등'],
+           ['stop','이제 안 보기','이 시험 매주 그만 · 다음 주부터 안 나와요']];
       h+='<div class="row cxrow'+(open?' editing':'')+'"><div class="top">'
        +'<div class="code">'+esc(r.cls)+'</div>'
        +'<div style="margin-left:auto;font-size:12px;color:var(--ink-soft)">'+(r.n||0)+'장</div></div>'
@@ -1581,7 +1609,7 @@ function viewDay(){
              +'<div class="toolbar" style="margin-top:8px"><button class="btn" data-cxpz="'+it.id+'">이 날부터 다시 보기</button>'
              +'<button class="btn ghost" data-cxmvx="1">취소</button></div>';
           }else{
-            if(mode==='date'||mode==='pause'||it.once)h+='<div class="cxexp">✓ '+cxExplain(it,mode,mode==='pause'?back:parts[1])+'</div>';
+            if(mode==='date'||mode==='pause'||mode==='stop'||it.once)h+='<div class="cxexp">✓ '+cxExplain(it,mode,mode==='pause'?back:parts[1])+'</div>';
             h+=''
              +(mode==='date'?'<div class="acts" style="margin-top:6px"><button class="notebtn" data-cxgo="'+parts[1]+'">그날로 가보기</button>'
                 +'<button class="notebtn" data-cxopt="'+it.id+'|date">날짜 바꾸기</button></div>':'')
@@ -2130,9 +2158,10 @@ function wire(){
     if(v==='pause'){ cxMove={id,mode:'pause',end:prev[0]==='pause'?(prev[2]||shift(prev[1],1)):shift(sel,14),also:{}}; render(); return }   // end = 다시 볼 날
     cxMove=null;
     await clearCx(it,sel);
+    if(v==='stop'){ stopFrom(it,sel); await saveCfg(); render(); toast('이제 안 봐요 · 반 설정에서 다시 살릴 수 있어요'); return }
     if(v==='next')it.skip=(it.skip||[]).concat([sel]); else it.hide=(it.hide||[]).concat([sel]);
     it.cx=Object.assign({},it.cx); it.cx[sel]=v;
-    await saveCfg(); render(); toast(v==='next'?'다음 수업에 봐요':'안 봐요');
+    await saveCfg(); render(); toast(v==='next'?'다음 수업에 봐요':'이번만 안 봐요 · 다음 주엔 다시 나와요');
   });
   const cxe=document.querySelector('#cxend'); if(cxe&&cxMove)cxe.onchange=()=>{cxMove.end=cxe.value;render()};
   document.querySelectorAll('[data-cxalso]').forEach(c=>c.onchange=()=>{ if(cxMove)cxMove.also[c.dataset.cxalso]=c.checked });
@@ -2378,16 +2407,14 @@ function wire(){
     }
   };
   document.querySelectorAll('[data-img]').forEach(b=>b.onclick=()=>{
-    pendImg=b.dataset.img; $('#imgin').click();
+    pendImg=b.dataset.img; pickPhoto();
   });
   const aimg=document.querySelector('[data-aimg]');
-  if(aimg)aimg.onclick=()=>{ grabAF(); pendImg='__add'; $('#imgin').click() };
+  if(aimg)aimg.onclick=()=>{ grabAF(); pendImg='__add'; pickPhoto() };
   document.querySelectorAll('[data-aimgdel]').forEach(b=>b.onclick=()=>{
     grabAF(); afImgs.splice(+b.dataset.aimgdel,1); render();
   });
-  document.querySelectorAll('[data-big]').forEach(im=>im.onclick=()=>{
-    $('#lb').querySelector('img').src=im.dataset.big; $('#lb').classList.add('on');
-  });
+  document.querySelectorAll('[data-big]').forEach(im=>im.onclick=()=>openLb(im.dataset.big));
   document.querySelectorAll('[data-delimg]').forEach(b=>b.onclick=async()=>{
     const [id,i]=b.dataset.delimg.split('|');
     if(armed!=='img'+id+i){ armed='img'+id+i; render(); toast('한 번 더 누르면 지워져요'); return }
@@ -2566,6 +2593,7 @@ function wire(){
   });
   document.querySelectorAll('[data-revive]').forEach(b=>b.onclick=async()=>{
     const it=cfg.items.find(x=>x.id===b.dataset.revive);
+    if(it.until&&it.cx&&it.cx[it.until]==='stop'){ const d=it.until; delete it.cx[d]; it.hide=(it.hide||[]).filter(x=>x!==d); if(!Object.keys(it.cx).length)delete it.cx }
     delete it.off; delete it.until;
     await saveCfg(); render(); toast('다시 살렸어요');
   });
@@ -2853,6 +2881,16 @@ function wire(){
 let pendImg=null;
 let edt=null;   // {id,type} — 줄 안에서 바로 고치는 칸
 let armed=null; // 한 번 더 눌러 확인
+/* 사진 넣기: 카메라 / 앨범 고르기 (갤럭시는 '찍기' 설정이 없으면 앨범만 열림) */
+function pickPhoto(){ $('#picksheet').classList.add('on') }
+$('#picksheet').onclick=e=>{
+  const b=e.target.closest('[data-pick]');
+  if(!b&&e.target!==$('#picksheet'))return;
+  $('#picksheet').classList.remove('on');
+  if(!b||b.dataset.pick==='x'){ pendImg=null; return }
+  (b.dataset.pick==='cam'?$('#imgcam'):$('#imgin')).click();
+};
+$('#imgcam').onchange=e=>$('#imgin').onchange(e);
 $('#imgin').onchange=async e=>{
   const f=e.target.files&&e.target.files[0];
   e.target.value='';
@@ -2866,7 +2904,22 @@ $('#imgin').onchange=async e=>{
     await saveLog(sel.slice(0,7)); render(); toast('답지 넣었어요');
   }catch(err){ toast('사진 실패 — '+(err&&err.message?err.message:'')) }
 };
-$('#lb').onclick=()=>$('#lb').classList.remove('on');
+/* 사진 크게 보기
+   · 열 때 '한 화면'으로 기록해 둠 → 휴대폰 뒤로가기는 사진만 닫고 앱은 그대로
+   · 바깥을 눌러 닫을 때 그 터치가 뒤의 버튼까지 눌리지 않게 잠깐 막아 둠 */
+let lbOpen=false;
+function openLb(src){
+  $('#lb').querySelector('img').src=src; $('#lb').classList.add('on'); lbOpen=true;
+  try{ history.pushState({lb:1},'') }catch(e){}
+}
+function closeLb(fromBack){
+  if(!lbOpen)return; lbOpen=false;
+  const lb=$('#lb'); lb.classList.remove('on'); lb.classList.add('closing');
+  setTimeout(()=>{ lb.classList.remove('closing'); lb.querySelector('img').removeAttribute('src') },450);
+  if(!fromBack){ try{ if(history.state&&history.state.lb)history.back() }catch(e){} }
+}
+$('#lb').addEventListener('click',e=>{ e.preventDefault(); e.stopPropagation(); closeLb(false) });
+window.addEventListener('popstate',()=>{ if(lbOpen)closeLb(true) });
 $('#ttin').onchange=async e=>{
   const f=e.target.files&&e.target.files[0];
   e.target.value='';
