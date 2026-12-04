@@ -129,7 +129,9 @@
   #lb.on{display:flex}
   #lb img{max-width:100%;max-height:100%;object-fit:contain}
   #lb.closing{display:flex;background:transparent;pointer-events:auto}
-  #lb.closing img,#lb.closing .lbx{display:none}
+  #lb.closing img,#lb.closing .lbx,#lb.closing .lbdl{display:none}
+  #lb .lbdl{position:absolute;left:50%;bottom:calc(96px + env(safe-area-inset-bottom));transform:translateX(-50%);height:48px;padding:0 24px;border-radius:24px;border:none;background:#fff;color:#111;font-size:16px;font-weight:700;box-shadow:0 2px 10px rgba(0,0,0,.35);cursor:pointer;white-space:nowrap}
+  #lb .lbdl:disabled{opacity:.6}
   #lb .lbx{position:absolute;top:14px;right:14px;width:44px;height:44px;border-radius:50%;border:none;background:rgba(255,255,255,.18);color:#fff;font-size:20px;cursor:pointer}
   #picksheet{position:fixed;inset:0;z-index:70;display:none;background:rgba(0,0,0,.4);align-items:flex-end;justify-content:center}
   #picksheet.on{display:flex}
@@ -289,7 +291,7 @@
   .mini:active{background:var(--grid)}
   .toolbar{display:flex;gap:6px;flex-wrap:wrap;margin:14px 0}
   .note{font-size:12px;color:var(--ink-soft);margin:6px 0 14px;line-height:1.65}
-  .toast{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);background:var(--ink);color:#fff;font-size:13px;padding:8px 16px;border-radius:999px;z-index:50;opacity:0;transition:opacity .18s;pointer-events:none}
+  .toast{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);background:var(--ink);color:#fff;font-size:13px;padding:8px 16px;border-radius:999px;z-index:70;opacity:0;transition:opacity .18s;pointer-events:none}
   .toast.show{opacity:1}
   @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
@@ -326,7 +328,7 @@
 <input type="file" id="imgcam" accept="image/*" capture="environment" style="display:none">
 <div id="picksheet"><div class="ps"><button data-pick="cam">📷 카메라로 바로 찍기</button><button data-pick="lib">🖼 앨범에서 고르기</button><button data-pick="x" class="psx">취소</button></div></div>
 <input type="file" id="ttin" accept="image/*" style="display:none">
-<div id="lb"><img alt=""><button class="lbx" aria-label="닫기">✕</button></div>
+<div id="lb"><img alt=""><button class="lbx" aria-label="닫기">✕</button><button class="lbdl">⬇ 사진 저장</button></div>
 
 <script>
 const DAYK=['일','월','화','수','목','금','토'];
@@ -1340,7 +1342,7 @@ function rowHTML(r){
   }
   if((e.imgs||[]).length){
     h+='<div class="thumbs">'+e.imgs.map((v,i)=>
-      '<span class="th"><img src="'+esc(imgSrc(v))+'" data-big="'+esc(imgSrc(v))+'" alt="답지">'
+      '<span class="th"><img src="'+esc(imgSrc(v))+'" data-big="'+esc(imgSrc(v))+'" data-name="'+esc('답지_'+sel+'_'+r.cls+'_'+(i+1))+'" alt="답지">'
       +'<button class="thx'+(armed==='img'+id+i?' arm':'')+'" data-delimg="'+id+'|'+i+'">'
       +(armed==='img'+id+i?'!':'✕')+'</button></span>').join('')+'</div>';
   }
@@ -1722,7 +1724,7 @@ function addForm(){
   // ⑤ 답지 사진 — 눈에 띄게
   h+=step(5,'답지 사진', afImgs.length?afImgs.length+'장':'')
    +(afImgs.length?'<div class="thumbs" style="margin:0 0 6px">'+afImgs.map((v,i)=>
-      '<span class="th"><img src="'+esc(imgSrc(v))+'" data-big="'+esc(imgSrc(v))+'" alt="답지">'
+      '<span class="th"><img src="'+esc(imgSrc(v))+'" data-big="'+esc(imgSrc(v))+'" data-name="'+esc('답지_'+(afDate||sel)+'_'+(i+1))+'" alt="답지">'
       +'<button class="thx" data-aimgdel="'+i+'">✕</button></span>').join('')+'</div>':'')
    +'<button class="afphoto'+(afImgs.length?' has':'')+'" data-aimg="1"><span class="cam">📷</span>'
    +(afImgs.length?'사진 더 넣기':'답지 사진 넣기')+'</button>';
@@ -2414,7 +2416,7 @@ function wire(){
   document.querySelectorAll('[data-aimgdel]').forEach(b=>b.onclick=()=>{
     grabAF(); afImgs.splice(+b.dataset.aimgdel,1); render();
   });
-  document.querySelectorAll('[data-big]').forEach(im=>im.onclick=()=>openLb(im.dataset.big));
+  document.querySelectorAll('[data-big]').forEach(im=>im.onclick=()=>openLb(im.dataset.big,im.dataset.name));
   document.querySelectorAll('[data-delimg]').forEach(b=>b.onclick=async()=>{
     const [id,i]=b.dataset.delimg.split('|');
     if(armed!=='img'+id+i){ armed='img'+id+i; render(); toast('한 번 더 누르면 지워져요'); return }
@@ -2908,8 +2910,13 @@ $('#imgin').onchange=async e=>{
    · 열 때 '한 화면'으로 기록해 둠 → 휴대폰 뒤로가기는 사진만 닫고 앱은 그대로
    · 바깥을 눌러 닫을 때 그 터치가 뒤의 버튼까지 눌리지 않게 잠깐 막아 둠 */
 let lbOpen=false;
-function openLb(src){
+let lbName='답지', lbBlob=null;
+function openLb(src,name){
   $('#lb').querySelector('img').src=src; $('#lb').classList.add('on'); lbOpen=true;
+  lbName=name||'답지';
+  // 저장 버튼을 누르면 바로 저장되게 미리 받아 둠 (아이폰은 누른 직후에만 저장 창이 열림)
+  lbBlob=fetch(src).then(r=>{ if(!r.ok)throw new Error(r.status); return r.blob() });
+  lbBlob.catch(()=>{});
   try{ history.pushState({lb:1},'') }catch(e){}
 }
 function closeLb(fromBack){
@@ -2918,7 +2925,34 @@ function closeLb(fromBack){
   setTimeout(()=>{ lb.classList.remove('closing'); lb.querySelector('img').removeAttribute('src') },450);
   if(!fromBack){ try{ if(history.state&&history.state.lb)history.back() }catch(e){} }
 }
-$('#lb').addEventListener('click',e=>{ e.preventDefault(); e.stopPropagation(); closeLb(false) });
+$('#lb').addEventListener('click',e=>{
+  e.preventDefault(); e.stopPropagation();
+  if(e.target.closest('.lbdl')){ saveLbImg(); return }
+  closeLb(false);
+});
+/* 사진 저장
+   · 아이폰: 공유 창 → '이미지 저장'을 누르면 사진첩에 들어감
+   · 갤럭시 등: 바로 내려받기 → 갤러리(다운로드)에 들어감 */
+async function saveLbImg(){
+  const btn=$('#lb .lbdl'); if(btn.disabled)return;
+  btn.disabled=true; btn.textContent='저장 중…';
+  try{
+    const blob=await (lbBlob||Promise.reject());
+    const type=blob.type&&blob.type.indexOf('image/')===0?blob.type:'image/jpeg';
+    const name=lbName.replace(/[\\/:*?"<>|]/g,'_')+'.'+(type.split('/')[1]||'jpg').replace('jpeg','jpg').replace('+xml','');
+    const file=new File([blob],name,{type});
+    const ios=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+    if(ios&&navigator.canShare&&navigator.canShare({files:[file]})){
+      try{ await navigator.share({files:[file]}) }catch(err){ if(!err||err.name!=='AbortError')throw err }
+      return;
+    }
+    const u=URL.createObjectURL(file), a=document.createElement('a');
+    a.href=u; a.download=name; document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(()=>URL.revokeObjectURL(u),5000);
+    toast('저장했어요 · 갤러리의 다운로드에서 보여요');
+  }catch(err){ toast('저장이 안 됐어요 — 한 번 더 눌러 주세요') }
+  finally{ btn.disabled=false; btn.textContent='⬇ 사진 저장' }
+}
 window.addEventListener('popstate',()=>{ if(lbOpen)closeLb(true) });
 $('#ttin').onchange=async e=>{
   const f=e.target.files&&e.target.files[0];
