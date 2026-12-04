@@ -129,8 +129,13 @@
   #lb.on{display:flex}
   #lb img{max-width:100%;max-height:100%;object-fit:contain}
   #lb.closing{display:flex;background:transparent;pointer-events:auto}
-  #lb.closing img,#lb.closing .lbx,#lb.closing .lbdl{display:none}
-  #lb .lbdl{position:absolute;left:50%;bottom:calc(96px + env(safe-area-inset-bottom));transform:translateX(-50%);height:48px;padding:0 24px;border-radius:24px;border:none;background:#fff;color:#111;font-size:16px;font-weight:700;box-shadow:0 2px 10px rgba(0,0,0,.35);cursor:pointer;white-space:nowrap}
+  #lb.closing img,#lb.closing .lbx,#lb.closing .lbbar{display:none}
+  #lb{flex-direction:column;gap:12px}
+  #lb img{min-height:0;max-height:calc(100% - 72px)}
+  #lb .lbbar{flex:none;display:flex;gap:10px;padding-bottom:env(safe-area-inset-bottom)}
+  #lb .lbbar button{position:static;width:auto;height:48px;padding:0 22px;border-radius:24px;border:none;font-size:16px;font-weight:700;cursor:pointer;white-space:nowrap}
+  #lb .lbbar .lbdl{background:#fff;color:#111}
+  #lb .lbbar .lbx{background:rgba(255,255,255,.18);color:#fff}
   #lb .lbdl:disabled{opacity:.6}
   #lb .lbx{position:absolute;top:14px;right:14px;width:44px;height:44px;border-radius:50%;border:none;background:rgba(255,255,255,.18);color:#fff;font-size:20px;cursor:pointer}
   #picksheet{position:fixed;inset:0;z-index:70;display:none;background:rgba(0,0,0,.4);align-items:flex-end;justify-content:center}
@@ -328,7 +333,7 @@
 <input type="file" id="imgcam" accept="image/*" capture="environment" style="display:none">
 <div id="picksheet"><div class="ps"><button data-pick="cam">📷 카메라로 바로 찍기</button><button data-pick="lib">🖼 앨범에서 고르기</button><button data-pick="x" class="psx">취소</button></div></div>
 <input type="file" id="ttin" accept="image/*" style="display:none">
-<div id="lb"><img alt=""><button class="lbx" aria-label="닫기">✕</button><button class="lbdl">⬇ 사진 저장</button></div>
+<div id="lb"><img alt=""><div class="lbbar"><button class="lbdl">⬇ 사진 저장</button><button class="lbx">✕ 닫기</button></div></div>
 
 <script>
 const DAYK=['일','월','화','수','목','금','토'];
