@@ -215,6 +215,8 @@
   .tmbr{display:flex;flex-direction:column;gap:6px;margin:6px 0 2px;grid-column:1/-1}
   .tmbrow{display:flex;flex-wrap:wrap;align-items:center;gap:6px;font-size:13px}.tmbrow select,.tmbrow input{min-width:0;padding:6px;font-size:14px}.tmbrow i{font-style:normal}.tmbrow input[type=time]{width:7.2em}
   .ttg td.cc.std{background:repeating-linear-gradient(45deg,#F2F5F9 0 6px,#E1E8F1 6px 12px)}
+  .tttop{margin:0 0 10px}
+  .bk{border:2px solid #1D4ED8!important;margin:0 0 12px}
   .bk .bkh{font-size:13px;font-weight:700;margin:10px 0 4px;display:flex;gap:8px;align-items:center}
   .ttk.act.std,.ttk.std{border-left:5px dotted #8B93A1;background:#F2F5F9;color:var(--ink)}
   .ttk.act{border-left-color:var(--grid);color:var(--ink-soft)}
@@ -303,6 +305,9 @@
   .tta .ap{background:var(--c);border-radius:3px;padding:1px 4px;margin:1px 0;color:#15171c;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:left}
   .tta .ap .apt{display:block;font-style:normal;font-size:10px;color:#15171cb3;line-height:1.2}
   .tta .ap{margin:2px 0 3px}
+  .tta .ap.apb{background:#EFEFEA;border-left:3px solid #B9B9B0;color:#6b6b63;font-size:10px;padding:1px 6px;margin:2px 0}
+  .tta .ap.aps{background:repeating-linear-gradient(45deg,#F2F5F9 0 6px,#E1E8F1 6px 12px)}
+  .wl.wbr{background:#EFEFEA;color:#6b6b63;font-size:11px}
   .tta .ap u.bw{color:#6B4E00}
   .tta .ap b{font-size:11px}.tta .ap u{text-decoration:none;font-size:9px;font-weight:700;background:#fffc;border-radius:3px;padding:0 2px;margin-left:2px;color:#B42318}.tta .ap u.rv{color:#1D4ED8}
   .tta td.an{width:84px;min-width:84px;max-width:84px;text-align:left}
@@ -571,7 +576,7 @@ const N={TWC:5,TPG:9,TPA:3,THA:6,TPP:10,TPV:7,TPD:7,'TPD-1':0,'TPD & TPD-1':7,TP
   TMX:9,TMP:8,TMG:8,TMB:7,TPF:4,'TPF-1':0,TP1:5,TM1:8};
 
 const SEEDV=22;
-const APP_VER='1.97';
+const APP_VER='1.99';
 
 /* 반별 명단 — 시간표에서 읽음. 틀린 이름은 아래 ROSTER에서 고치면 됩니다. */
 const HOL0=[
@@ -2907,7 +2912,7 @@ function ttWeek(){
   keys.forEach(k=>{
     const cs=slots[k].sort((a,b)=>a.m.localeCompare(b.m));
     const rows=[], seen={}, tm={};
-    cs.forEach(x=>x.xs.forEach(({d})=>d.periods.forEach(p=>{ if(p.kind==='break')return; const rk=p.label||p.start; if(!seen[rk]){seen[rk]=p.start||'';tm[rk]=ttTime(p);rows.push(rk)} })));
+    cs.forEach(x=>x.xs.forEach(({d})=>d.periods.forEach(p=>{ const rk=p.label||p.start; if(!seen[rk]){seen[rk]=p.start||'';tm[rk]=ttTime(p);rows.push(rk)} })));
     rows.sort((a,b)=>seen[a].localeCompare(seen[b]));
     h+='<section class="ttslot"><h3>'+esc(k)+' <span>'+D.join('·')+'</span></h3><div class="ttscroll"><table class="ttg ttw"><thead><tr><th class="tc"></th>'
       +cs.map(x=>{ const ses={}; x.xs.forEach(y=>{ if(y.c.name!==x.m)(ses[y.c.name]=ses[y.c.name]||[]).push(y.k) });
@@ -2919,6 +2924,7 @@ function ttWeek(){
         h+='<td class="wk">'+D.map(day=>{
           const y=x.xs.find(z=>z.k===day); if(!y)return '';
           const p=y.d.periods.find(q=>(q.label||q.start)===rk); if(!p)return '<div class="wl none"><i>'+day+'</i>—</div>';
+          if(p.kind==='break') return '<div class="wl wbr"'+(ttEdit?' data-tted="'+y.ci+'.'+y.di+':'+y.d.periods.indexOf(p)+'"':'')+'><i>'+day+'</i>'+esc(ttTime(p))+'</div>';
           const dd=ttDOf(day), sub=ttSubOf(dd,y.c,p), who=sub?(sub.to||'자습'):p.teacher, miss=!sub&&p.teacher&&ttOffNames(dd).indexOf(p.teacher)>=0;
           return '<div class="wl'+(sub?' sbt':'')+(miss?' mis':'')+'"'+(ttEdit?' data-tted="'+y.ci+'.'+y.di+':'+y.d.periods.indexOf(p)+'"':'')+' style="--c:'+esc(ttCol(sub?sub.to:p.teacher))+'"><i>'+day+'</i><b>'+esc(miss?'미정':who||'')+'</b><span>'+esc(p.subject||'')+'</span>'
             +(p.test?'<u>T</u>':'')+(p.reviewCheck?'<u class="rv">R</u>':'')+(ttTime(p)!==tm[rk]?'<small class="wt">'+esc(ttTime(p))+'</small>':'')+'</div>';
@@ -2990,7 +2996,7 @@ function ttAll(){
     if(r.slot!==g){ g=r.slot; h+='<tr class="grp"><td colspan="7">'+esc(g||'타임')+'</td></tr>' }
     h+='<tr><th class="tc" data-ttgo="'+esc(r.c.id)+'"><b>'+esc(r.c.name)+'</b><small>'+esc(r.c.homeroom||'')+'</small></th>'
      +r.ds.map(d=>!d?'<td class="z"></td>':'<td class="ad">'
-        +d.periods.filter(p=>p.kind!=='break').map(p=>'<div class="ap"'+(ttEdit?' data-tted="'+r.ci+'.'+r.c.days.indexOf(d)+':'+d.periods.indexOf(p)+'"':'')+' style="--c:'+esc(ttCol(p.teacher))+'"><i class="apt">'+esc((p.label&&p.label!==p.subject?p.label+' ':'')+ttTime(p))+'</i><b>'+esc(p.teacher||(p.kind==='study'?'':'—'))+'</b> '+esc((p.subject||'')+ttPR(p))+(ttBi(p.subject)?'<u class="bw">격주</u>':'')+(p.test?'<u>T</u>':'')+(p.reviewCheck?'<u class="rv">복</u>':'')+'</div>').join('')+'</td>').join('')
+        +d.periods.map(p=>p.kind==='break'?'<div class="ap apb"'+(ttEdit?' data-tted="'+r.ci+'.'+r.c.days.indexOf(d)+':'+d.periods.indexOf(p)+'"':'')+'>'+esc((p.label||'쉬는시간')+' '+ttTime(p))+'</div>':'<div class="ap'+(p.kind==='study'?' aps':'')+'"'+(ttEdit?' data-tted="'+r.ci+'.'+r.c.days.indexOf(d)+':'+d.periods.indexOf(p)+'"':'')+' style="--c:'+esc(ttCol(p.teacher))+'"><i class="apt">'+esc((p.label&&p.label!==p.subject?p.label+' ':'')+ttTime(p))+'</i><b>'+esc(p.teacher||(p.kind==='study'?'':'—'))+'</b> '+esc((p.subject||'')+ttPR(p))+(ttBi(p.subject)?'<u class="bw">격주</u>':'')+(p.test?'<u>T</u>':'')+(p.reviewCheck?'<u class="rv">복</u>':'')+'</div>').join('')+'</td>').join('')
      +'<td class="an">'+Object.keys(r.n).sort((a,b)=>r.n[b]-r.n[a]).map(k=>'<span>'+esc(SAB[k]||k)+'<b>'+ttNum(r.n[k])+'</b></span>').join('')+'</td></tr>';
   });
   return h+'</tbody></table></div><div class="ttmeta">과목 수: 격주(A/B) 수업은 ½씩 · R Reading · L Listening · W Writing · G Grammar · S Speaking · P Phonics · St Story · T 테스트 · 복 복습노트</div>';
@@ -2999,10 +3005,10 @@ function ttAll(){
 let ttBulk=null;    // 여러 반에 한꺼번에 넣기 {kind,label,start,end,room,teacher,cls:{id:1},days:{월:1}}
 const ttPR=p=>p&&p.room?' · '+p.room:'';
 function ttBulkPanel(){
-  if(!ttBulk) return '<div class="toolbar"><button class="btn ghost" data-bkopen="1">＋ 여러 반에 한꺼번에 넣기 (자습 · 쉬는시간 등)</button></div>';
+
   const B=ttBulk, tr={}; ttj.classes.forEach(c=>{ (tr[c.track||'기타']=tr[c.track||'기타']||[]).push(c) });
   const n=ttj.classes.filter(c=>B.cls[c.id]).reduce((a,c)=>a+c.days.filter(d=>B.days[d.day]).length,0);
-  return '<div class="ttpick ttform bk"><b>여러 반에 한꺼번에 넣기</b><p>고른 반의 고른 요일마다 같은 교시를 넣어요. 잘못 넣었으면 ‘이전 시간표로 되돌리기’로 바로 돌릴 수 있어요.</p>'
+  return '<div class="ttpick ttform bk"><b>자습 · 쉬는시간 넣기 <small>(여러 반 한꺼번에)</small></b><p>고른 반의 고른 요일마다 같은 교시를 넣어요. 잘못 넣었으면 ‘이전 시간표로 되돌리기’로 바로 돌릴 수 있어요.</p>'
    +'<div class="ttf"><label>종류<select data-bk="kind">'+[['study','자습'],['break','쉬는시간'],['activity','테스트 등'],['class','수업']].map(k=>'<option value="'+k[0]+'"'+(B.kind===k[0]?' selected':'')+'>'+k[1]+'</option>').join('')+'</select></label>'
    +'<label>이름<input data-bk="label" value="'+esc(B.label)+'" placeholder="'+(B.kind==='break'?'쉬는시간':B.kind==='study'?'자습':'예: 3교시')+'"></label>'
    +'<label>시작<input type="time" data-bk="start" value="'+esc(B.start)+'"></label><label>끝<input type="time" data-bk="end" value="'+esc(B.end)+'"></label>'
@@ -3123,13 +3129,13 @@ function ttjView(){
   }
   return days+planBar+offBar
    +(ttEdit?'<div class="ttedhint">편집 중 — <b>아무 수업이나 누르면</b> 선생님 · 과목 · 교시 · 시간을 바로 고쳐요</div>':'')
+   +(ttj&&!ttNew&&!ttMk?(ttBulk?ttBulkPanel():'<div class="toolbar tttop"><button class="btn" data-bkopen="1">＋ 자습 · 쉬는시간 넣기</button>'+(ttEdit?'':'<button class="btn ghost" data-ttedit="1">✏️ 고정 시간표 편집</button>')+'</div>'):'')
    +'<div class="ttmode"><button class="chip'+(ttMode==='grid'?' on':'')+'" data-ttm="grid">전체</button><button class="chip'+(ttMode==='class'?' on':'')+'" data-ttm="class">반별</button><button class="chip'+(ttMode==='teacher'?' on':'')+'" data-ttm="teacher">선생님별</button><button class="chip'+(ttMode==='all'?' on':'')+'" data-ttm="all">한 주</button><button class="chip'+(ttMode==='roster'?' on':'')+'" data-ttm="roster">반 구성</button><button class="chip'+(ttMode==='week'?' on':'')+'" data-ttm="week">요일 묶음</button><button class="chip'+(ttMode==='count'?' on':'')+'" data-ttm="count">과목 수</button>'
    +(need?'<button class="chip'+(ttMode==='miss'?' on':'')+'" data-ttm="miss">대체 미정</button>':'')+'</div>'
    +(ttMode==='grid'?'<div class="ttwhen">'+esc(dlab)+'</div>':'')+(ttMode==='week'?'<div class="ttwhen">'+esc(ttMd(ttDOf('월')))+'~'+esc(ttMd(ttDOf('금')))+' 주</div>':'')+body
    +'<div class="ttmeta">'+esc(ttj.version||'')+(ttj.updated?' · '+esc(ttj.updated)+' 기준':'')+'</div>'
    +'<div class="toolbar"><button class="btn ghost" data-ttedit="1">'+(ttEdit?'편집 끝':'고정 시간표 편집')+'</button></div>'
    +(ttEdit?(ttTimes?ttTimesPanel():'<div class="toolbar"><button class="btn ghost" data-tzopen="1">⏱ 수업 시간 한꺼번에 바꾸기</button></div>'):'')
-   +(ttEdit?ttBulkPanel():'')
    +(ttEdit?ttTmPanel():'')
    +(ttEdit?'<div class="note">여기서 편집하면 모든 날짜의 고정 시간표가 바뀌어요. 그날만 바뀌는 건 ‘대체 정하기’로 해 주세요.</div>':'')
    +ttjAdmin()+ttSheet();
@@ -3366,7 +3372,7 @@ function wire(){
     const same=ttSel&&ttSel.ci===ci&&ttSel.di===di&&ttSel.pi===+pi; ttSel=same?null:{ci,di,pi:+pi}; ttPickSub=null; ttEd=null; armed=null; render()});
   document.querySelectorAll('[data-tcx]').forEach(b=>b.onclick=()=>{ttSel=null;ttPickSub=null;ttEd=null;render()});
   document.querySelectorAll('[data-tmiss]').forEach(b=>b.onclick=()=>{ttMode='miss';render()});
-  document.querySelectorAll('[data-bkopen]').forEach(b=>b.onclick=()=>{ ttBulk={kind:'study',label:'',start:'',end:'',room:'',teacher:'',cls:{},days:{월:1,화:1,수:1,목:1,금:1}}; render() });
+  document.querySelectorAll('[data-bkopen]').forEach(b=>b.onclick=()=>{ ttEdit=true; ttBulk={kind:'study',label:'',start:'',end:'',room:'',teacher:'',cls:{},days:{월:1,화:1,수:1,목:1,금:1}}; render() });
   document.querySelectorAll('[data-bk]').forEach(b=>{ const f=()=>{ ttBulk[b.dataset.bk]=b.value; if(b.dataset.bk==='kind')render() }; if(b.tagName==='SELECT')b.onchange=f; else b.oninput=b.onchange=f });
   document.querySelectorAll('[data-bkd]').forEach(b=>b.onclick=()=>{ const k=b.dataset.bkd; ttBulk.days[k]=!ttBulk.days[k]; render() });
   document.querySelectorAll('[data-bkc]').forEach(b=>b.onclick=()=>{ const k=b.dataset.bkc; ttBulk.cls[k]=!ttBulk.cls[k]; render() });
