@@ -209,6 +209,14 @@
   .ttk time{display:block;font-weight:700;white-space:nowrap;font-variant-numeric:tabular-nums}
   .ttk b{font-size:14px}
   .ttk span{display:block;color:var(--ink-soft)}
+  .ttk.tbr{border-left:5px dashed #9AA3AE;background:repeating-linear-gradient(135deg,#F4F4F1 0 6px,#ECECE7 6px 12px);color:var(--ink-soft)}
+  .ttbrk{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;margin:8px 0;padding:8px 10px;border:1px dashed var(--grid);border-radius:6px;font-size:13px}
+  .ttbrk span{display:inline-flex;align-items:center;gap:5px}.ttbrk i{width:10px;height:10px;border-radius:3px;background:var(--c)}
+  .tmbr{display:flex;flex-direction:column;gap:6px;margin:6px 0 2px;grid-column:1/-1}
+  .tmbrow{display:flex;flex-wrap:wrap;align-items:center;gap:6px;font-size:13px}.tmbrow select,.tmbrow input{min-width:0;padding:6px;font-size:14px}.tmbrow i{font-style:normal}.tmbrow input[type=time]{width:7.2em}
+  .ttg td.cc.std{background:repeating-linear-gradient(45deg,#F2F5F9 0 6px,#E1E8F1 6px 12px)}
+  .bk .bkh{font-size:13px;font-weight:700;margin:10px 0 4px;display:flex;gap:8px;align-items:center}
+  .ttk.act.std,.ttk.std{border-left:5px dotted #8B93A1;background:#F2F5F9;color:var(--ink)}
   .ttk.act{border-left-color:var(--grid);color:var(--ink-soft)}
   .ttk em{display:block;font-style:normal;font-weight:700;font-size:12px;margin-top:3px}
   .ttk em.sb{color:#7a3cff}.ttk em.ms{color:#B42318}
@@ -254,6 +262,72 @@
   .msgsum{background:var(--paper);border-top:2px solid var(--ink);margin-top:14px;padding:10px 0}
   .msgsum span{display:block;font-size:13px;color:var(--ink-soft)}
   @media(max-width:420px){.msgbody{grid-template-columns:1fr}.msgbody img{width:100%}}
+  .ttplanbar{margin:0 0 10px}
+  .ttplanbar.on{border:2px dashed #7a3cff;border-radius:6px;padding:8px 10px;background:#F7F3FF}
+  .ttw td.wk{padding:2px;vertical-align:top;width:104px;min-width:104px;max-width:104px}
+  .wl{display:grid;grid-template-columns:14px minmax(0,1fr) auto;column-gap:3px;align-items:center;text-align:left;background:var(--c);border-radius:3px;padding:2px 4px;margin:2px 0;font-size:11px;line-height:1.2;color:#15171c}
+  .wl i{font-style:normal;font-weight:700;font-size:10px;opacity:.75;grid-row:span 2}
+  .wl b{font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .wl span{grid-column:2;font-size:10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .wl u{text-decoration:none;font-size:9px;font-weight:700;background:#fffc;border-radius:3px;padding:0 2px;color:#B42318;grid-column:3;grid-row:1}
+  .wl u.rv{color:#1D4ED8;grid-row:2}
+  .wl.none{background:#F2F2EE;color:var(--ink-soft);grid-template-columns:14px 1fr}
+  .wl.sbt{box-shadow:0 0 0 2px #7a3cff inset}.wl.mis{background:#fff;box-shadow:0 0 0 2px #B42318 inset}
+  .ttmode.wg .chip{min-width:56px}
+  .ttscroll.tall{max-height:72vh;overflow:auto}
+  .ttc thead th{position:sticky;top:0;z-index:2}
+  .ttc thead th.tc{z-index:3}
+  .ttc th,.ttc td{width:54px;min-width:54px;font-size:13px;text-align:center}
+  .ttc .tc{width:74px;min-width:74px;text-align:left}
+  .ttc td.z{background:#FAFAF8}.ttc td.warn{background:#FFF1EE;color:#B42318;font-weight:700}
+  .ttc tr.grp td{background:#F2F2EE;text-align:left;font-weight:700;font-size:12px;padding:3px 8px}
+  .ttc tfoot td,.ttc tfoot th{border-top:2px solid var(--ink)}
+  .ttg th em.mem{display:block;font-style:normal;font-size:10px;font-weight:600;color:#1D4ED8;white-space:normal;line-height:1.25;margin-top:2px}
+  .ttinfo dd em.mem{font-style:normal;color:#1D4ED8;font-size:13px}
+  .rgrid{display:grid;gap:14px;margin-top:6px}
+  .rgrp h3{margin:0 0 8px;font-size:17px;padding:6px 10px;border-radius:6px;color:#fff;background:#00a3e0}
+  .rgrp.g-tt h3{background:#eaa300;color:#16181d}.rgrp.g-etc h3{background:#6E6D62}
+  .rgrp h3 span{font-weight:400;font-size:13px;opacity:.85}
+  .rcards{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+  .rcard{border:1px solid var(--grid);border-left:5px solid var(--c);border-radius:6px;background:#fff;padding:8px 10px}
+  .rn{display:flex;align-items:baseline;gap:6px;margin-bottom:4px}.rn b{font-size:17px}.rn i{font-style:normal;font-size:12px;font-weight:700;color:var(--ink-soft)}
+  .rl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px;font-size:12px;line-height:1.4;color:var(--ink);margin-top:4px}.rl .rk{font-weight:700;color:#fff;background:var(--ink-soft);border-radius:4px;padding:0 5px;height:17px;font-size:11px;line-height:17px}
+  .wl small.wt{grid-column:2/4;font-size:9px;opacity:.8}
+  .rl em{font-style:normal;color:#1D4ED8;font-weight:700}.rl small{color:var(--ink-soft)}
+  .rh{font-size:11px;color:var(--ink-soft);margin-top:4px;display:flex;align-items:center;gap:4px}.rh i{width:9px;height:9px;border-radius:2px;background:var(--c)}
+  .tta th,.tta td{width:118px;min-width:118px;max-width:118px;vertical-align:top;padding:3px;font-size:11px}
+  .tta .tc{width:70px;min-width:70px;max-width:70px;cursor:pointer}
+  .tta thead th{position:sticky;top:0;z-index:2}.tta thead th.tc{z-index:3}
+  .tta td.z{background:repeating-linear-gradient(135deg,transparent 0 6px,#F2F2EE 6px 12px)}
+  .tta .at{font-size:10px;color:var(--ink-soft);margin-bottom:2px;white-space:nowrap}
+  .tta .ap{background:var(--c);border-radius:3px;padding:1px 4px;margin:1px 0;color:#15171c;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:left}
+  .tta .ap .apt{display:block;font-style:normal;font-size:10px;color:#15171cb3;line-height:1.2}
+  .tta .ap{margin:2px 0 3px}
+  .tta .ap u.bw{color:#6B4E00}
+  .tta .ap b{font-size:11px}.tta .ap u{text-decoration:none;font-size:9px;font-weight:700;background:#fffc;border-radius:3px;padding:0 2px;margin-left:2px;color:#B42318}.tta .ap u.rv{color:#1D4ED8}
+  .tta td.an{width:84px;min-width:84px;max-width:84px;text-align:left}
+  .tta td.an span{display:inline-block;margin:1px 3px 1px 0;background:#F2F2EE;border-radius:999px;padding:0 6px;font-size:11px}
+  .tta td.an span b{margin-left:2px}
+  .tta tr.grp td{background:#F2F2EE;text-align:left;font-weight:700;font-size:12px;padding:3px 8px;width:auto;max-width:none}
+  .ttsubj{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:0 0 10px;font-size:13px}
+  .ttsubj span{color:var(--ink-soft)}
+  .ttsubj b{background:#F2F2EE;border-radius:999px;padding:2px 9px;font-weight:600}
+  .tmz .tzall{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:14px;margin:8px 0}
+  .tmz .tzall input{width:64px;font:inherit;font-size:16px;padding:5px;border:1px solid var(--grid);border-radius:4px}
+  .tmz .tzs h4{margin:10px 0 4px;font-size:14px}
+  .tzr{display:grid;grid-template-columns:52px 124px 70px minmax(0,1fr);gap:6px;align-items:center;padding:4px 0;border-top:1px solid var(--grid);font-size:13px}
+  .tzr input{font:inherit;font-size:16px;padding:4px;border:1px solid var(--grid);border-radius:4px;min-width:0;width:100%;box-sizing:border-box}
+  .tzr .tn{display:flex;align-items:center;gap:2px}.tzr .tn input{width:52px}
+  .tzr .te small{display:block;color:var(--ink-soft);font-size:11px}
+  .tzr.brk{color:var(--ink-soft)}.tzr.ch{background:#F7F3FF}.tzr.ch .te{color:#7a3cff;font-weight:700}
+  @media(max-width:380px){.tzr{grid-template-columns:46px 116px 64px minmax(0,1fr)}}
+  .tshbg{position:fixed;inset:0;background:rgba(0,0,0,.35);z-index:89}
+  .tsheet{position:fixed;left:0;right:0;bottom:0;z-index:90;max-height:86vh;overflow:auto;background:var(--paper);border-radius:14px 14px 0 0;box-shadow:0 -8px 24px rgba(0,0,0,.2);padding:4px 4px calc(10px + env(safe-area-inset-bottom));max-width:560px;margin:0 auto}
+  .tsheet .ttform{border:0;background:transparent}
+  .tshh{padding:12px 14px 4px;font-size:15px}.tshh b{font-size:18px}
+  .tshh .tpl{font-size:12px;color:#7a3cff;border:1px dashed #7a3cff;border-radius:999px;padding:0 8px;margin-left:4px}
+  .ttedhint{background:#F7F3FF;border:1px solid #D9C8FF;border-radius:6px;padding:8px 12px;margin:0 0 10px;font-size:14px}
+  [data-tted].wl,[data-tted].ap{cursor:pointer}
   .ttprev{border:1px solid var(--ink);border-radius:3px;background:#fff;padding:12px;margin-top:12px}
   .ttprev b{display:block;margin-bottom:4px}
   .ttprev p{margin:0 0 10px;font-size:13px;color:var(--ink-soft);line-height:1.6}
@@ -497,7 +571,7 @@ const N={TWC:5,TPG:9,TPA:3,THA:6,TPP:10,TPV:7,TPD:7,'TPD-1':0,'TPD & TPD-1':7,TP
   TMX:9,TMP:8,TMG:8,TMB:7,TPF:4,'TPF-1':0,TP1:5,TM1:8};
 
 const SEEDV=22;
-const APP_VER='1.79';
+const APP_VER='1.97';
 
 /* 반별 명단 — 시간표에서 읽음. 틀린 이름은 아래 ROSTER에서 고치면 됩니다. */
 const HOL0=[
@@ -717,7 +791,8 @@ function merge(old){
   const hasDate={}; oldCal.forEach(e=>{ if(e.type==='hol')hasDate[e.date]=1 });
   out.cal=oldCal.concat((fresh.cal||[]).filter(e=>!hasDate[e.date]));
   if(old.tt)out.tt=old.tt;          // 앱에서 바꾼 시간표 그림
-  if(old.ttj)out.ttj=old.ttj;        // 트임 시간표에서 올린 시간표 데이터
+  if(old.ttj)out.ttj=old.ttj;
+  if(old.ttplan)out.ttplan=old.ttplan;   // 앞으로 쓸 계획 시간표 (적용일부터 자동)        // 트임 시간표에서 올린 시간표 데이터
   if(old.subs)out.subs=old.subs;      // 날짜별 대체 (고정 시간표는 안 바뀜)
   return out;
 }
@@ -903,8 +978,15 @@ async function pushOnce(){
   rev=(j&&j.rev)||rev+1; base=JSON.parse(sent);
   return 'ok';
 }
+function localSave(){                 // 이 브라우저에 저장 (꽉 차면 캐시를 비우고 한 번 더, 그래도 안 되면 이 화면에서만)
+  const txt=JSON.stringify({cfg,logs});
+  try{ localStorage.setItem('tracker',txt); return true }catch(e){}
+  try{ Object.keys(localStorage).forEach(k=>{ if(k!=='tracker'&&k.indexOf('ttj-local:')!==0)localStorage.removeItem(k) }); localStorage.setItem('tracker',txt); return true }catch(e){}
+  if(!localSave.warned){ localSave.warned=1; setTimeout(()=>toast('브라우저 저장 공간이 부족해요 — 새로 고치면 바꾼 게 사라질 수 있어요'),300) }
+  return false;
+}
 async function pushAll(){                     // 처음 불러올 때 등 바로 저장할 때
-  if(!WORKER){ localStorage.setItem('tracker',JSON.stringify({cfg,logs})); return }
+  if(!WORKER){ localSave(); return }
   for(let i=0;i<5;i++){ if(await pushOnce()==='ok')return }
 }
 
@@ -948,6 +1030,9 @@ async function upImg(dataUrl){
   if(!j||!j.ok) throw new Error((j&&j.error)||'알 수 없는 오류');
   return j.id;
 }
+function dataTxt(u){ const i=u.indexOf(','), b=u.slice(0,i).indexOf(';base64')>=0, d=u.slice(i+1);
+  if(!b) return decodeURIComponent(d);
+  const bin=atob(d), a=new Uint8Array(bin.length); for(let k=0;k<bin.length;k++)a[k]=bin.charCodeAt(k); return new TextDecoder().decode(a) }
 const imgSrc=v=> v.indexOf('data:')===0 ? v : WORKER+'/img?id='+v;
 
 async function load(){
@@ -977,7 +1062,7 @@ function saveBar(){                       // 저장 안 된 게 있으면 화면
 }
 function saveSoon(){
   dirty=true;
-  if(!WORKER){ try{ localStorage.setItem('tracker',JSON.stringify({cfg,logs})) }catch(e){} dirty=false; return }
+  if(!WORKER){ localSave(); dirty=false; return }
   clearTimeout(debT); debT=setTimeout(()=>{ debT=null; flush() },SAVE_WAIT);
 }
 async function flush(){
@@ -1445,6 +1530,11 @@ function content(r){
   return esc(r.book||'직접 입력');
 }
 
+function renderErr(err){
+  return '<div class="note" style="border:2px solid #B3261E;background:#FDECEA"><b>이 화면을 그리다 문제가 생겼어요.</b> 다른 탭은 그대로 눌러도 돼요.<br><small>'+esc(String(err&&err.message||err)).slice(0,200)+'</small>'
+    +'<div class="acts" style="display:flex;gap:8px;margin-top:8px"><button class="btn ghost" data-hardreload="1">새로 고침</button>'
+    +(WORKER?'':'<button class="btn" data-pvreset="1">미리보기 처음 상태로</button>')+'</div></div>';
+}
 function render(){
   const keepY=(window.pageYOffset||document.documentElement.scrollTop||0);
   const d=parse(sel), today=ymd(new Date());
@@ -1453,8 +1543,12 @@ function render(){
   $('#btoday').classList.toggle('on',sel===today);
   $('#btmr').classList.toggle('on',sel===shift(today,1));
   document.querySelectorAll('.tab').forEach(t=>t.classList.toggle('on',t.dataset.t===tab));
-  $('#main').innerHTML= tab==='day'?viewDay():tab==='week'?viewWeek():tab==='cal'?viewCal():tab==='tt'?viewTime():tab==='msg'?viewMsg():tab==='doc'?viewDocs():viewSet();
-  wire();
+  let H; try{ H= tab==='day'?viewDay():tab==='week'?viewWeek():tab==='cal'?viewCal():tab==='tt'?viewTime():tab==='msg'?viewMsg():tab==='doc'?viewDocs():viewSet() }
+  catch(err){ console.error(err); ttEd=null; H=renderErr(err) }
+  $('#main').innerHTML=H;
+  try{ wire() }catch(err){ console.error(err); $('#main').insertAdjacentHTML('afterbegin',renderErr(err)) }
+  document.querySelectorAll('[data-pvreset]').forEach(b=>b.onclick=()=>{ try{ localStorage.clear() }catch(e){} location.reload() });
+  document.querySelectorAll('[data-hardreload]').forEach(b=>b.onclick=()=>location.reload());
   if(keepY)window.scrollTo(0,keepY);
 }
 
@@ -2280,28 +2374,50 @@ function ttjCheck(o){
   o.leaves=Array.isArray(o.leaves)?o.leaves:[];
   return o;
 }
-const TT_BUILTIN={"now":{"version":"2026 2학기 (현행)","updated":"2026-12-08 14:40","leaves":[],"teachers":[{"id":"claire","name":"Claire","role":"원장","color":"#EB6F6F","native":false},{"id":"emma","name":"Emma","role":"전임","color":"#A8D08F","native":false},{"id":"clara","name":"Clara","role":"전임","color":"#76E3FF","native":false},{"id":"joyce","name":"Joyce","role":"원어민","color":"#FFD966","native":true},{"id":"roy","name":"Roy","role":"월수금 (~2026)","color":"#8FABDB","native":false},{"id":"nanan","name":"Nanan","role":"파트타임","color":"#D9D9D9","native":false},{"id":"anna","name":"Anna","role":"기타","color":"#F6C3FF","native":false},{"id":"newT","name":"신규 전임","role":"전임 (2027~)","color":"#F4B183","native":false}],"classes":[{"id":"TWC","name":"TWC","track":"영역별","homeroom":"Roy","note":"","days":[{"day":"월","slot":"1타임","room":"T202","periods":[{"label":"1교시","start":"14:10","end":"14:50","kind":"class","teacher":"Roy","subject":"Reading","test":true,"reviewCheck":true,"note":""},{"label":"2교시","start":"14:50","end":"15:30","kind":"class","teacher":"Emma","subject":"Writing","test":true,"reviewCheck":false,"note":""}]},{"day":"수","slot":"1타임","room":"T202","periods":[{"label":"1교시","start":"14:10","end":"14:50","kind":"class","teacher":"Joyce","subject":"Speaking","test":false,"reviewCheck":false,"note":""},{"label":"2교시","start":"14:50","end":"15:30","kind":"class","teacher":"Roy","subject":"Listening","test":true,"reviewCheck":true,"note":""}]}]},{"id":"TPG","name":"TPG","track":"영역별","homeroom":"Roy","note":"","days":[{"day":"월","slot":"1타임","room":"T203","periods":[{"label":"1교시","start":"14:10","end":"14:50","kind":"class","teacher":"Joyce","subject":"Speaking","test":false,"reviewCheck":false,"note":""},{"label":"2교시","start":"14:50","end":"15:30","kind":"class","teacher":"Roy","subject":"Reading","test":true,"reviewCheck":true,"note":""}]},{"day":"수","slot":"1타임","room":"T203","periods":[{"label":"1교시","start":"14:10","end":"14:50","kind":"class","teacher":"Emma","subject":"Grammar","test":true,"reviewCheck":false,"note":""},{"label":"2교시","start":"14:50","end":"15:30","kind":"class","teacher":"Clara","subject":"Writing","test":true,"reviewCheck":true,"note":""}]},{"day":"금","slot":"1타임","room":"T203","periods":[{"label":"1교시","start":"14:10","end":"14:50","kind":"class","teacher":"Emma","subject":"Listening","test":true,"reviewCheck":true,"note":""},{"label":"2교시","start":"14:50","end":"15:30","kind":"class","teacher":"Joyce","subject":"Speaking","test":false,"reviewCheck":false,"note":""}]}]},{"id":"TPA","name":"TPA","track":"파닉스","homeroom":"Claire","note":"","days":[{"day":"월","slot":"1타임","room":"T201","periods":[{"label":"1교시","start":"14:10","end":"14:50","kind":"class","teacher":"Clara","subject":"Phonics","test":true,"reviewCheck":true,"note":""},{"label":"2교시","start":"14:50","end":"15:30","kind":"class","teacher":"Joyce","subject":"Speaking","test":false,"reviewCheck":false,"note":""}]},{"day":"수","slot":"1타임","room":"T201","periods":[{"label":"1교시","start":"14:10","end":"14:50","kind":"class","teacher":"Roy","subject":"Phonics","test":true,"reviewCheck":true,"note":""},{"label":"2교시","start":"14:50","end":"15:30","kind":"class","teacher":"Joyce","subject":"Speaking","test":false,"reviewCheck":false,"note":""}]},{"day":"금","slot":"1타임","room":"T201","periods":[{"label":"1교시","start":"14:10","end":"14:50","kind":"class","teacher":"Roy","subject":"Phonics","test":true,"reviewCheck":false,"note":""},{"label":"2교시","start":"14:50","end":"15:30","kind":"class","teacher":"Clara","subject":"Story","test":true,"reviewCheck":true,"note":""}]}]},{"id":"TPP","name":"TPP","track":"영역별","homeroom":"Clara","note":"","days":[{"day":"월","slot":"2타임","room":"T203","periods":[{"label":"1교시","start":"15:30","end":"16:10","kind":"class","teacher":"Joyce","subject":"Speaking","test":false,"reviewCheck":false,"note":""},{"label":"2교시","start":"16:10","end":"16:50","kind":"class","teacher":"Clara","subject":"Reading/Phonics","test":true,"reviewCheck":true,"note":""}]},{"day":"수","slot":"2타임","room":"T203","periods":[{"label":"1교시","start":"15:30","end":"16:10","kind":"class","teacher":"Roy","subject":"Grammar","test":true,"reviewCheck":false,"note":""},{"label":"2교시","start":"16:10","end":"16:50","kind":"class","teacher":"Emma","subject":"Writing","test":true,"reviewCheck":true,"note":""}]},{"day":"금","slot":"2타임","room":"T203","periods":[{"label":"1교시","start":"15:30","end":"16:10","kind":"class","teacher":"Joyce","subject":"Speaking","test":false,"reviewCheck":false,"note":""},{"label":"2교시","start":"16:10","end":"16:50","kind":"class","teacher":"Nanan","subject":"Listening","test":true,"reviewCheck":true,"note":""}]}]},{"id":"TPV","name":"TPV","track":"영역별","homeroom":"Roy","note":"","days":[{"day":"월","slot":"2타임","room":"T201","periods":[{"label":"1교시","start":"15:30","end":"16:10","kind":"class","teacher":"Roy","subject":"Writing","test":true,"reviewCheck":true,"note":"뜯중"},{"label":"2교시","start":"16:10","end":"16:50","kind":"class","teacher":"Emma","subject":"Grammar","test":true,"reviewCheck":false,"note":""}]},{"day":"수","slot":"2타임","room":"T201","periods":[{"label":"1교시","start":"15:30","end":"16:10","kind":"class","teacher":"Joyce","subject":"Speaking","test":false,"reviewCheck":false,"note":""},{"label":"2교시","start":"16:10","end":"16:50","kind":"class","teacher":"Roy","subject":"Reading","test":true,"reviewCheck":true,"note":""}]},{"day":"금","slot":"2타임","room":"T109","periods":[{"label":"1교시","start":"15:30","end":"16:10","kind":"class","teacher":"Clara","subject":"Listening","test":true,"reviewCheck":false,"note":""},{"label":"2교시","start":"16:10","end":"16:50","kind":"class","teacher":"Emma","subject":"Reading","test":true,"reviewCheck":true,"note":""}]}]},{"id":"TPD_TPD_1","name":"TPD+TPD-1","track":"영역별","homeroom":"Roy","note":"","days":[{"day":"월","slot":"2타임","room":"T204","periods":[{"label":"1교시","start":"15:30","end":"16:10","kind":"class","teacher":"Clara","subject":"Reading","test":true,"reviewCheck":true,"note":""},{"label":"2교시","start":"16:10","end":"16:50","kind":"class","teacher":"Joyce","subject":"Speaking","test":false,"reviewCheck":false,"note":""}]},{"day":"수","slot":"2타임","room":"T204","periods":[{"label":"1교시","start":"15:30","end":"16:10","kind":"class","teacher":"Emma","subject":"Grammar","test":true,"reviewCheck":false,"note":""},{"label":"2교시","start":"16:10","end":"16:50","kind":"class","teacher":"Clara","subject":"Reading","test":true,"reviewCheck":true,"note":""}]}]},{"id":"TPC","name":"TPC","track":"영역별","homeroom":"Emma","note":"","days":[{"day":"월","slot":"2타임","room":"T202","periods":[{"label":"1교시","start":"15:30","end":"16:10","kind":"class","teacher":"Emma","subject":"Grammar","test":true,"reviewCheck":true,"note":""},{"label":"2교시","start":"16:10","end":"16:50","kind":"class","teacher":"Roy","subject":"Reading","test":true,"reviewCheck":false,"note":""}]},{"day":"수","slot":"2타임","room":"T202","periods":[{"label":"1교시","start":"15:30","end":"16:10","kind":"class","teacher":"Clara","subject":"Writing","test":true,"reviewCheck":true,"note":""},{"label":"2교시","start":"16:10","end":"16:50","kind":"class","teacher":"Joyce","subject":"Speaking","test":false,"reviewCheck":false,"note":""}]},{"day":"금","slot":"2타임","room":"T204","periods":[{"label":"1교시","start":"15:30","end":"16:10","kind":"class","teacher":"Roy","subject":"Listening","test":true,"reviewCheck":true,"note":""},{"label":"2교시","start":"16:10","end":"16:50","kind":"class","teacher":"Joyce","subject":"Speaking","test":false,"reviewCheck":false,"note":""}]}]},{"id":"TPH","name":"TPH","track":"영역별","homeroom":"Roy","note":"","days":[{"day":"월","slot":"3타임","room":"T202","periods":[{"label":"1교시","start":"16:50","end":"17:30","kind":"class","teacher":"Joyce","subject":"Speaking","test":false,"reviewCheck":false,"note":"뜯중"},{"label":"2교시","start":"17:30","end":"18:10","kind":"class","teacher":"Roy","subject":"Grammar","test":true,"reviewCheck":true,"note":""}]},{"day":"수","slot":"3타임","room":"T202","periods":[{"label":"1교시","start":"16:50","end":"17:30","kind":"class","teacher":"Roy","subject":"Writing","test":true,"reviewCheck":true,"note":""},{"label":"2교시","start":"17:30","end":"18:10","kind":"class","teacher":"Clara","subject":"Listening","test":true,"reviewCheck":false,"note":""}]},{"day":"금","slot":"3타임","room":"T204","periods":[{"label":"1교시","start":"16:50","end":"17:30","kind":"class","teacher":"Joyce","subject":"Speaking","test":false,"reviewCheck":false,"note":""},{"label":"2교시","start":"17:30","end":"18:10","kind":"class","teacher":"Claire","subject":"Reading","test":true,"reviewCheck":true,"note":""}]}]},{"id":"TPT","name":"TPT","track":"영역별","homeroom":"Roy","note":"","days":[{"day":"월","slot":"3타임","room":"T201","periods":[{"label":"1교시","start":"16:50","end":"17:30","kind":"class","teacher":"Roy","subject":"Reading","test":true,"reviewCheck":true,"note":"뜯중"},{"label":"2교시","start":"17:30","end":"18:10","kind":"class","teacher":"Clara","subject":"Writing","test":true,"reviewCheck":false,"note":""}]},{"day":"수","slot":"3타임","room":"T201","periods":[{"label":"1교시","start":"16:50","end":"17:30","kind":"class","teacher":"Emma","subject":"Grammar","test":true,"reviewCheck":true,"note":""},{"label":"2교시","start":"17:30","end":"18:10","kind":"class","teacher":"Joyce","subject":"Speaking","test":false,"reviewCheck":false,"note":""}]},{"day":"금","slot":"3타임","room":"T201","periods":[{"label":"1교시","start":"16:50","end":"17:30","kind":"class","teacher":"Clara","subject":"Listening","test":true,"reviewCheck":true,"note":""},{"label":"2교시","start":"17:30","end":"18:10","kind":"class","teacher":"Joyce","subject":"Speaking","test":false,"reviewCheck":false,"note":""}]}]},{"id":"TPW","name":"TPW","track":"영역별","homeroom":"Emma","note":"","days":[{"day":"월","slot":"3타임","room":"T203","periods":[{"label":"1교시","start":"16:50","end":"17:30","kind":"class","teacher":"Emma","subject":"Listening/Writing","test":true,"reviewCheck":true,"note":""},{"label":"2교시","start":"17:30","end":"18:10","kind":"class","teacher":"Joyce","subject":"Speaking","test":false,"reviewCheck":false,"note":""}]},{"day":"수","slot":"3타임","room":"T203","periods":[{"label":"1교시","start":"16:50","end":"17:30","kind":"class","teacher":"Joyce","subject":"Speaking","test":false,"reviewCheck":false,"note":""},{"label":"2교시","start":"17:30","end":"18:10","kind":"class","teacher":"Roy","subject":"Grammar","test":true,"reviewCheck":true,"note":""}]},{"day":"금","slot":"3타임","room":"T202","periods":[{"label":"1교시","start":"16:50","end":"17:30","kind":"class","teacher":"Emma","subject":"Grammar","test":true,"reviewCheck":true,"note":""},{"label":"2교시","start":"17:30","end":"18:10","kind":"class","teacher":"Nanan","subject":"Reading","test":true,"reviewCheck":false,"note":""}]}]},{"id":"TMX","name":"TMX","track":"중등","homeroom":"Emma","note":"","days":[{"day":"월","slot":"4타임","room":"T203","periods":[{"label":"쉬는시간 & 재시험","start":"18:00","end":"18:10","kind":"break","teacher":"","subject":"","test":false,"reviewCheck":false,"note":""},{"label":"1교시","start":"18:10","end":"18:50","kind":"class","teacher":"Roy","subject":"Reading","test":true,"reviewCheck":false,"note":""},{"label":"2교시","start":"18:50","end":"19:30","kind":"class","teacher":"Nanan","subject":"Listening","test":true,"reviewCheck":true,"note":""}]},{"day":"수","slot":"4타임","room":"T203","periods":[{"label":"쉬는시간 & 재시험","start":"18:00","end":"18:10","kind":"break","teacher":"","subject":"","test":false,"reviewCheck":false,"note":""},{"label":"1교시","start":"18:10","end":"18:50","kind":"class","teacher":"Emma","subject":"Grammar","test":true,"reviewCheck":true,"note":""},{"label":"2교시","start":"18:50","end":"19:30","kind":"class","teacher":"Clara","subject":"Grammar","test":true,"reviewCheck":false,"note":""}]},{"day":"금","slot":"4타임","room":"T203","periods":[{"label":"쉬는시간 & 재시험","start":"18:00","end":"18:10","kind":"break","teacher":"","subject":"","test":false,"reviewCheck":false,"note":""},{"label":"1교시","start":"18:10","end":"18:50","kind":"class","teacher":"Nanan","subject":"Writing","test":true,"reviewCheck":false,"note":""},{"label":"2교시","start":"18:50","end":"19:30","kind":"class","teacher":"Emma","subject":"Reading","test":true,"reviewCheck":true,"note":""}]}]},{"id":"TMP","name":"TMP","track":"중등","homeroom":"Nanan","note":"","days":[{"day":"월","slot":"4타임","room":"T204","periods":[{"label":"쉬는시간 & 재시험","start":"18:00","end":"18:10","kind":"break","teacher":"","subject":"","test":false,"reviewCheck":false,"note":""},{"label":"1교시","start":"18:10","end":"18:50","kind":"class","teacher":"Clara","subject":"Listening","test":true,"reviewCheck":false,"note":""},{"label":"2교시","start":"18:50","end":"19:30","kind":"class","teacher":"Roy","subject":"Reading","test":true,"reviewCheck":true,"note":""}]},{"day":"수","slot":"4타임","room":"T204","periods":[{"label":"쉬는시간 & 재시험","start":"18:00","end":"18:10","kind":"break","teacher":"","subject":"","test":false,"reviewCheck":false,"note":""},{"label":"1교시","start":"18:10","end":"18:50","kind":"class","teacher":"Nanan","subject":"Writing","test":true,"reviewCheck":true,"note":""},{"label":"2교시","start":"18:50","end":"19:30","kind":"class","teacher":"Roy","subject":"Reading","test":true,"reviewCheck":false,"note":""}]},{"day":"금","slot":"4타임","room":"T204","periods":[{"label":"쉬는시간 & 재시험","start":"18:00","end":"18:10","kind":"break","teacher":"","subject":"","test":false,"reviewCheck":false,"note":""},{"label":"1교시","start":"18:10","end":"18:50","kind":"class","teacher":"Emma","subject":"Grammar","test":true,"reviewCheck":false,"note":""},{"label":"2교시","start":"18:50","end":"19:30","kind":"class","teacher":"Clara","subject":"Grammar","test":true,"reviewCheck":true,"note":""}]}]},{"id":"TMG","name":"TMG","track":"중등","homeroom":"Nanan","note":"","days":[{"day":"월","slot":"4타임","room":"T201","periods":[{"label":"쉬는시간 & 재시험","start":"18:00","end":"18:10","kind":"break","teacher":"","subject":"","test":false,"reviewCheck":false,"note":""},{"label":"1교시","start":"18:10","end":"18:50","kind":"class","teacher":"Emma","subject":"Grammar","test":true,"reviewCheck":false,"note":""},{"label":"2교시","start":"18:50","end":"19:30","kind":"class","teacher":"Clara","subject":"Grammar","test":true,"reviewCheck":true,"note":""}]},{"day":"수","slot":"4타임","room":"T201","periods":[{"label":"쉬는시간 & 재시험","start":"18:00","end":"18:10","kind":"break","teacher":"","subject":"","test":false,"reviewCheck":false,"note":""},{"label":"1교시","start":"18:10","end":"18:50","kind":"class","teacher":"Clara","subject":"Listening","test":true,"reviewCheck":false,"note":""},{"label":"2교시","start":"18:50","end":"19:30","kind":"class","teacher":"Nanan","subject":"Reading","test":true,"reviewCheck":true,"note":""}]},{"day":"금","slot":"4타임","room":"T201","periods":[{"label":"쉬는시간 & 재시험","start":"18:00","end":"18:10","kind":"break","teacher":"","subject":"","test":false,"reviewCheck":false,"note":""},{"label":"1교시","start":"18:10","end":"18:50","kind":"class","teacher":"Roy","subject":"Writing","test":true,"reviewCheck":false,"note":""},{"label":"2교시","start":"18:50","end":"19:30","kind":"class","teacher":"Nanan","subject":"Reading","test":true,"reviewCheck":true,"note":""}]}]},{"id":"TMB","name":"TMB","track":"중등","homeroom":"Clara","note":"","days":[{"day":"월","slot":"4타임","room":"T202","periods":[{"label":"쉬는시간 & 재시험","start":"18:00","end":"18:10","kind":"break","teacher":"","subject":"","test":false,"reviewCheck":false,"note":""},{"label":"1교시","start":"18:10","end":"18:50","kind":"class","teacher":"Nanan","subject":"Listening","test":true,"reviewCheck":false,"note":"뜯중"},{"label":"2교시","start":"18:50","end":"19:30","kind":"class","teacher":"Emma","subject":"Grammar","test":true,"reviewCheck":true,"note":""}]},{"day":"수","slot":"4타임","room":"T202","periods":[{"label":"쉬는시간 & 재시험","start":"18:00","end":"18:10","kind":"break","teacher":"","subject":"","test":false,"reviewCheck":false,"note":""},{"label":"1교시","start":"18:10","end":"18:50","kind":"class","teacher":"Roy","subject":"Reading","test":true,"reviewCheck":false,"note":""},{"label":"2교시","start":"18:50","end":"19:30","kind":"class","teacher":"Emma","subject":"Grammar","test":true,"reviewCheck":true,"note":""}]},{"day":"금","slot":"4타임","room":"T202","periods":[{"label":"쉬는시간 & 재시험","start":"18:00","end":"18:10","kind":"break","teacher":"","subject":"","test":false,"reviewCheck":false,"note":""},{"label":"1교시","start":"18:10","end":"18:50","kind":"class","teacher":"Clara","subject":"Grammar","test":true,"reviewCheck":true,"note":""},{"label":"2교시","start":"18:50","end":"19:30","kind":"class","teacher":"Roy","subject":"Reading","test":true,"reviewCheck":false,"note":""}]}]},{"id":"THA","name":"THA","track":"파닉스","homeroom":"Claire","note":"","days":[{"day":"화","slot":"1타임","room":"T203","periods":[{"label":"1교시","start":"14:10","end":"14:50","kind":"class","teacher":"Clara","subject":"Phonics","test":true,"reviewCheck":true,"note":""},{"label":"2교시","start":"14:50","end":"15:30","kind":"class","teacher":"Joyce","subject":"Speaking","test":false,"reviewCheck":false,"note":""}]},{"day":"목","slot":"1타임","room":"T203","periods":[{"label":"1교시","start":"14:10","end":"14:50","kind":"class","teacher":"Clara","subject":"Phonics","test":true,"reviewCheck":true,"note":""},{"label":"2교시","start":"14:50","end":"15:30","kind":"class","teacher":"Joyce","subject":"Speaking","test":false,"reviewCheck":false,"note":""}]}]},{"id":"THI","name":"THI","track":"영역별","homeroom":"Clara","note":"","days":[{"day":"화","slot":"2타임","room":"T202","periods":[{"label":"1교시","start":"15:30","end":"16:10","kind":"class","teacher":"Joyce","subject":"Speaking","test":false,"reviewCheck":false,"note":""},{"label":"2교시","start":"16:10","end":"16:50","kind":"class","teacher":"Clara","subject":"Reading","test":true,"reviewCheck":true,"note":""}]},{"day":"목","slot":"2타임","room":"T202","periods":[{"label":"1교시","start":"15:30","end":"16:10","kind":"class","teacher":"Clara","subject":"Grammar","test":true,"reviewCheck":true,"note":""},{"label":"2교시","start":"16:10","end":"16:50","kind":"class","teacher":"Emma","subject":"Listening/Writing","test":true,"reviewCheck":false,"note":""}]}]},{"id":"TPN","name":"TPN","track":"영역별","homeroom":"Clara","note":"","days":[{"day":"화","slot":"2타임","room":"T201","periods":[{"label":"1교시","start":"15:30","end":"16:10","kind":"class","teacher":"Clara","subject":"Listening","test":true,"reviewCheck":true,"note":"뜯중"},{"label":"2교시","start":"16:10","end":"16:50","kind":"class","teacher":"Emma","subject":"Grammar","test":true,"reviewCheck":false,"note":""}]},{"day":"목","slot":"2타임","room":"T201","periods":[{"label":"1교시","start":"15:30","end":"16:10","kind":"class","teacher":"Emma","subject":"Grammar","test":true,"reviewCheck":true,"note":""},{"label":"2교시","start":"16:10","end":"16:50","kind":"class","teacher":"Joyce","subject":"Speaking","test":false,"reviewCheck":false,"note":""}]},{"day":"금","slot":"2타임","room":"T201","periods":[{"label":"1교시","start":"15:30","end":"16:10","kind":"class","teacher":"Emma","subject":"Reading","test":true,"reviewCheck":false,"note":""},{"label":"2교시","start":"16:10","end":"16:50","kind":"class","teacher":"Roy","subject":"Writing","test":true,"reviewCheck":true,"note":""}]}]},{"id":"TPE_TPE_1","name":"TPE+TPE-1","track":"영역별","homeroom":"Clara","note":"","days":[{"day":"화","slot":"2타임","room":"T203","periods":[{"label":"1교시","start":"15:30","end":"16:10","kind":"class","teacher":"Emma","subject":"Grammar","test":true,"reviewCheck":true,"note":""},{"label":"2교시","start":"16:10","end":"16:50","kind":"class","teacher":"Joyce","subject":"Speaking","test":false,"reviewCheck":false,"note":""}]},{"day":"목","slot":"2타임","room":"T203","periods":[{"label":"1교시","start":"15:30","end":"16:10","kind":"class","teacher":"Joyce","subject":"Speaking","test":false,"reviewCheck":false,"note":""},{"label":"2교시","start":"16:10","end":"16:50","kind":"class","teacher":"Clara","subject":"Reading","test":true,"reviewCheck":true,"note":""}]}]},{"id":"TPQ","name":"TPQ","track":"영역별","homeroom":"Emma","note":"","days":[{"day":"화","slot":"3타임","room":"T203","periods":[{"label":"1교시","start":"16:50","end":"17:30","kind":"class","teacher":"Emma","subject":"Grammar","test":true,"reviewCheck":true,"note":""},{"label":"2교시","start":"17:30","end":"18:10","kind":"class","teacher":"Joyce","subject":"Speaking","test":false,"reviewCheck":false,"note":"뜯중"}]},{"day":"목","slot":"3타임","room":"T203","periods":[{"label":"1교시","start":"16:50","end":"17:30","kind":"class","teacher":"Joyce","subject":"Speaking","test":false,"reviewCheck":false,"note":""},{"label":"2교시","start":"17:30","end":"18:10","kind":"class","teacher":"Clara","subject":"Reading","test":true,"reviewCheck":true,"note":""}]},{"day":"금","slot":"3타임","room":"T203","periods":[{"label":"1교시","start":"16:50","end":"17:30","kind":"class","teacher":"Nanan","subject":"Listening/Writing","test":true,"reviewCheck":false,"note":""},{"label":"2교시","start":"17:30","end":"18:10","kind":"class","teacher":"Clara","subject":"Grammar","test":true,"reviewCheck":true,"note":""}]}]},{"id":"TPX","name":"TPX","track":"영역별","homeroom":"Emma","note":"","days":[{"day":"화","slot":"3타임","room":"T202","periods":[{"label":"1교시","start":"16:50","end":"17:30","kind":"class","teacher":"Clara","subject":"Reading","test":true,"reviewCheck":false,"note":"뜯중"},{"label":"2교시","start":"17:30","end":"18:10","kind":"class","teacher":"Emma","subject":"Grammar","test":true,"reviewCheck":true,"note":""}]},{"day":"목","slot":"3타임","room":"T202","periods":[{"label":"1교시","start":"16:50","end":"17:30","kind":"class","teacher":"Emma","subject":"Reading","test":true,"reviewCheck":true,"note":""},{"label":"2교시","start":"17:30","end":"18:10","kind":"class","teacher":"Joyce","subject":"Speaking","test":false,"reviewCheck":false,"note":""}]},{"day":"금","slot":"3타임","room":"T109","periods":[{"label":"1교시","start":"16:50","end":"17:30","kind":"class","teacher":"Roy","subject":"Listening/Writing","test":true,"reviewCheck":false,"note":""},{"label":"2교시","start":"17:30","end":"18:10","kind":"class","teacher":"Emma","subject":"Grammar","test":true,"reviewCheck":true,"note":""}]}]},{"id":"TPO","name":"TPO","track":"영역별","homeroom":"Clara","note":"","days":[{"day":"화","slot":"3타임","room":"T201","periods":[{"label":"1교시","start":"16:50","end":"17:30","kind":"class","teacher":"Joyce","subject":"Speaking","test":false,"reviewCheck":false,"note":""},{"label":"2교시","start":"17:30","end":"18:10","kind":"class","teacher":"Clara","subject":"Grammar","test":true,"reviewCheck":true,"note":"뜯중"}]},{"day":"목","slot":"3타임","room":"T201","periods":[{"label":"1교시","start":"16:50","end":"17:30","kind":"class","teacher":"Clara","subject":"Reading","test":true,"reviewCheck":true,"note":""},{"label":"2교시","start":"17:30","end":"18:10","kind":"class","teacher":"Emma","subject":"Grammar","test":true,"reviewCheck":false,"note":""}]},{"day":"금","slot":"3타임","room":"T201-1","periods":[{"label":"1교시","start":"16:50","end":"17:30","kind":"class","teacher":"Claire","subject":"Listening","test":true,"reviewCheck":false,"note":""},{"label":"2교시","start":"17:30","end":"18:10","kind":"class","teacher":"Roy","subject":"Reading","test":true,"reviewCheck":true,"note":""}]}]},{"id":"중2_남","name":"중2 남","track":"중등","homeroom":"Nanan","note":"시험기간 내신 그룹 — 설정에서 원생 명단 연결 필요","days":[{"day":"화","slot":"4타임","room":"T201","periods":[{"label":"쉬는시간 & 재시험","start":"18:00","end":"18:10","kind":"break","teacher":"","subject":"","test":false,"reviewCheck":false,"note":""},{"label":"1교시","start":"18:10","end":"19:10","kind":"class","teacher":"Nanan","subject":"내신준비","test":true,"reviewCheck":false,"note":""},{"label":"2교시","start":"19:10","end":"20:10","kind":"class","teacher":"Nanan","subject":"내신준비","test":true,"reviewCheck":true,"note":""}]},{"day":"목","slot":"4타임","room":"T201","periods":[{"label":"쉬는시간 & 재시험","start":"18:00","end":"18:10","kind":"break","teacher":"","subject":"","test":false,"reviewCheck":false,"note":""},{"label":"1교시","start":"18:10","end":"19:10","kind":"class","teacher":"Nanan","subject":"내신준비","test":true,"reviewCheck":false,"note":""},{"label":"2교시","start":"19:10","end":"20:10","kind":"class","teacher":"Nanan","subject":"내신준비","test":true,"reviewCheck":true,"note":""}]}]},{"id":"중1_남자","name":"중1 남자","track":"중등","homeroom":"Clara","note":"시험기간 내신 그룹 — 설정에서 원생 명단 연결 필요","days":[{"day":"화","slot":"4타임","room":"T202","periods":[{"label":"쉬는시간 & 재시험","start":"18:00","end":"18:10","kind":"break","teacher":"","subject":"","test":false,"reviewCheck":false,"note":""},{"label":"1교시","start":"18:10","end":"19:10","kind":"class","teacher":"Clara","subject":"내신준비","test":true,"reviewCheck":false,"note":""},{"label":"2교시","start":"19:10","end":"20:10","kind":"class","teacher":"Clara","subject":"내신준비","test":true,"reviewCheck":true,"note":""}]},{"day":"목","slot":"4타임","room":"T202","periods":[{"label":"쉬는시간 & 재시험","start":"18:00","end":"18:10","kind":"break","teacher":"","subject":"","test":false,"reviewCheck":false,"note":""},{"label":"1교시","start":"18:10","end":"19:10","kind":"class","teacher":"Clara","subject":"내신준비","test":true,"reviewCheck":false,"note":""},{"label":"2교시","start":"19:10","end":"20:10","kind":"class","teacher":"Clara","subject":"내신준비","test":true,"reviewCheck":true,"note":""}]}]},{"id":"중1_2_여자","name":"중1·2 여자","track":"중등","homeroom":"Emma","note":"시험기간 내신 그룹 — 설정에서 원생 명단 연결 필요","days":[{"day":"화","slot":"4타임","room":"T203","periods":[{"label":"쉬는시간 & 재시험","start":"18:00","end":"18:10","kind":"break","teacher":"","subject":"","test":false,"reviewCheck":false,"note":""},{"label":"1교시","start":"18:10","end":"19:10","kind":"class","teacher":"Emma","subject":"내신준비","test":true,"reviewCheck":false,"note":""},{"label":"2교시","start":"19:10","end":"20:10","kind":"class","teacher":"Emma","subject":"내신준비","test":true,"reviewCheck":true,"note":""}]},{"day":"목","slot":"4타임","room":"T203","periods":[{"label":"쉬는시간 & 재시험","start":"18:00","end":"18:10","kind":"break","teacher":"","subject":"","test":false,"reviewCheck":false,"note":""},{"label":"1교시","start":"18:10","end":"19:10","kind":"class","teacher":"Emma","subject":"내신준비","test":true,"reviewCheck":false,"note":""},{"label":"2교시","start":"19:10","end":"20:10","kind":"class","teacher":"Emma","subject":"내신준비","test":true,"reviewCheck":true,"note":""}]}]},{"id":"TPD_TPE","name":"TPD+TPE","track":"영역별","homeroom":"Roy","note":"금요일 합반 (TPD 월수금 + TPE 화목금)","days":[{"day":"금","slot":"2타임","room":"T202","periods":[{"label":"1교시","start":"15:30","end":"16:10","kind":"class","teacher":"Nanan","subject":"Writing","test":true,"reviewCheck":false,"note":""},{"label":"2교시","start":"16:10","end":"16:50","kind":"class","teacher":"Clara","subject":"Listening","test":true,"reviewCheck":true,"note":""}]}]}]}};   // 기본 시간표 (2026 2학기 현행) — 앱에서 시간표 데이터를 올리면 그걸 씀
+let TTS='ttj', ttForce='', TTM={}, ttMk=null;   // TTS: 지금 쓰는 시간표 칸 (ttj=지금, ttplan=계획) · TTM: 불러온 시간표 모음
+function ttPromote(){                 // 적용일이 지나면 계획 시간표가 지금 시간표가 됨
+  const p=cfg.ttplan; if(!p||!p.id||!p.from||ymd(new Date())<p.from)return;
+  const old=cfg.ttj&&cfg.ttj.id?{id:cfg.ttj.id,version:cfg.ttj.version,updated:cfg.ttj.updated,at:cfg.ttj.at}:null;
+  cfg.ttj=Object.assign({},p,{prev:old}); delete cfg.ttj.from; delete cfg.ttplan; TTS='ttj'; ttForce=''; saveCfg();
+}
+function ttWhich(day){ ttPromote(); const p=cfg.ttplan; return (p&&p.id&&p.from&&day>=p.from)?'ttplan':'ttj' }
+function ttUse(k){
+  if(k==='ttplan'&&!(cfg.ttplan&&cfg.ttplan.id))k='ttj';
+  if(ttj&&ttjId)TTM[ttjId]=ttj;
+  if(TTS!==k){ TTS=k; ttj=null; ttjId=null }
+  const id=(cfg[TTS]||{}).id; if(id&&ttjId!==id&&TTM[id]){ ttj=TTM[id]; ttjId=id }
+}
+const TC=()=>cfg[TTS]||{};
+const TT_BUILTIN={"now":{"version":"2026 2학기 (현행)","updated":"2026-12-08 14:40","leaves":[],"teachers":[{"id":"claire","name":"Claire","role":"원장","color":"#EB6F6F","native":false},{"id":"emma","name":"Emma","role":"전임","color":"#A8D08F","native":false},{"id":"clara","name":"Clara","role":"전임","color":"#76E3FF","native":false},{"id":"joyce","name":"Joyce","role":"원어민","color":"#FFD966","native":true},{"id":"roy","name":"Roy","role":"월수금 (~2026)","color":"#8FABDB","native":false},{"id":"nanan","name":"Nanan","role":"파트타임","color":"#D9D9D9","native":false},{"id":"anna","name":"Anna","role":"기타","color":"#F6C3FF","native":false},{"id":"newT","name":"신규 전임","role":"전임 (2027~)","color":"#F4B183","native":false}],"classes":[{"id":"TWC","name":"TWC","track":"영역별","homeroom":"Roy","note":"","days":[{"day":"월","slot":"1타임","room":"T202","periods":[{"label":"1교시","start":"14:10","end":"14:50","kind":"class","teacher":"Roy","subject":"Reading","test":true,"reviewCheck":true,"note":""},{"label":"2교시","start":"14:50","end":"15:30","kind":"class","teacher":"Emma","subject":"Writing","test":true,"reviewCheck":false,"note":""}]},{"day":"수","slot":"1타임","room":"T202","periods":[{"label":"1교시","start":"14:10","end":"14:50","kind":"class","teacher":"Joyce","subject":"Speaking","test":false,"reviewCheck":false,"note":""},{"label":"2교시","start":"14:50","end":"15:30","kind":"class","teacher":"Roy","subject":"Listening","test":true,"reviewCheck":true,"note":""}]}]},{"id":"TPG","name":"TPG","track":"영역별","homeroom":"Roy","note":"","days":[{"day":"월","slot":"1타임","room":"T203","periods":[{"label":"1교시","start":"14:10","end":"14:50","kind":"class","teacher":"Joyce","subject":"Speaking","test":false,"reviewCheck":false,"note":""},{"label":"2교시","start":"14:50","end":"15:30","kind":"class","teacher":"Roy","subject":"Reading","test":true,"reviewCheck":true,"note":""}]},{"day":"수","slot":"1타임","room":"T203","periods":[{"label":"1교시","start":"14:10","end":"14:50","kind":"class","teacher":"Emma","subject":"Grammar","test":true,"reviewCheck":false,"note":""},{"label":"2교시","start":"14:50","end":"15:30","kind":"class","teacher":"Clara","subject":"Writing","test":true,"reviewCheck":true,"note":""}]},{"day":"금","slot":"1타임","room":"T203","periods":[{"label":"1교시","start":"14:10","end":"14:50","kind":"class","teacher":"Emma","subject":"Listening","test":true,"reviewCheck":true,"note":""},{"label":"2교시","start":"14:50","end":"15:30","kind":"class","teacher":"Joyce","subject":"Speaking","test":false,"reviewCheck":false,"note":""}]}]},{"id":"TPA","name":"TPA","track":"파닉스","homeroom":"Claire","note":"","days":[{"day":"월","slot":"1타임","room":"T201","periods":[{"label":"1교시","start":"14:10","end":"14:50","kind":"class","teacher":"Clara","subject":"Phonics","test":true,"reviewCheck":true,"note":""},{"label":"2교시","start":"14:50","end":"15:30","kind":"class","teacher":"Joyce","subject":"Speaking","test":false,"reviewCheck":false,"note":""}]},{"day":"수","slot":"1타임","room":"T201","periods":[{"label":"1교시","start":"14:10","end":"14:50","kind":"class","teacher":"Roy","subject":"Phonics","test":true,"reviewCheck":true,"note":""},{"label":"2교시","start":"14:50","end":"15:30","kind":"class","teacher":"Joyce","subject":"Speaking","test":false,"reviewCheck":false,"note":""}]},{"day":"금","slot":"1타임","room":"T201","periods":[{"label":"1교시","start":"14:10","end":"14:50","kind":"class","teacher":"Roy","subject":"Phonics","test":true,"reviewCheck":false,"note":""},{"label":"2교시","start":"14:50","end":"15:30","kind":"class","teacher":"Clara","subject":"Story","test":true,"reviewCheck":true,"note":""}]}]},{"id":"TPP","name":"TPP","track":"영역별","homeroom":"Clara","note":"","days":[{"day":"월","slot":"2타임","room":"T203","periods":[{"label":"1교시","start":"15:30","end":"16:10","kind":"class","teacher":"Joyce","subject":"Speaking","test":false,"reviewCheck":false,"note":""},{"label":"2교시","start":"16:10","end":"16:50","kind":"class","teacher":"Clara","subject":"Reading/Phonics","test":true,"reviewCheck":true,"note":""}]},{"day":"수","slot":"2타임","room":"T203","periods":[{"label":"1교시","start":"15:30","end":"16:10","kind":"class","teacher":"Roy","subject":"Grammar","test":true,"reviewCheck":false,"note":""},{"label":"2교시","start":"16:10","end":"16:50","kind":"class","teacher":"Emma","subject":"Writing","test":true,"reviewCheck":true,"note":""}]},{"day":"금","slot":"2타임","room":"T203","periods":[{"label":"1교시","start":"15:30","end":"16:10","kind":"class","teacher":"Joyce","subject":"Speaking","test":false,"reviewCheck":false,"note":""},{"label":"2교시","start":"16:10","end":"16:50","kind":"class","teacher":"Nanan","subject":"Listening","test":true,"reviewCheck":true,"note":""}]}]},{"id":"TPV","name":"TPV","track":"영역별","homeroom":"Roy","note":"","days":[{"day":"월","slot":"2타임","room":"T201","periods":[{"label":"1교시","start":"15:30","end":"16:10","kind":"class","teacher":"Roy","subject":"Writing","test":true,"reviewCheck":true,"note":"뜯중"},{"label":"2교시","start":"16:10","end":"16:50","kind":"class","teacher":"Emma","subject":"Grammar","test":true,"reviewCheck":false,"note":""}]},{"day":"수","slot":"2타임","room":"T201","periods":[{"label":"1교시","start":"15:30","end":"16:10","kind":"class","teacher":"Joyce","subject":"Speaking","test":false,"reviewCheck":false,"note":""},{"label":"2교시","start":"16:10","end":"16:50","kind":"class","teacher":"Roy","subject":"Reading","test":true,"reviewCheck":true,"note":""}]},{"day":"금","slot":"2타임","room":"T109","periods":[{"label":"1교시","start":"15:30","end":"16:10","kind":"class","teacher":"Clara","subject":"Listening","test":true,"reviewCheck":false,"note":""},{"label":"2교시","start":"16:10","end":"16:50","kind":"class","teacher":"Emma","subject":"Reading","test":true,"reviewCheck":true,"note":""}]}]},{"id":"TPD_TPD_1","name":"TPD+TPD-1","track":"영역별","homeroom":"Roy","note":"","days":[{"day":"월","slot":"2타임","room":"T204","periods":[{"label":"1교시","start":"15:30","end":"16:10","kind":"class","teacher":"Clara","subject":"Reading","test":true,"reviewCheck":true,"note":""},{"label":"2교시","start":"16:10","end":"16:50","kind":"class","teacher":"Joyce","subject":"Speaking","test":false,"reviewCheck":false,"note":""}]},{"day":"수","slot":"2타임","room":"T204","periods":[{"label":"1교시","start":"15:30","end":"16:10","kind":"class","teacher":"Emma","subject":"Grammar","test":true,"reviewCheck":false,"note":""},{"label":"2교시","start":"16:10","end":"16:50","kind":"class","teacher":"Clara","subject":"Reading","test":true,"reviewCheck":true,"note":""}]}]},{"id":"TPC","name":"TPC","track":"영역별","homeroom":"Emma","note":"","days":[{"day":"월","slot":"2타임","room":"T202","periods":[{"label":"1교시","start":"15:30","end":"16:10","kind":"class","teacher":"Emma","subject":"Grammar","test":true,"reviewCheck":true,"note":""},{"label":"2교시","start":"16:10","end":"16:50","kind":"class","teacher":"Roy","subject":"Reading","test":true,"reviewCheck":false,"note":""}]},{"day":"수","slot":"2타임","room":"T202","periods":[{"label":"1교시","start":"15:30","end":"16:10","kind":"class","teacher":"Clara","subject":"Writing","test":true,"reviewCheck":true,"note":""},{"label":"2교시","start":"16:10","end":"16:50","kind":"class","teacher":"Joyce","subject":"Speaking","test":false,"reviewCheck":false,"note":""}]},{"day":"금","slot":"2타임","room":"T204","periods":[{"label":"1교시","start":"15:30","end":"16:10","kind":"class","teacher":"Roy","subject":"Listening","test":true,"reviewCheck":true,"note":""},{"label":"2교시","start":"16:10","end":"16:50","kind":"class","teacher":"Joyce","subject":"Speaking","test":false,"reviewCheck":false,"note":""}]}]},{"id":"TPH","name":"TPH","track":"영역별","homeroom":"Roy","note":"","days":[{"day":"월","slot":"3타임","room":"T202","periods":[{"label":"1교시","start":"16:50","end":"17:30","kind":"class","teacher":"Joyce","subject":"Speaking","test":false,"reviewCheck":false,"note":"뜯중"},{"label":"2교시","start":"17:30","end":"18:10","kind":"class","teacher":"Roy","subject":"Grammar","test":true,"reviewCheck":true,"note":""}]},{"day":"수","slot":"3타임","room":"T202","periods":[{"label":"1교시","start":"16:50","end":"17:30","kind":"class","teacher":"Roy","subject":"Writing","test":true,"reviewCheck":true,"note":""},{"label":"2교시","start":"17:30","end":"18:10","kind":"class","teacher":"Clara","subject":"Listening","test":true,"reviewCheck":false,"note":""}]},{"day":"금","slot":"3타임","room":"T204","periods":[{"label":"1교시","start":"16:50","end":"17:30","kind":"class","teacher":"Joyce","subject":"Speaking","test":false,"reviewCheck":false,"note":""},{"label":"2교시","start":"17:30","end":"18:10","kind":"class","teacher":"Claire","subject":"Reading","test":true,"reviewCheck":true,"note":""}]}]},{"id":"TPT","name":"TPT","track":"영역별","homeroom":"Roy","note":"","days":[{"day":"월","slot":"3타임","room":"T201","periods":[{"label":"1교시","start":"16:50","end":"17:30","kind":"class","teacher":"Roy","subject":"Reading","test":true,"reviewCheck":true,"note":"뜯중"},{"label":"2교시","start":"17:30","end":"18:10","kind":"class","teacher":"Clara","subject":"Writing","test":true,"reviewCheck":false,"note":""}]},{"day":"수","slot":"3타임","room":"T201","periods":[{"label":"1교시","start":"16:50","end":"17:30","kind":"class","teacher":"Emma","subject":"Grammar","test":true,"reviewCheck":true,"note":""},{"label":"2교시","start":"17:30","end":"18:10","kind":"class","teacher":"Joyce","subject":"Speaking","test":false,"reviewCheck":false,"note":""}]},{"day":"금","slot":"3타임","room":"T201","periods":[{"label":"1교시","start":"16:50","end":"17:30","kind":"class","teacher":"Clara","subject":"Listening","test":true,"reviewCheck":true,"note":""},{"label":"2교시","start":"17:30","end":"18:10","kind":"class","teacher":"Joyce","subject":"Speaking","test":false,"reviewCheck":false,"note":""}]}]},{"id":"TPW","name":"TPW","track":"영역별","homeroom":"Emma","note":"","days":[{"day":"월","slot":"3타임","room":"T203","periods":[{"label":"1교시","start":"16:50","end":"17:30","kind":"class","teacher":"Emma","subject":"Listening/Writing","test":true,"reviewCheck":true,"note":""},{"label":"2교시","start":"17:30","end":"18:10","kind":"class","teacher":"Joyce","subject":"Speaking","test":false,"reviewCheck":false,"note":""}]},{"day":"수","slot":"3타임","room":"T203","periods":[{"label":"1교시","start":"16:50","end":"17:30","kind":"class","teacher":"Joyce","subject":"Speaking","test":false,"reviewCheck":false,"note":""},{"label":"2교시","start":"17:30","end":"18:10","kind":"class","teacher":"Roy","subject":"Grammar","test":true,"reviewCheck":true,"note":""}]},{"day":"금","slot":"3타임","room":"T202","periods":[{"label":"1교시","start":"16:50","end":"17:30","kind":"class","teacher":"Emma","subject":"Grammar","test":true,"reviewCheck":true,"note":""},{"label":"2교시","start":"17:30","end":"18:10","kind":"class","teacher":"Nanan","subject":"Reading","test":true,"reviewCheck":false,"note":""}]}]},{"id":"TMX","name":"TMX","track":"중등","homeroom":"Emma","note":"","days":[{"day":"월","slot":"4타임","room":"T203","periods":[{"label":"1교시","start":"18:10","end":"18:50","kind":"class","teacher":"Roy","subject":"Reading","test":true,"reviewCheck":false,"note":""},{"label":"2교시","start":"18:50","end":"19:30","kind":"class","teacher":"Nanan","subject":"Listening","test":true,"reviewCheck":true,"note":""}]},{"day":"수","slot":"4타임","room":"T203","periods":[{"label":"1교시","start":"18:10","end":"18:50","kind":"class","teacher":"Emma","subject":"Grammar","test":true,"reviewCheck":true,"note":""},{"label":"2교시","start":"18:50","end":"19:30","kind":"class","teacher":"Clara","subject":"Grammar","test":true,"reviewCheck":false,"note":""}]},{"day":"금","slot":"4타임","room":"T203","periods":[{"label":"1교시","start":"18:10","end":"18:50","kind":"class","teacher":"Nanan","subject":"Writing","test":true,"reviewCheck":false,"note":""},{"label":"2교시","start":"18:50","end":"19:30","kind":"class","teacher":"Emma","subject":"Reading","test":true,"reviewCheck":true,"note":""}]}]},{"id":"TMP","name":"TMP","track":"중등","homeroom":"Nanan","note":"","days":[{"day":"월","slot":"4타임","room":"T204","periods":[{"label":"1교시","start":"18:10","end":"18:50","kind":"class","teacher":"Clara","subject":"Listening","test":true,"reviewCheck":false,"note":""},{"label":"2교시","start":"18:50","end":"19:30","kind":"class","teacher":"Roy","subject":"Reading","test":true,"reviewCheck":true,"note":""}]},{"day":"수","slot":"4타임","room":"T204","periods":[{"label":"1교시","start":"18:10","end":"18:50","kind":"class","teacher":"Nanan","subject":"Writing","test":true,"reviewCheck":true,"note":""},{"label":"2교시","start":"18:50","end":"19:30","kind":"class","teacher":"Roy","subject":"Reading","test":true,"reviewCheck":false,"note":""}]},{"day":"금","slot":"4타임","room":"T204","periods":[{"label":"1교시","start":"18:10","end":"18:50","kind":"class","teacher":"Emma","subject":"Grammar","test":true,"reviewCheck":false,"note":""},{"label":"2교시","start":"18:50","end":"19:30","kind":"class","teacher":"Clara","subject":"Grammar","test":true,"reviewCheck":true,"note":""}]}]},{"id":"TMG","name":"TMG","track":"중등","homeroom":"Nanan","note":"","days":[{"day":"월","slot":"4타임","room":"T201","periods":[{"label":"1교시","start":"18:10","end":"18:50","kind":"class","teacher":"Emma","subject":"Grammar","test":true,"reviewCheck":false,"note":""},{"label":"2교시","start":"18:50","end":"19:30","kind":"class","teacher":"Clara","subject":"Grammar","test":true,"reviewCheck":true,"note":""}]},{"day":"수","slot":"4타임","room":"T201","periods":[{"label":"1교시","start":"18:10","end":"18:50","kind":"class","teacher":"Clara","subject":"Listening","test":true,"reviewCheck":false,"note":""},{"label":"2교시","start":"18:50","end":"19:30","kind":"class","teacher":"Nanan","subject":"Reading","test":true,"reviewCheck":true,"note":""}]},{"day":"금","slot":"4타임","room":"T201","periods":[{"label":"1교시","start":"18:10","end":"18:50","kind":"class","teacher":"Roy","subject":"Writing","test":true,"reviewCheck":false,"note":""},{"label":"2교시","start":"18:50","end":"19:30","kind":"class","teacher":"Nanan","subject":"Reading","test":true,"reviewCheck":true,"note":""}]}]},{"id":"TMB","name":"TMB","track":"중등","homeroom":"Clara","note":"","days":[{"day":"월","slot":"4타임","room":"T202","periods":[{"label":"1교시","start":"18:10","end":"18:50","kind":"class","teacher":"Nanan","subject":"Listening","test":true,"reviewCheck":false,"note":"뜯중"},{"label":"2교시","start":"18:50","end":"19:30","kind":"class","teacher":"Emma","subject":"Grammar","test":true,"reviewCheck":true,"note":""}]},{"day":"수","slot":"4타임","room":"T202","periods":[{"label":"1교시","start":"18:10","end":"18:50","kind":"class","teacher":"Roy","subject":"Reading","test":true,"reviewCheck":false,"note":""},{"label":"2교시","start":"18:50","end":"19:30","kind":"class","teacher":"Emma","subject":"Grammar","test":true,"reviewCheck":true,"note":""}]},{"day":"금","slot":"4타임","room":"T202","periods":[{"label":"1교시","start":"18:10","end":"18:50","kind":"class","teacher":"Clara","subject":"Grammar","test":true,"reviewCheck":true,"note":""},{"label":"2교시","start":"18:50","end":"19:30","kind":"class","teacher":"Roy","subject":"Reading","test":true,"reviewCheck":false,"note":""}]}]},{"id":"THA","name":"THA","track":"파닉스","homeroom":"Claire","note":"","days":[{"day":"화","slot":"1타임","room":"T203","periods":[{"label":"1교시","start":"14:10","end":"14:50","kind":"class","teacher":"Clara","subject":"Phonics","test":true,"reviewCheck":true,"note":""},{"label":"2교시","start":"14:50","end":"15:30","kind":"class","teacher":"Joyce","subject":"Speaking","test":false,"reviewCheck":false,"note":""}]},{"day":"목","slot":"1타임","room":"T203","periods":[{"label":"1교시","start":"14:10","end":"14:50","kind":"class","teacher":"Clara","subject":"Phonics","test":true,"reviewCheck":true,"note":""},{"label":"2교시","start":"14:50","end":"15:30","kind":"class","teacher":"Joyce","subject":"Speaking","test":false,"reviewCheck":false,"note":""}]}]},{"id":"THI","name":"THI","track":"영역별","homeroom":"Clara","note":"","days":[{"day":"화","slot":"2타임","room":"T202","periods":[{"label":"1교시","start":"15:30","end":"16:10","kind":"class","teacher":"Joyce","subject":"Speaking","test":false,"reviewCheck":false,"note":""},{"label":"2교시","start":"16:10","end":"16:50","kind":"class","teacher":"Clara","subject":"Reading","test":true,"reviewCheck":true,"note":""}]},{"day":"목","slot":"2타임","room":"T202","periods":[{"label":"1교시","start":"15:30","end":"16:10","kind":"class","teacher":"Clara","subject":"Grammar","test":true,"reviewCheck":true,"note":""},{"label":"2교시","start":"16:10","end":"16:50","kind":"class","teacher":"Emma","subject":"Listening/Writing","test":true,"reviewCheck":false,"note":""}]}]},{"id":"TPN","name":"TPN","track":"영역별","homeroom":"Clara","note":"","days":[{"day":"화","slot":"2타임","room":"T201","periods":[{"label":"1교시","start":"15:30","end":"16:10","kind":"class","teacher":"Clara","subject":"Listening","test":true,"reviewCheck":true,"note":"뜯중"},{"label":"2교시","start":"16:10","end":"16:50","kind":"class","teacher":"Emma","subject":"Grammar","test":true,"reviewCheck":false,"note":""}]},{"day":"목","slot":"2타임","room":"T201","periods":[{"label":"1교시","start":"15:30","end":"16:10","kind":"class","teacher":"Emma","subject":"Grammar","test":true,"reviewCheck":true,"note":""},{"label":"2교시","start":"16:10","end":"16:50","kind":"class","teacher":"Joyce","subject":"Speaking","test":false,"reviewCheck":false,"note":""}]},{"day":"금","slot":"2타임","room":"T201","periods":[{"label":"1교시","start":"15:30","end":"16:10","kind":"class","teacher":"Emma","subject":"Reading","test":true,"reviewCheck":false,"note":""},{"label":"2교시","start":"16:10","end":"16:50","kind":"class","teacher":"Roy","subject":"Writing","test":true,"reviewCheck":true,"note":""}]}]},{"id":"TPE_TPE_1","name":"TPE+TPE-1","track":"영역별","homeroom":"Clara","note":"","days":[{"day":"화","slot":"2타임","room":"T203","periods":[{"label":"1교시","start":"15:30","end":"16:10","kind":"class","teacher":"Emma","subject":"Grammar","test":true,"reviewCheck":true,"note":""},{"label":"2교시","start":"16:10","end":"16:50","kind":"class","teacher":"Joyce","subject":"Speaking","test":false,"reviewCheck":false,"note":""}]},{"day":"목","slot":"2타임","room":"T203","periods":[{"label":"1교시","start":"15:30","end":"16:10","kind":"class","teacher":"Joyce","subject":"Speaking","test":false,"reviewCheck":false,"note":""},{"label":"2교시","start":"16:10","end":"16:50","kind":"class","teacher":"Clara","subject":"Reading","test":true,"reviewCheck":true,"note":""}]}]},{"id":"TPQ","name":"TPQ","track":"영역별","homeroom":"Emma","note":"","days":[{"day":"화","slot":"3타임","room":"T203","periods":[{"label":"1교시","start":"16:50","end":"17:30","kind":"class","teacher":"Emma","subject":"Grammar","test":true,"reviewCheck":true,"note":""},{"label":"2교시","start":"17:30","end":"18:10","kind":"class","teacher":"Joyce","subject":"Speaking","test":false,"reviewCheck":false,"note":"뜯중"}]},{"day":"목","slot":"3타임","room":"T203","periods":[{"label":"1교시","start":"16:50","end":"17:30","kind":"class","teacher":"Joyce","subject":"Speaking","test":false,"reviewCheck":false,"note":""},{"label":"2교시","start":"17:30","end":"18:10","kind":"class","teacher":"Clara","subject":"Reading","test":true,"reviewCheck":true,"note":""}]},{"day":"금","slot":"3타임","room":"T203","periods":[{"label":"1교시","start":"16:50","end":"17:30","kind":"class","teacher":"Nanan","subject":"Listening/Writing","test":true,"reviewCheck":false,"note":""},{"label":"2교시","start":"17:30","end":"18:10","kind":"class","teacher":"Clara","subject":"Grammar","test":true,"reviewCheck":true,"note":""}]}]},{"id":"TPX","name":"TPX","track":"영역별","homeroom":"Emma","note":"","days":[{"day":"화","slot":"3타임","room":"T202","periods":[{"label":"1교시","start":"16:50","end":"17:30","kind":"class","teacher":"Clara","subject":"Reading","test":true,"reviewCheck":false,"note":"뜯중"},{"label":"2교시","start":"17:30","end":"18:10","kind":"class","teacher":"Emma","subject":"Grammar","test":true,"reviewCheck":true,"note":""}]},{"day":"목","slot":"3타임","room":"T202","periods":[{"label":"1교시","start":"16:50","end":"17:30","kind":"class","teacher":"Emma","subject":"Reading","test":true,"reviewCheck":true,"note":""},{"label":"2교시","start":"17:30","end":"18:10","kind":"class","teacher":"Joyce","subject":"Speaking","test":false,"reviewCheck":false,"note":""}]},{"day":"금","slot":"3타임","room":"T109","periods":[{"label":"1교시","start":"16:50","end":"17:30","kind":"class","teacher":"Roy","subject":"Listening/Writing","test":true,"reviewCheck":false,"note":""},{"label":"2교시","start":"17:30","end":"18:10","kind":"class","teacher":"Emma","subject":"Grammar","test":true,"reviewCheck":true,"note":""}]}]},{"id":"TPO","name":"TPO","track":"영역별","homeroom":"Clara","note":"","days":[{"day":"화","slot":"3타임","room":"T201","periods":[{"label":"1교시","start":"16:50","end":"17:30","kind":"class","teacher":"Joyce","subject":"Speaking","test":false,"reviewCheck":false,"note":""},{"label":"2교시","start":"17:30","end":"18:10","kind":"class","teacher":"Clara","subject":"Grammar","test":true,"reviewCheck":true,"note":"뜯중"}]},{"day":"목","slot":"3타임","room":"T201","periods":[{"label":"1교시","start":"16:50","end":"17:30","kind":"class","teacher":"Clara","subject":"Reading","test":true,"reviewCheck":true,"note":""},{"label":"2교시","start":"17:30","end":"18:10","kind":"class","teacher":"Emma","subject":"Grammar","test":true,"reviewCheck":false,"note":""}]},{"day":"금","slot":"3타임","room":"T201-1","periods":[{"label":"1교시","start":"16:50","end":"17:30","kind":"class","teacher":"Claire","subject":"Listening","test":true,"reviewCheck":false,"note":""},{"label":"2교시","start":"17:30","end":"18:10","kind":"class","teacher":"Roy","subject":"Reading","test":true,"reviewCheck":true,"note":""}]}]},{"id":"중2_남","name":"중2 남","track":"중등","homeroom":"Nanan","note":"시험기간 내신 그룹 — 설정에서 원생 명단 연결 필요","days":[{"day":"화","slot":"4타임","room":"T201","periods":[{"label":"1교시","start":"18:10","end":"19:10","kind":"class","teacher":"Nanan","subject":"내신준비","test":true,"reviewCheck":false,"note":""},{"label":"2교시","start":"19:10","end":"20:10","kind":"class","teacher":"Nanan","subject":"내신준비","test":true,"reviewCheck":true,"note":""}]},{"day":"목","slot":"4타임","room":"T201","periods":[{"label":"1교시","start":"18:10","end":"19:10","kind":"class","teacher":"Nanan","subject":"내신준비","test":true,"reviewCheck":false,"note":""},{"label":"2교시","start":"19:10","end":"20:10","kind":"class","teacher":"Nanan","subject":"내신준비","test":true,"reviewCheck":true,"note":""}]}]},{"id":"중1_남자","name":"중1 남자","track":"중등","homeroom":"Clara","note":"시험기간 내신 그룹 — 설정에서 원생 명단 연결 필요","days":[{"day":"화","slot":"4타임","room":"T202","periods":[{"label":"1교시","start":"18:10","end":"19:10","kind":"class","teacher":"Clara","subject":"내신준비","test":true,"reviewCheck":false,"note":""},{"label":"2교시","start":"19:10","end":"20:10","kind":"class","teacher":"Clara","subject":"내신준비","test":true,"reviewCheck":true,"note":""}]},{"day":"목","slot":"4타임","room":"T202","periods":[{"label":"1교시","start":"18:10","end":"19:10","kind":"class","teacher":"Clara","subject":"내신준비","test":true,"reviewCheck":false,"note":""},{"label":"2교시","start":"19:10","end":"20:10","kind":"class","teacher":"Clara","subject":"내신준비","test":true,"reviewCheck":true,"note":""}]}]},{"id":"중1_2_여자","name":"중1·2 여자","track":"중등","homeroom":"Emma","note":"시험기간 내신 그룹 — 설정에서 원생 명단 연결 필요","days":[{"day":"화","slot":"4타임","room":"T203","periods":[{"label":"1교시","start":"18:10","end":"19:10","kind":"class","teacher":"Emma","subject":"내신준비","test":true,"reviewCheck":false,"note":""},{"label":"2교시","start":"19:10","end":"20:10","kind":"class","teacher":"Emma","subject":"내신준비","test":true,"reviewCheck":true,"note":""}]},{"day":"목","slot":"4타임","room":"T203","periods":[{"label":"1교시","start":"18:10","end":"19:10","kind":"class","teacher":"Emma","subject":"내신준비","test":true,"reviewCheck":false,"note":""},{"label":"2교시","start":"19:10","end":"20:10","kind":"class","teacher":"Emma","subject":"내신준비","test":true,"reviewCheck":true,"note":""}]}]},{"id":"TPD_TPE","name":"TPD+TPE","track":"영역별","homeroom":"Roy","note":"금요일 합반 (TPD 월수금 + TPE 화목금)","days":[{"day":"금","slot":"2타임","room":"T202","periods":[{"label":"1교시","start":"15:30","end":"16:10","kind":"class","teacher":"Nanan","subject":"Writing","test":true,"reviewCheck":false,"note":""},{"label":"2교시","start":"16:10","end":"16:50","kind":"class","teacher":"Clara","subject":"Listening","test":true,"reviewCheck":true,"note":""}]}]}]}};   // 기본 시간표 (2026 2학기 현행) — 앱에서 시간표 데이터를 올리면 그걸 씀
 const TT_BLAB={now:'2026 2학기 (현행)'};
 function ttLocal(id){ try{ const t=localStorage.getItem('ttj-local:'+id); if(t)return JSON.parse(t) }catch(e){}
   return JSON.parse(JSON.stringify(TT_BUILTIN.now)) }
 function ttEnsure(){ if(!cfg.ttj||!cfg.ttj.id) cfg.ttj={id:'local:now',version:TT_BLAB.now,at:ymd(new Date())}; return true }
 async function ttjLoad(){
-  const c=cfg.ttj;
+  const c=cfg[TTS];
   if(c&&c.id&&c.id.indexOf('local:')===0){ if(ttjId!==c.id){ ttj=ttjCheck(ttLocal(c.id)); ttjId=c.id } return } if(!c||!c.id||ttjBusy||ttjId===c.id)return;
-  try{ const k=JSON.parse(localStorage.getItem('ttj-cache')||'null');
-    if(k&&k.id===c.id){ ttj=ttjCheck(JSON.parse(k.txt)); ttjId=c.id; return } }catch(e){}
+  if(TTM[c.id]){ ttj=TTM[c.id]; ttjId=c.id; return }
+  try{ const k=JSON.parse(localStorage.getItem('ttj-cache'+(TTS==='ttplan'?'-plan':''))||'null');
+    if(k&&k.id===c.id){ ttj=ttjCheck(JSON.parse(k.txt)); ttjId=c.id; TTM[c.id]=ttj; return } }catch(e){}
   ttjBusy=true; ttjErr='';
   try{
-    const r=await fetch(imgSrc(c.id)); if(!r.ok)throw new Error(r.status);
-    const txt=await r.text();
-    ttj=ttjCheck(JSON.parse(txt)); ttjId=c.id;
-    try{ localStorage.setItem('ttj-cache',JSON.stringify({id:c.id,txt})) }catch(e){}
+    const txt=c.id.indexOf('data:')===0?dataTxt(c.id):await fetch(imgSrc(c.id)).then(r=>{ if(!r.ok)throw new Error(r.status); return r.text() });
+    const o=ttjCheck(JSON.parse(txt)); TTM[c.id]=o;
+    if((cfg[TTS]||{}).id===c.id){ ttj=o; ttjId=c.id }
+    try{ localStorage.setItem('ttj-cache'+(TTS==='ttplan'?'-plan':''),JSON.stringify({id:c.id,txt})) }catch(e){}
   }catch(e){
-    try{ const k=JSON.parse(localStorage.getItem('ttj-cache')||'null');
-      if(k&&k.id===c.id){ ttj=ttjCheck(JSON.parse(k.txt)); ttjId=c.id } else ttjErr='시간표를 못 불러왔어요 — 인터넷 연결을 확인해 주세요';
+    try{ const k=JSON.parse(localStorage.getItem('ttj-cache'+(TTS==='ttplan'?'-plan':''))||'null');
+      if(k&&k.id===c.id){ ttj=ttjCheck(JSON.parse(k.txt)); ttjId=c.id; TTM[c.id]=ttj } else ttjErr='시간표를 못 불러왔어요 — 인터넷 연결을 확인해 주세요';
     }catch(e2){ ttjErr='시간표를 못 불러왔어요' }
   }
   ttjBusy=false; if(tab==='tt'||tab==='cal'||tab==='msg')render();
+}
+function ttGet(id,done){              // 번호로 시간표 하나 가져오기 (있으면 바로, 없으면 받아 와서 다시 그림)
+  if(!id)return null; if(TTM[id])return TTM[id];
+  if(id.indexOf('local:')===0&&typeof ttLocal==='function'){ try{ return TTM[id]=ttjCheck(ttLocal(id)) }catch(e){ return null } }
+  if(ttGet.busy&&ttGet.busy[id])return null; (ttGet.busy=ttGet.busy||{})[id]=1;
+  (id.indexOf('data:')===0?Promise.resolve().then(()=>dataTxt(id)):fetch(imgSrc(id)).then(r=>r.text())).then(t=>{ TTM[id]=ttjCheck(JSON.parse(t)); delete ttGet.busy[id]; if(done)done() }).catch(()=>{ delete ttGet.busy[id] });
+  return null;
 }
 function ttDate(w){                 // 고른 요일이 이번 주(주말이면 다음 주) 며칠인지
   const d=parse(sel), sw=d.getDay(), m=new Date(d);
@@ -2339,6 +2455,8 @@ function ttSubOf(day,cls,p){        // 그날 이 교시의 대체 (앱에서 �
   return hit;
 }
 const ovl=(a,b)=>a.start&&b.start&&a.start<(b.end||b.start)&&b.start<(a.end||a.start);
+function ttBreaks(name,wk){ const t=(ttj&&ttj.teachers||[]).find(x=>x.name===name); return ((t&&t.breaks)||[]).filter(b=>b.start&&(b.day===wk||b.day==='매일')) }
+function ttBreakAll(wk){ const out=[]; (ttj.teachers||[]).forEach(t=>ttBreaks(t.name,wk).forEach(b=>out.push({name:t.name,b}))); return out.sort((a,b)=>a.b.start.localeCompare(b.b.start)) }
 function ttFree(day,wk,p,exceptKey){  // 이 시간에 비어 있는 선생님 (휴가 · 수업 · 다른 대체 겹치면 뺌)
   const off=ttOffNames(day), busy={};
   ttj.classes.forEach(c=>c.days.filter(d=>d.day===wk).forEach(d=>d.periods.forEach(q=>{
@@ -2346,7 +2464,7 @@ function ttFree(day,wk,p,exceptKey){  // 이 시간에 비어 있는 선생님 (
     const s=ttSubOf(day,c,q); busy[s?s.to:q.teacher]=1;
   })));
   Object.entries((cfg.subs||{})[day]||{}).forEach(([k,s])=>{ if(k!==exceptKey&&s.to&&ovl(p,s))busy[s.to]=1 });
-  return ttNames().filter(n=>!busy[n]&&off.indexOf(n)<0);
+  return ttNames().filter(n=>!busy[n]&&off.indexOf(n)<0&&!ttBreaks(n,wk).some(b=>ovl(p,b)));
 }
 function ttRow(p,cls,day,who,wk,di,pi){
   if(p.kind==='break') return '<div class="ttrow brk">'+esc(ttTime(p))+' · '+esc(p.subject||p.label||'쉬는시간')
@@ -2379,14 +2497,24 @@ function ttRow(p,cls,day,who,wk,di,pi){
   if(ttEdit&&ttEd&&ttEd.di===di&&ttEd.pi===pi) h+=ttForm(p);
   return h;
 }
-function ttForm(p){                 // 고정 시간표 교시 고치기
+function ttForm(){ return '' }      // 고치기 창은 화면 아래 시트로 (ttSheet)
+function ttSheet(){
+  if(!ttEdit||!ttEd)return '';
+  const [ci,di]=String(ttEd.di).split('.').map(Number), c=ttj.classes[ci], d=c&&c.days[di]; if(!d)return '';
+  const p=ttEd.pi<0?{kind:'class'}:d.periods[ttEd.pi]; if(!p)return '';
+  return '<div class="tshbg" data-tfx="1"></div><div class="tsheet" role="dialog" aria-label="수업 고치기"><div class="tshh"><b>'+esc(c.name)+'</b> · '+esc(d.day)+'요일 · '+esc(d.slot||'')+(d.room?' · '+esc(d.room):'')
+    +(TTS==='ttplan'?' <span class="tpl">계획 시간표</span>':'')+'</div>'+ttFormBody(p).replace('<label>과목','<label>강의실 <small>(이 반 '+esc(d.day)+'요일 전체)</small><input id="tf_room" list="tf_rooms" value="'+esc(d.room||'')+'" placeholder="예: T201"></label>'
+      +'<label>장소 <small>(이 교시만 · 비우면 반 강의실)</small><input id="tf_proom" value="'+esc(p.room||'')+'" placeholder="예: 4층"></label><datalist id="tf_rooms">'+(function(){ const R={}; ttj.classes.forEach(x=>x.days.forEach(y=>{ if(y.room)R[y.room]=1 })); return Object.keys(R).sort().map(r=>'<option value="'+esc(r)+'">').join('') })()+'</datalist><label>과목')+'</div>';
+}
+function ttFormBody(p){                 // 고정 시간표 교시 고치기
   const t=ttNames(), o=(v,l)=>'<option'+(v===p.teacher?' selected':'')+'>'+esc(l)+'</option>';
   return '<div class="ttpick ttform"><b>'+(p.label?esc(p.label)+' 편집':'교시 추가')+'</b>'
     +'<div class="ttf"><label>교시<input id="tf_label" value="'+esc(p.label||'')+'"></label>'
     +'<label>시작<input id="tf_start" type="time" value="'+esc(p.start||'')+'"></label>'
     +'<label>끝<input id="tf_end" type="time" value="'+esc(p.end||'')+'"></label>'
-    +'<label>종류<select id="tf_kind">'+[['class','수업'],['activity','테스트 등'],['break','쉬는시간']].map(k=>'<option value="'+k[0]+'"'+(p.kind===k[0]?' selected':'')+'>'+k[1]+'</option>').join('')+'</select></label>'
-    +'<label>과목<input id="tf_subject" value="'+esc(p.subject||'')+'"></label>'
+    +'<label>종류<select id="tf_kind">'+[['class','수업'],['study','자습'],['activity','테스트 등'],['break','쉬는시간']].map(k=>'<option value="'+k[0]+'"'+(p.kind===k[0]?' selected':'')+'>'+k[1]+'</option>').join('')+'</select></label>'
+    +'<label>과목<input id="tf_subject" list="tf_subjs" value="'+esc(p.subject||'')+'"></label>'
+    +'<datalist id="tf_subjs">'+(function(){ const S={}; ttj.classes.forEach(c=>c.days.forEach(d=>d.periods.forEach(q=>{ if(q.subject)S[q.subject]=1 }))); return Object.keys(S).sort().map(x=>'<option value="'+esc(x)+'">').join('') })()+'</datalist>'
     +'<label>선생님<select id="tf_teacher"><option value="">—</option>'+t.map(n=>o(n,n)).join('')+'</select></label>'
     +'<label class="ck"><input id="tf_test" type="checkbox"'+(p.test?' checked':'')+'> 테스트</label>'
     +'<label class="ck"><input id="tf_rev" type="checkbox"'+(p.reviewCheck?' checked':'')+'> 복습노트</label>'
@@ -2414,7 +2542,7 @@ function ttGrid(day,wk,off){
     rows.sort((a,b)=>(a.start||'').localeCompare(b.start||''));
     const rng=rows.length?(rows[0].start||'')+'–'+(rows[rows.length-1].end||''):'';
     h+='<section class="ttslot"><h3>'+esc(k)+' <span>'+esc(rng)+'</span></h3><div class="ttscroll"><table class="ttg"><thead><tr><th class="tc">'+esc(wk)+'</th>'
-      +cs.map(x=>'<th style="--hc:'+esc(ttCol(x.c.homeroom))+'"><b>'+esc(x.c.name)+'</b><small>'+esc(x.d.room||'')+(x.c.homeroom?' · '+esc(x.c.homeroom):'')+'</small></th>').join('')+'</tr></thead><tbody>';
+      +cs.map(x=>'<th style="--hc:'+esc(ttCol(x.c.homeroom))+'"><b>'+esc(x.c.name)+'</b><small>'+esc(x.d.room||'')+(x.c.homeroom?' · '+esc(x.c.homeroom):'')+'</small>'+(ttMem(x.c)?'<em class="mem">'+esc(ttMem(x.c)).split(' · ').join('<br>')+'</em>':'')+'</th>').join('')+'</tr></thead><tbody>';
     rows.forEach(r=>{
       h+='<tr><th class="tc"><b>'+esc(r.kind==='break'?'':(r.label||''))+'</b><small>'+esc(ttTime(r))+'</small></th>';
       if(r.kind==='break'){ h+='<td class="brk" colspan="'+cs.length+'">'+esc(r.subject||r.label||'쉬는시간')+'</td></tr>'; return }
@@ -2425,10 +2553,10 @@ function ttGrid(day,wk,off){
         const sub=ttSubOf(day,x.c,p), miss=!sub&&p.teacher&&off.indexOf(p.teacher)>=0;
         const who=sub?(sub.to||''):p.teacher, sel=ttSel&&ttSel.ci===x.ci&&ttSel.di===x.di&&ttSel.pi===pi;
         const dim=ttHl&&who!==ttHl&&!(sub&&sub.from===ttHl);
-        h+='<td class="cc'+(sub?' sbt':'')+(miss?' mis':'')+(dim?' dim':'')+(sel?' sel':'')+(p.kind==='activity'?' act':'')+'" style="--c:'+esc(who?ttCol(who):'#fff')+'" data-tcell="'+x.ci+'.'+x.di+':'+pi+'">'
+        h+='<td class="cc'+(sub?' sbt':'')+(miss?' mis':'')+(dim?' dim':'')+(sel?' sel':'')+(p.kind==='activity'?' act':'')+(p.kind==='study'?' std':'')+'" style="--c:'+esc(who?ttCol(who):'#fff')+'" data-tcell="'+x.ci+'.'+x.di+':'+pi+'">'
           +(sub?'<s>'+esc(sub.from||p.teacher)+'</s> ':'')
-          +'<b>'+(miss?'대체 미정':esc(who||(sub?'자습':'')))+(sub&&sub.to?' (대체)':'')+'</b>'
-          +'<span>'+esc(p.subject||(p.kind==='activity'?'활동':''))+'</span>'
+          +'<b>'+(miss?'대체 미정':esc(who||(sub||p.kind==='study'?'자습':'')))+(sub&&sub.to?' (대체)':'')+(p.kind==='study'&&who?' 감독':'')+'</b>'
+          +'<span>'+esc((p.kind==='study'&&!who?'':(p.subject||(p.kind==='activity'?'활동':'')))+(p.room?(p.kind==='study'&&!who?'':' · ')+p.room:''))+'</span>'
           +((p.test||p.reviewCheck)?'<span class="bdg">'+(p.test?'<u>테스트</u>':'')+(p.reviewCheck?'<u class="rv">복습</u>':'')+'</span>':'')
           +(p.note?'<i>'+esc(p.note)+'</i>':'')+'</td>';
       });
@@ -2442,7 +2570,9 @@ function ttGrid(day,wk,off){
     }
     h+='</section>';
   });
-  return h+'<div class="ttmeta">칸을 누르면 대체 정하기'+(ttEdit?' · 편집':'')+'이 나와요. 선생님 이름을 누르면 그 선생님 수업만 진하게 보여요.</div>';
+  const brs=ttBreakAll(wk);
+  if(brs.length) h+='<div class="ttbrk"><b>선생님 휴게 · '+esc(wk)+'</b>'+brs.map(x=>'<span style="--c:'+esc(ttCol(x.name))+'"><i></i>'+esc(x.name)+' '+esc(ttTime(x.b))+(x.b.note?' · '+esc(x.b.note):'')+'</span>').join('')+'</div>';
+  return h+'<div class="ttmeta">칸을 누르면 대체 정하기'+(ttEdit?' · 편집':'')+' 버튼이 나와요. 선생님 이름을 누르면 그 선생님 수업만 진하게 보여요.</div>';
 }
 /* ── 반별 · 선생님별 (트임 시간표 페이지와 같은 모양) ── */
 const TTK=['월','화','수','목','금'], TTWK='일월화수목금토';
@@ -2462,8 +2592,8 @@ function ttPickHtml(day,wk,p,key,sub){
 }
 function ttTk(p,c,d,ci,di,pi,mode){   // 카드 한 장 (mode: class=반별, teacher=선생님별)
   const day=ttDOf(d.day), off=ttOffNames(day), key=ttKey(c,p);
-  if(p.kind==='break'||(p.kind==='activity'&&!p.teacher))
-    return '<div class="ttk act"><time>'+esc(ttTime(p))+'</time>'+esc(p.subject||p.label||'쉬는시간')
+  if(p.kind==='break'||((p.kind==='activity'||p.kind==='study')&&!p.teacher))
+    return '<div class="ttk act'+(p.kind==='study'?' std':'')+'"><time>'+esc(ttTime(p))+'</time>'+esc((p.subject||p.label||(p.kind==='study'?'자습':'쉬는시간'))+ttPR(p))
       +(ttEdit&&mode==='class'?' <button class="ttbtn" data-tted="'+ci+'.'+di+':'+pi+'">편집</button>':'')+'</div>'
       +(ttEdit&&ttEd&&ttEd.di===ci+'.'+di&&ttEd.pi===pi?ttForm(p):'');
   const sub=ttSubOf(day,c,p), miss=!sub&&p.teacher&&off.indexOf(p.teacher)>=0;
@@ -2471,11 +2601,11 @@ function ttTk(p,c,d,ci,di,pi,mode){   // 카드 한 장 (mode: class=반별, tea
     ?[p.teacher||'선생님 미정',p.test?'테스트':'',p.reviewCheck?'복습노트 검사':'',p.note||''].filter(Boolean).join(' · ')
     :[d.room||'',p.test?'테스트':'',p.reviewCheck?'복습노트 검사':''].filter(Boolean).join(' · ');
   let h='<div class="ttk'+(miss?' mis':'')+(sub?' sbt':'')+'" style="--c:'+esc(ttCol(p.teacher))+'"><time>'+esc(ttTime(p))+'</time>'
-    +'<b>'+esc(mode==='class'?(p.subject||'과목 미정'):c.name)+'</b><span>'+esc(mode==='class'?info:[p.subject,info].filter(Boolean).join(' · '))+'</span>'
+    +'<b>'+esc(mode==='class'?(p.subject||'과목 미정'):c.name)+'</b><span>'+esc((mode==='class'?info:[p.subject,info].filter(Boolean).join(' · '))+ttPR(p))+'</span>'
     +(sub?'<em class="sb">'+ttMd(day)+' 대체: '+esc(sub.to||'자습')+'</em>':'')
     +(miss?'<em class="ms">'+ttMd(day)+' 휴가 · 대체 미정</em>':'')
     +((sub||miss)&&!ttEdit?'<button class="ttbtn" data-tsub="'+esc(key)+'" data-tday="'+day+'">'+(sub?'대체 바꾸기':'대체 정하기')+'</button>':'')
-    +(ttEdit&&mode==='class'?'<button class="ttbtn" data-tted="'+ci+'.'+di+':'+pi+'">편집</button>':'')+'</div>';
+    +(ttEdit?'<button class="ttbtn" data-tted="'+ci+'.'+di+':'+pi+'">편집</button>':'')+'</div>';
   h+=ttPickHtml(day,d.day,p,key,sub);
   if(ttEdit&&ttEd&&ttEd.di===ci+'.'+di&&ttEd.pi===pi) h+=ttForm(p);
   return h;
@@ -2486,9 +2616,11 @@ function ttClassView(classes){
   let h='<div class="ttrowx"><select class="ttsel" data-ttpick="1">'+classes.map(x=>'<option value="'+esc(x.id)+'"'+(x.id===c.id?' selected':'')+'>'+esc(x.name)+' ('+TTK.filter(k=>x.days.some(d=>d.day===k)).join('')+')</option>').join('')+'</select></div>'
    +'<div class="ttimgbox"><img data-ttci="'+ci+'" alt="'+esc(c.name)+'반 시간표 이미지">'
    +'<div class="ttimgbar"><button class="btn ghost" data-ttcimg="'+ci+'">⬇ 이미지 다운로드</button></div></div>'
-   +'<dl class="ttinfo"><dt>반</dt><dd><b>'+esc(c.name)+'</b></dd><dt>구분 · 요일</dt><dd>'+esc(c.track||'-')+' · '+days.join('')+'</dd>'
+   +'<dl class="ttinfo"><dt>반</dt><dd><b>'+esc(c.name)+'</b></dd><dt>구분 · 요일</dt><dd>'+esc(c.track||'-')+' · '+days.join('')+'</dd>'+(ttMem(c)?'<dt>합반</dt><dd><em class="mem">'+esc(ttMem(c))+'</em></dd>':'')
    +'<dt>담임</dt><dd><i style="background:'+esc(ttCol(c.homeroom))+'"></i>'+esc(c.homeroom||'-')+'</dd>'
    +(c.note?'<dt>메모</dt><dd>'+esc(c.note)+'</dd>':'')+'</dl>'
+   +(function(){ const n={}; c.days.forEach(d=>d.periods.forEach(p=>{ if(p.kind==='class'&&p.subject)ttSubjAdd(n,p.subject) }));
+      const ks=Object.keys(n); return ks.length?'<div class="ttsubj"><span>한 주 과목</span>'+ks.sort((a,b)=>n[b]-n[a]).map(k=>'<b>'+esc(k)+' '+n[k]+'</b>').join('')+'</div>':'' })()
    +'<div class="tthelp">휴가·대체는 '+ttMd(ttDOf('월'))+'~'+ttMd(ttDOf('금'))+' 주 기준으로 표시돼요.</div><div class="ttcols">';
   ds.forEach(([d,di])=>{
     h+='<div class="ttcol"><h4>'+esc(d.day)+'요일 · '+esc(d.slot||'')+(d.room?' · '+esc(d.room):'')+'</h4>'
@@ -2516,6 +2648,7 @@ function ttTeacherView(){
    +'<dl class="ttinfo"><dt>선생님</dt><dd><i style="background:'+esc(ttCol(ttPick))+'"></i><b>'+esc(ttPick)+'</b></dd>'
    +'<dt>역할</dt><dd>'+esc(t.role||'-')+(t.native?' · 원어민 (Speaking)':'')+'</dd>'
    +'<dt>한 주 수업</dt><dd><b>'+mine.length+'교시</b> · '+Math.floor(m/60)+'시간'+(m%60?' '+(m%60)+'분':'')+'</dd>'
+   +(function(){ const bs=(t.breaks||[]).filter(b=>b.start); return bs.length?'<dt>휴게시간</dt><dd>'+bs.map(b=>esc(b.day)+' '+esc(ttTime(b))).join(' · ')+'</dd>':'' })()
    +'<dt>담임반</dt><dd>'+(hr.length?'<b>'+hr.length+'개</b> · '+esc(hr.map(c=>c.name).join(', ')):'없음')+'</dd></dl>'
    +'<div class="tthelp">휴가·대체는 '+ttMd(ttDOf('월'))+'~'+ttMd(ttDOf('금'))+' 주 기준으로 표시돼요.</div><div class="ttcols">';
   TTK.forEach(k=>{
@@ -2523,8 +2656,10 @@ function ttTeacherView(){
     const rows=mine.filter(x=>x.d.day===k).map(x=>({x,s:ttMin(x.p.start)}));
     // 이 선생님이 그날 대신 들어가는 수업
     all.forEach(x=>{ if(x.d.day!==k||x.p.teacher===ttPick)return; const s=ttSubOf(day,x.c,x.p); if(s&&s.to===ttPick)rows.push({x,s:ttMin(x.p.start),as:s}) });
+    ttBreaks(ttPick,k).forEach(b=>rows.push({br:b,s:ttMin(b.start)}));
     rows.sort((a,b)=>a.s-b.s);
     h+='<div class="ttcol"><h4>'+k+'요일</h4>'+(rows.length?rows.map(r=>{
+      if(r.br) return '<div class="ttk tbr"><time>'+esc(ttTime(r.br))+'</time><b>휴게</b>'+(r.br.note?'<span>'+esc(r.br.note)+'</span>':'')+'</div>';
       const x=r.x;
       if(r.as) return '<div class="ttk sbt" style="--c:'+esc(ttCol(ttPick))+'"><time>'+esc(ttTime(x.p))+'</time><b>'+esc(x.c.name)+'</b><span>'+esc([x.p.subject,x.d.room].filter(Boolean).join(' · '))+'</span><em class="sb">'+ttMd(day)+' 대체 · '+esc(r.as.from||x.p.teacher)+' 대신</em></div>';
       return ttTk(x.p,x.c,x.d,x.ci,x.di,x.pi,'teacher');
@@ -2604,6 +2739,7 @@ function ttAutoSub(day,only){          // 비어 있는 대체만 채움. 반환
 }
 function ttLeaveNote(e){               // 달력 연차 줄 아래: 그날 대체 요약
   if(e.type!=='leave'||!ttEnsure())return '';
+  ttUse(ttWhich(e.date));
   if(!ttj){ ttjLoad(); return '' }
   const names=ttNames().filter(n=>(e.text||'').toLowerCase().indexOf(n.toLowerCase())>=0);
   let h='';
@@ -2624,7 +2760,7 @@ function ttLeaveNote(e){               // 달력 연차 줄 아래: 그날 대�
 }
 /* ── 선생님 추가 · 수정 · 삭제 (고정 시간표 편집 안) ── */
 let ttTm=null;   // 편집 중인 선생님 목록 [{name,role,color,native,old,del,to}]
-function ttTmOpen(){ ttTm=ttj.teachers.map(t=>({name:t.name,role:t.role||'',color:t.color||'#cccccc',native:!!t.native,old:t.name,del:false,to:''})) }
+function ttTmOpen(){ ttTm=ttj.teachers.map(t=>({name:t.name,role:t.role||'',color:t.color||'#cccccc',native:!!t.native,old:t.name,del:false,to:'',breaks:(t.breaks||[]).map(b=>Object.assign({},b))})) }
 function ttUses(name){ let n=0,h=0; ttj.classes.forEach(c=>{ if(c.homeroom===name)h++; c.days.forEach(d=>d.periods.forEach(p=>{ if(p.teacher===name)n++ })) }); return {n,h} }
 function ttTmPanel(){
   if(!ttTm) return '<div class="toolbar"><button class="btn ghost" data-tmopen="1">선생님 추가 · 수정</button></div>';
@@ -2638,6 +2774,10 @@ function ttTmPanel(){
       +'<div class="tmline"><label class="ck"><input type="checkbox" data-tmx="'+i+'"'+(x.native?' checked':'')+'> 원어민</label>'
       +(x.old?'<small>'+(u.n?'수업 '+u.n+'개':'수업 없음')+(u.h?' · 담임 '+u.h+'반':'')+'</small>':'<small>새 선생님</small>')
       +'<button class="ttbtn" data-tmdel="'+i+'">'+(x.del?'되살리기':'삭제')+'</button></div>'
+      +(x.del?'':'<div class="tmbr">'+(x.breaks||[]).map((b,j)=>'<div class="tmbrow"><span>휴게</span><select data-tbd="'+i+'.'+j+'">'+['매일'].concat(TTK).map(k=>'<option'+(b.day===k?' selected':'')+'>'+k+'</option>').join('')+'</select>'
+          +'<input type="time" data-tbs="'+i+'.'+j+'" value="'+esc(b.start||'')+'"><i>–</i><input type="time" data-tbe="'+i+'.'+j+'" value="'+esc(b.end||'')+'">'
+          +'<button class="ttbtn" data-tbx="'+i+'.'+j+'">빼기</button></div>').join('')
+        +'<button class="ttbtn" data-tba="'+i+'">+ 휴게시간</button></div>')
       +(x.del&&(u.n||u.h)?'<div class="tmto">수업 · 담임을 넘길 선생님 <select data-tmto="'+i+'"><option value="">고르기</option>'
         +live.filter(n=>n!==x.old).map(n=>'<option'+(x.to===n?' selected':'')+'>'+esc(n)+'</option>').join('')+'</select></div>':'')
       +'</div>' }).join('')
@@ -2648,6 +2788,7 @@ function ttTmSave(){
   const names=ttTm.filter(x=>!x.del).map(x=>x.name.trim());
   if(names.some(n=>!n)){ toast('이름이 빈 선생님이 있어요'); return }
   if(new Set(names).size!==names.length){ toast('같은 이름이 두 번 있어요'); return }
+  for(const x of ttTm){ if(x.del)continue; for(const b of (x.breaks||[])){ if(!b.start&&!b.end)continue; if(!b.start||!b.end||b.end<=b.start){ toast((x.name||'새 선생님')+' 선생님 휴게시간을 확인해 주세요 (시작 · 끝)'); return } } }
   const map={};   // 옛 이름 → 새 이름 (삭제면 넘길 선생님)
   for(const x of ttTm){ if(!x.old)continue;
     if(x.del){ const u=ttUses(x.old); if((u.n||u.h)&&!x.to){ toast(x.old+' 선생님 수업을 넘길 선생님을 골라 주세요'); return } map[x.old]=x.to||'' }
@@ -2658,7 +2799,7 @@ function ttTmSave(){
   const tm=ttTm; ttTm=null;
   return ttjEditSave(o=>{
     o.teachers=tm.filter(x=>!x.del).map((x,i)=>{ const old=o.teachers.find(t=>t.name===x.old)||{};
-      return Object.assign({},old,{id:old.id||('t'+Date.now().toString(36)+i),name:x.name.trim(),role:x.role.trim(),color:x.color,native:!!x.native}) });
+      return Object.assign({},old,{id:old.id||('t'+Date.now().toString(36)+i),name:x.name.trim(),role:x.role.trim(),color:x.color,native:!!x.native,breaks:(x.breaks||[]).filter(b=>b.start&&b.end).map(b=>({day:b.day,start:b.start,end:b.end}))}) });
     o.classes.forEach(c=>{ if(c.homeroom)c.homeroom=fix(c.homeroom); c.days.forEach(d=>d.periods.forEach(p=>{ if(p.teacher)p.teacher=fix(p.teacher) })) });
     (o.leaves||[]).forEach(l=>{ l.teacher=fix(l.teacher); (l.substitutes||[]).forEach(s=>{ if(s.substitute)s.substitute=fix(s.substitute) }) });
   },'선생님 목록을 저장했어요');
@@ -2670,10 +2811,9 @@ const msgHead='[트임]';
 function msgCount(name){ try{ return name.split('+').map(x=>x.trim()).reduce((a,x)=>a+(headcount(x)||0),0) }catch(e){ return 0 } }
 function msgDay(ds){ const d=parse(ds); return (d.getMonth()+1)+'월 '+d.getDate()+'일('+TTWK[d.getDay()]+')' }
 function msgPrevLoad(){
-  const p=cfg.ttj&&cfg.ttj.prev; if(!p||!p.id||(ttPrev&&ttPrev.id===p.id))return;
-  ttPrev={id:p.id,o:null};
-  if(p.id.indexOf('local:')===0){ try{ ttPrev.o=ttLocal(p.id) }catch(e){} return }
-  fetch(imgSrc(p.id)).then(r=>r.text()).then(t=>{ ttPrev.o=JSON.parse(t); if(tab==='msg')render() }).catch(()=>{});
+  const p=TTS==='ttplan'?cfg.ttj:(cfg.ttj&&cfg.ttj.prev); if(!p||!p.id){ ttPrev=null; return }
+  if(ttPrev&&ttPrev.id===p.id&&ttPrev.o)return;
+  ttPrev={id:p.id,o:ttGet(p.id,()=>{ if(tab==='msg')render() })};
 }
 function msgChanged(){
   const o=ttPrev&&ttPrev.o; if(!o)return null;
@@ -2682,24 +2822,27 @@ function msgChanged(){
 }
 function msgTtText(c){
   return msgHead+' '+c.name+'반 시간표 변경 안내\n'+(msgFrom?msgFrom+'부터 ':'')+'수업 시간표가 아래와 같이 바뀝니다.\n'
-    +ttDsort(c).map(([d])=>'\n■ '+d.day+'요일 '+(d.periods[0]||{}).start+'~'+(d.periods[d.periods.length-1]||{}).end+(d.room?' ('+d.room+')':'')+'\n'
-      +d.periods.filter(p=>p.kind!=='break').map(p=>'- '+(p.label||'')+' '+p.start+'~'+p.end+' '+(p.subject||'')+(p.teacher?' / '+p.teacher:'')).join('\n')).join('\n');
+    +ttDsort(c).map(([d])=>{ const ob=ttPrev&&ttPrev.o&&ttPrev.o.classes.find(x=>x.name===c.name), od=ob&&ob.days.find(x=>x.day===d.day), was=od&&od.room&&od.room!==d.room?od.room:'';
+      return '\n■ '+d.day+'요일 '+(d.periods[0]||{}).start+'~'+(d.periods[d.periods.length-1]||{}).end+'\n'+(d.room?'강의실: '+(was?was+' → '+d.room+' (변경)':d.room)+'\n':'')
+      +d.periods.filter(p=>p.kind!=='break').map(p=>'- '+(p.label&&p.label!==p.subject?p.label+' ':'')+p.start+'~'+p.end+' '+(p.subject||'')+(p.room?' ('+p.room+')':'')+(p.teacher?' / '+p.teacher:'')).join('\n') }).join('\n');
 }
 function msgSubRows(day){
   const wk=TTWK[parse(day).getDay()], out={};
-  ttOffNames(day).forEach(t=>ttLeaveRows(day,t).forEach(({c,p})=>{ (out[c.name]=out[c.name]||{c,rows:[]}).rows.push({p,s:ttSubOf(day,c,p),from:t}) }));
+  ttOffNames(day).forEach(t=>ttLeaveRows(day,t).forEach(({c,d,p})=>{ (out[c.name]=out[c.name]||{c,rows:[]}).rows.push({p,d,s:ttSubOf(day,c,p),from:t}) }));
   return Object.values(out);
 }
 function msgSubText(day,g){
   const by={}; g.rows.forEach(r=>{ (by[r.from]=by[r.from]||[]).push(r) });
   return msgHead+' '+g.c.name+'반 수업 안내\n'+Object.entries(by).map(([t,rs])=>msgDay(day)+' '+t+' 선생님 휴가로 아래 수업은 대체 선생님이 진행합니다.\n'
-    +rs.map(r=>'- '+(r.p.label||'')+' '+r.p.start+'~'+r.p.end+' '+(r.p.subject||'')+': '+(r.s?(r.s.to?r.s.to+' 선생님':'자습'):'대체 선생님 미정')).join('\n')).join('\n');
+    +rs.map(r=>'- '+(r.p.label||'')+' '+r.p.start+'~'+r.p.end+' '+(r.p.subject||'')+(r.d&&r.d.room?' ('+r.d.room+')':'')+': '+(r.s?(r.s.to?r.s.to+' 선생님':'자습'):'대체 선생님 미정')).join('\n')).join('\n');
 }
 function viewMsg(){
   ttEnsure();
   if(!cfg.ttj||!cfg.ttj.id) return '<div class="note">시간표 데이터가 먼저 있어야 해요. 시간표 탭에서 올려 주세요.</div>';
-  if(!ttj||ttjId!==cfg.ttj.id) ttjLoad();
-  if(!ttj||ttjId!==cfg.ttj.id) return '<div class="note">시간표 불러오는 중…</div>';
+  ttUse(msgKind==='tt'?(cfg.ttplan&&cfg.ttplan.id?'ttplan':'ttj'):ttWhich(msgDate||sel));
+  if(msgKind==='tt'&&TTS==='ttplan'&&!msgFrom){ const x=parse(cfg.ttplan.from); msgFrom=(x.getMonth()+1)+'월 '+x.getDate()+'일('+TTWK[x.getDay()]+')' }
+  if(!ttj||ttjId!==TC().id) ttjLoad();
+  if(!ttj||ttjId!==TC().id) return '<div class="note">시간표 불러오는 중…</div>';
   let h='<div class="note">알리고 연결 전이라 지금은 <b>문구와 이미지 미리보기</b>만 돼요. 서버 · 알리고가 준비되면 여기서 바로 학부모님께 보내요.</div>'
    +'<div class="ttmode"><button class="chip'+(msgKind==='tt'?' on':'')+'" data-mk="tt">시간표 변경</button><button class="chip'+(msgKind==='sub'?' on':'')+'" data-mk="sub">대체 수업</button>'
    +'<button class="chip" disabled>재시험 (준비 중)</button><button class="chip" disabled>차량 (준비 중)</button></div>';
@@ -2709,7 +2852,8 @@ function viewMsg(){
     const cls=ttj.classes.map((c,ci)=>({c,ci})).sort((a,b)=>a.c.name.localeCompare(b.c.name));
     if(!Object.keys(msgOn).length&&ch) cls.forEach(x=>{ msgOn[x.c.name]=!!ch[x.c.name] });
     h+='<div class="msgf"><label>적용일<input data-mfrom="1" value="'+esc(msgFrom)+'" placeholder="예: 1월 5일(월)"></label></div>'
-     +'<div class="tthelp">'+(ch?'이전 시간표와 비교해서 <b>바뀐 반 '+Object.keys(ch).length+'개</b>를 골라 뒀어요.':'비교할 이전 시간표가 없어요. 보낼 반을 직접 골라 주세요.')+'</div>'
+     +(TTS==='ttplan'?'<div class="tthelp"><b>계획 시간표</b>('+esc(cfg.ttplan.from)+'부터) 안내예요. 이미지도 계획 시간표로 만들어져요.</div>':'')
+     +'<div class="tthelp">'+(ch?(TTS==='ttplan'?'지금 시간표와':'이전 시간표와')+' 비교해서 <b>바뀐 반 '+Object.keys(ch).length+'개</b>를 골라 뒀어요.':'비교할 이전 시간표가 없어요. 보낼 반을 직접 골라 주세요.')+'</div>'
      +'<div class="chips msgcls">'+cls.map(x=>'<button class="chip'+(msgOn[x.c.name]?' on':'')+'" data-mon="'+esc(x.c.name)+'">'+esc(x.c.name)+(ch&&ch[x.c.name]?' •':'')+'</button>').join('')+'</div>'
      +'<div class="chips"><button class="ttbtn" data-mall="1">전체 선택</button><button class="ttbtn" data-mnone="1">선택 해제</button>'+(ch?'<button class="ttbtn" data-mch="1">바뀐 반만</button>':'')+'</div>';
     cls.filter(x=>msgOn[x.c.name]).forEach(x=>{ const n=msgCount(x.c.name); ppl+=n; mms+=n;
@@ -2736,12 +2880,205 @@ function viewMsg(){
     +'<div class="tthelp">알리고 연결 후 열려요. 인원은 반 설정 명단 기준이에요.</div></div>';
   return h;
 }
+/* ── 요일 묶음 (월수금 · 화목금 같이 보기) · 과목 수 ── */
+let ttWg='MWF';
+function ttMem(c){                     // 합반 풀이: 'TPD+TPD-1' → 'TPD 월수금 · TPD-1 월수' (반마다 실제 수업 요일)
+  const parts=String(c.name||'').split('+').map(x=>x.trim()).filter(Boolean); if(parts.length<2)return '';
+  return parts.map(m=>{ const ds={}; ttj.classes.forEach(o=>{ if(String(o.name||'').split('+').map(x=>x.trim()).indexOf(m)>=0)o.days.forEach(d=>ds[d.day]=1) });
+    return m+' '+TTK.filter(k=>ds[k]).join('') }).join(' · ');
+}
+const TTWG={MWF:['월','수','금'],MW:['월','수'],TTF:['화','목','금'],TT:['화','목']};
+function ttBase(){                    // 원래 반(학생 반) → 요일마다 어느 세션에서 수업하는지
+  const base={};
+  ttj.classes.forEach((c,ci)=>String(c.name||'').split('+').map(x=>x.trim()).filter(Boolean).forEach(m=>
+    c.days.forEach((d,di)=>{ (base[m]=base[m]||[]).push({k:d.day,c,ci,d,di}) })));
+  return base;
+}
+function ttWeek(){
+  const D=TTWG[ttWg]||TTWG.MWF, key=D.join(''), base=ttBase(), cols=[];
+  // 원래 반의 수업 요일이 이 묶음과 딱 같을 때만 (TPD 월수금 · TPD-1 월수 · TPE 화목금 · TPE-1 화목)
+  Object.entries(base).forEach(([m,xs])=>{ if(TTK.filter(k=>xs.some(x=>x.k===k)).join('')!==key)return;
+    const f=xs.slice().sort((a,b)=>TTK.indexOf(a.k)-TTK.indexOf(b.k))[0];
+    cols.push({m,xs,slot:f.d.slot||'타임',hr:f.c.homeroom||'',start:(f.d.periods[0]||{}).start||'99'}) });
+  let h='<div class="ttmode wg">'+Object.keys(TTWG).map(k=>'<button class="chip'+(ttWg===k?' on':'')+'" data-ttwg="'+k+'">'+TTWG[k].join('')+'</button>').join('')+'</div>';
+  if(!cols.length) return h+'<div class="note">이 요일에 수업하는 반이 없어요</div>';
+  const slots={}; cols.forEach(x=>{ (slots[x.slot]=slots[x.slot]||[]).push(x) });
+  const keys=Object.keys(slots).sort((a,b)=>slots[a][0].start.localeCompare(slots[b][0].start)||a.localeCompare(b,'ko',{numeric:true}));
+  keys.forEach(k=>{
+    const cs=slots[k].sort((a,b)=>a.m.localeCompare(b.m));
+    const rows=[], seen={}, tm={};
+    cs.forEach(x=>x.xs.forEach(({d})=>d.periods.forEach(p=>{ if(p.kind==='break')return; const rk=p.label||p.start; if(!seen[rk]){seen[rk]=p.start||'';tm[rk]=ttTime(p);rows.push(rk)} })));
+    rows.sort((a,b)=>seen[a].localeCompare(seen[b]));
+    h+='<section class="ttslot"><h3>'+esc(k)+' <span>'+D.join('·')+'</span></h3><div class="ttscroll"><table class="ttg ttw"><thead><tr><th class="tc"></th>'
+      +cs.map(x=>{ const ses={}; x.xs.forEach(y=>{ if(y.c.name!==x.m)(ses[y.c.name]=ses[y.c.name]||[]).push(y.k) });
+        const mem=Object.entries(ses).map(([n,ks])=>TTK.filter(q=>ks.indexOf(q)>=0).join('')+' '+esc(n)+' 합반').join('<br>');
+        return '<th style="--hc:'+esc(ttCol(x.hr))+'"><b>'+esc(x.m)+'</b><small>'+esc(key)+(x.hr?' · '+esc(x.hr):'')+'</small>'+(mem?'<em class="mem">'+mem+'</em>':'')+'</th>' }).join('')+'</tr></thead><tbody>';
+    rows.forEach(rk=>{
+      h+='<tr><th class="tc"><b>'+esc(rk)+'</b><small>'+esc(tm[rk]||'')+'</small></th>';
+      cs.forEach(x=>{
+        h+='<td class="wk">'+D.map(day=>{
+          const y=x.xs.find(z=>z.k===day); if(!y)return '';
+          const p=y.d.periods.find(q=>(q.label||q.start)===rk); if(!p)return '<div class="wl none"><i>'+day+'</i>—</div>';
+          const dd=ttDOf(day), sub=ttSubOf(dd,y.c,p), who=sub?(sub.to||'자습'):p.teacher, miss=!sub&&p.teacher&&ttOffNames(dd).indexOf(p.teacher)>=0;
+          return '<div class="wl'+(sub?' sbt':'')+(miss?' mis':'')+'"'+(ttEdit?' data-tted="'+y.ci+'.'+y.di+':'+y.d.periods.indexOf(p)+'"':'')+' style="--c:'+esc(ttCol(sub?sub.to:p.teacher))+'"><i>'+day+'</i><b>'+esc(miss?'미정':who||'')+'</b><span>'+esc(p.subject||'')+'</span>'
+            +(p.test?'<u>T</u>':'')+(p.reviewCheck?'<u class="rv">R</u>':'')+(ttTime(p)!==tm[rk]?'<small class="wt">'+esc(ttTime(p))+'</small>':'')+'</div>';
+        }).join('')+'</td>';
+      });
+      h+='</tr>';
+    });
+    h+='</tbody></table></div></section>';
+  });
+  return h+'<div class="ttmeta">원래 반 기준이에요 (TPD 월수금 · TPD-1 월수 · TPE 화목금 · TPE-1 화목). 파란 글씨 = 합반으로 수업하는 요일 · 칸 안 한 줄 = 한 요일 · T 테스트 · R 복습노트 · 보라 테두리 = 이번 주 대체</div>';
+}
+function ttSubjAdd(n,sub){ const ps=String(sub).split('/').map(x=>x.trim()).filter(Boolean); ps.forEach(x=>{ n[x]=(n[x]||0)+1/ps.length }) }
+const ttBi=s=>String(s||'').indexOf('/')>=0;
+function ttNum(v){ if(!v)return ''; const w=Math.floor(v+1e-9), f=v-w; return (w?String(w):'')+(f>0.01?'½':'') }
+function ttCount(){
+  const subj={}, rows=ttj.classes.map(c=>{ const n={}, t={q:0,r:0,all:0};
+    c.days.forEach(d=>d.periods.forEach(p=>{ if(p.kind!=='class'||!p.subject)return; ttSubjAdd(n,p.subject); ttSubjAdd(subj,p.subject); t.all++; if(p.test)t.q++; if(p.reviewCheck)t.r++ }));
+    return {c,n,t,days:TTK.filter(k=>c.days.some(d=>d.day===k)).join('')} })
+    .sort((a,b)=>(a.c.track||'').localeCompare(b.c.track||'')||(a.c.name||'').localeCompare(b.c.name||''));
+  const order=['Reading','Listening','Writing','Grammar','Speaking','Phonics','Story'];
+  const S=Object.keys(subj).sort((a,b)=>{ const ia=order.indexOf(a), ib=order.indexOf(b); return (ia<0?99:ia)-(ib<0?99:ib)||subj[b]-subj[a] });
+  let h='<div class="tthelp">반마다 한 주에 각 과목이 몇 번 들어가 있는지예요. '+(TTS==='ttplan'?'<b>계획 시간표</b> 기준이에요.':'지금 시간표 기준이에요.')+' 빈칸은 0번. <b>Listening/Writing</b>처럼 / 로 적힌 수업은 <b>격주</b>라서 각 과목에 ½번으로 세요.</div>'
+   +'<div class="ttscroll tall"><table class="ttg ttc"><thead><tr><th class="tc">반</th>'+S.map(s=>'<th>'+esc(s)+'</th>').join('')+'<th>합계</th><th>테스트</th><th>복습</th></tr></thead><tbody>';
+  let g=null;
+  rows.forEach(r=>{
+    if(r.c.track!==g){ g=r.c.track; h+='<tr class="grp"><td colspan="'+(S.length+4)+'">'+esc(g||'반')+'</td></tr>' }
+    h+='<tr><th class="tc"><b>'+esc(r.c.name)+'</b><small>'+esc(r.days)+'</small></th>'
+      +S.map(s=>{ const v=r.n[s]||0; return '<td class="'+(v?'':'z')+(/speaking/i.test(s)&&r.c.track==='영역별'&&v>r.days.length?' warn':'')+'">'+ttNum(v)+'</td>' }).join('')
+      +'<td><b>'+r.t.all+'</b></td><td>'+r.t.q+'</td><td>'+r.t.r+'</td></tr>';
+  });
+  h+='</tbody><tfoot><tr><th class="tc">전체</th>'+S.map(s=>'<td><b>'+ttNum(subj[s])+'</b></td>').join('')+'<td><b>'+rows.reduce((a,r)=>a+r.t.all,0)+'</b></td><td>'+rows.reduce((a,r)=>a+r.t.q,0)+'</td><td>'+rows.reduce((a,r)=>a+r.t.r,0)+'</td></tr></tfoot></table></div>';
+  return h;
+}
+/* ── 반 구성: 원래 반(학생 반)마다 무슨 요일에 어느 반으로 수업하는지 · 월수금 / 월수 / 화목금 / 화목 ── */
+function ttRoster(){
+  const base={};   // 원래 반 이름 → [{k:요일, c:시간표 반, d}]
+  ttj.classes.forEach(c=>{ String(c.name||'').split('+').map(x=>x.trim()).filter(Boolean).forEach(m=>{
+    c.days.forEach(d=>{ (base[m]=base[m]||[]).push({k:d.day,c,d}) }) }) });
+  const G=[['월수금','월수금'],['월수','월수'],['화목금','화목금'],['화목','화목']], groups={};
+  Object.entries(base).forEach(([m,xs])=>{ const ks=TTK.filter(k=>xs.some(x=>x.k===k)).join(''); const g=G.find(x=>x[0]===ks)?ks:'기타'; (groups[g]=groups[g]||[]).push({m,xs,ks}) });
+  const order=G.map(x=>x[0]).concat(['기타']);
+  const first=xs=>xs.map(x=>(x.d.periods[0]||{}).start||'99').sort()[0];
+  let h='<div class="tthelp">학생이 속한 <b>원래 반</b>마다 수업 요일로 나눴어요. 합반으로 수업하는 날은 그 합반 이름이 같이 나와요.</div><div class="rgrid">';
+  order.forEach(g=>{ const list=(groups[g]||[]).sort((a,b)=>first(a.xs).localeCompare(first(b.xs))||a.m.localeCompare(b.m)); if(!list.length)return;
+    h+='<section class="rgrp g-'+(g==='월수금'||g==='월수'?'mw':g==='기타'?'etc':'tt')+'"><h3>'+g+' <span>'+list.length+'반</span></h3><div class="rcards">'
+     +list.map(r=>{ const byC={}; r.xs.forEach(x=>{ const k=x.c.name+'|'+(x.d.slot||'')+'|'+(x.d.room||''); (byC[k]=byC[k]||{c:x.c,d:x.d,ks:[]}).ks.push(x.k) });
+        const ent=Object.values(byC).sort((a,b)=>TTK.indexOf(a.ks[0])-TTK.indexOf(b.ks[0]));
+        const hr=ent[0].c.homeroom||'';
+        return '<div class="rcard" style="--c:'+esc(ttCol(hr))+'"><div class="rn"><b>'+esc(r.m)+'</b><i>'+esc(r.ks)+'</i></div>'
+          +ent.map(e=>'<div class="rl"><span class="rk">'+esc(TTK.filter(k=>e.ks.indexOf(k)>=0).join(''))+'</span><span class="rv2">'
+            +(e.c.name!==r.m?'<em>'+esc(e.c.name)+' 합반</em><br>':'')+esc([e.d.slot,e.d.room].filter(Boolean).join(' · '))
+            +((e.d.periods[0]||{}).start?'<br><small>'+esc(e.d.periods[0].start)+'–'+esc((e.d.periods[e.d.periods.length-1]||{}).end||'')+'</small>':'')+'</span></div>').join('')
+          +(hr?'<div class="rh"><i></i>담임 '+esc(hr)+'</div>':'')+'</div>' }).join('')
+     +'</div></section>' });
+  return h+'</div>';
+}
+/* ── 한 주 전체: 반 × 월~금 한 표 + 과목 수 (계획 시간표에 들어가면 이 화면부터) ── */
+const SAB={Reading:'R',Listening:'L',Writing:'W',Grammar:'G',Speaking:'S',Phonics:'P',Story:'St'};
+function ttAll(){
+  const rows=ttj.classes.map((c,ci)=>{ const ds=TTK.map(k=>c.days.find(d=>d.day===k)||null);
+    const f=c.days.slice().sort((a,b)=>TTK.indexOf(a.day)-TTK.indexOf(b.day))[0]||{periods:[]};
+    const n={}; c.days.forEach(d=>d.periods.forEach(p=>{ if(p.kind==='class'&&p.subject)ttSubjAdd(n,p.subject) }));
+    return {c,ci,ds,slot:f.slot||'',start:(f.periods[0]||{}).start||'99',n} })
+    .sort((a,b)=>a.start.localeCompare(b.start)||(a.c.name||'').localeCompare(b.c.name||''));
+  let h='<div class="tthelp">반마다 월~금을 한 줄로 봐요. '+(TTS==='ttplan'?'<b>계획 시간표</b>':'지금 시간표')+' 기준 · 반 이름을 누르면 반별로 가요.</div>'
+   +'<div class="ttscroll tall"><table class="ttg tta"><thead><tr><th class="tc">반</th>'+TTK.map(k=>'<th>'+k+'</th>').join('')+'<th>과목 수</th></tr></thead><tbody>';
+  let g=null;
+  rows.forEach(r=>{
+    if(r.slot!==g){ g=r.slot; h+='<tr class="grp"><td colspan="7">'+esc(g||'타임')+'</td></tr>' }
+    h+='<tr><th class="tc" data-ttgo="'+esc(r.c.id)+'"><b>'+esc(r.c.name)+'</b><small>'+esc(r.c.homeroom||'')+'</small></th>'
+     +r.ds.map(d=>!d?'<td class="z"></td>':'<td class="ad">'
+        +d.periods.filter(p=>p.kind!=='break').map(p=>'<div class="ap"'+(ttEdit?' data-tted="'+r.ci+'.'+r.c.days.indexOf(d)+':'+d.periods.indexOf(p)+'"':'')+' style="--c:'+esc(ttCol(p.teacher))+'"><i class="apt">'+esc((p.label&&p.label!==p.subject?p.label+' ':'')+ttTime(p))+'</i><b>'+esc(p.teacher||(p.kind==='study'?'':'—'))+'</b> '+esc((p.subject||'')+ttPR(p))+(ttBi(p.subject)?'<u class="bw">격주</u>':'')+(p.test?'<u>T</u>':'')+(p.reviewCheck?'<u class="rv">복</u>':'')+'</div>').join('')+'</td>').join('')
+     +'<td class="an">'+Object.keys(r.n).sort((a,b)=>r.n[b]-r.n[a]).map(k=>'<span>'+esc(SAB[k]||k)+'<b>'+ttNum(r.n[k])+'</b></span>').join('')+'</td></tr>';
+  });
+  return h+'</tbody></table></div><div class="ttmeta">과목 수: 격주(A/B) 수업은 ½씩 · R Reading · L Listening · W Writing · G Grammar · S Speaking · P Phonics · St Story · T 테스트 · 복 복습노트</div>';
+}
+/* ── 수업 시간 한꺼번에 바꾸기: 한 칸을 바꾸면 그 뒤 시간이 다 같이 밀림 (요일 묶음별) ── */
+let ttBulk=null;    // 여러 반에 한꺼번에 넣기 {kind,label,start,end,room,teacher,cls:{id:1},days:{월:1}}
+const ttPR=p=>p&&p.room?' · '+p.room:'';
+function ttBulkPanel(){
+  if(!ttBulk) return '<div class="toolbar"><button class="btn ghost" data-bkopen="1">＋ 여러 반에 한꺼번에 넣기 (자습 · 쉬는시간 등)</button></div>';
+  const B=ttBulk, tr={}; ttj.classes.forEach(c=>{ (tr[c.track||'기타']=tr[c.track||'기타']||[]).push(c) });
+  const n=ttj.classes.filter(c=>B.cls[c.id]).reduce((a,c)=>a+c.days.filter(d=>B.days[d.day]).length,0);
+  return '<div class="ttpick ttform bk"><b>여러 반에 한꺼번에 넣기</b><p>고른 반의 고른 요일마다 같은 교시를 넣어요. 잘못 넣었으면 ‘이전 시간표로 되돌리기’로 바로 돌릴 수 있어요.</p>'
+   +'<div class="ttf"><label>종류<select data-bk="kind">'+[['study','자습'],['break','쉬는시간'],['activity','테스트 등'],['class','수업']].map(k=>'<option value="'+k[0]+'"'+(B.kind===k[0]?' selected':'')+'>'+k[1]+'</option>').join('')+'</select></label>'
+   +'<label>이름<input data-bk="label" value="'+esc(B.label)+'" placeholder="'+(B.kind==='break'?'쉬는시간':B.kind==='study'?'자습':'예: 3교시')+'"></label>'
+   +'<label>시작<input type="time" data-bk="start" value="'+esc(B.start)+'"></label><label>끝<input type="time" data-bk="end" value="'+esc(B.end)+'"></label>'
+   +'<label>장소 <small>(이 교시만)</small><input data-bk="room" value="'+esc(B.room)+'" placeholder="예: 4층 · 비우면 반 강의실"></label>'
+   +'<label>선생님<select data-bk="teacher"><option value="">—</option>'+ttNames().map(x=>'<option'+(B.teacher===x?' selected':'')+'>'+esc(x)+'</option>').join('')+'</select></label></div>'
+   +'<div class="bkh">요일</div><div class="chips">'+TTK.map(k=>'<button class="chip'+(B.days[k]?' on':'')+'" data-bkd="'+k+'">'+k+'</button>').join('')+'</div>'
+   +Object.keys(tr).map(t=>{ const all=tr[t].every(c=>B.cls[c.id]);
+      return '<div class="bkh">'+esc(t)+' <button class="ttbtn" data-bkt="'+esc(t)+'">'+(all?'전부 빼기':t+' 전부')+'</button></div><div class="chips">'
+       +tr[t].map(c=>'<button class="chip'+(B.cls[c.id]?' on':'')+'" data-bkc="'+esc(c.id)+'">'+esc(c.name)+'</button>').join('')+'</div>' }).join('')
+   +'<div class="chips"><button class="btn" data-bksave="1"'+(n?'':' disabled')+'>'+(n?n+'곳에 넣기':'반을 골라 주세요')+'</button><button class="btn ghost" data-bkx="1">취소</button></div></div>';
+}
+function ttBulkSave(){
+  const B=ttBulk; if(!B.start||!B.end||B.end<=B.start){ toast('시작 · 끝 시간을 확인해 주세요'); return }
+  const np={label:B.label.trim()||(B.kind==='break'?'쉬는시간':B.kind==='study'?'자습':''),start:B.start,end:B.end,kind:B.kind,teacher:B.teacher,subject:B.kind==='study'?'자습':B.kind==='break'?'쉬는시간':'',test:false,reviewCheck:false,note:''};
+  if(!np.label){ toast('이름을 넣어 주세요 (예: 3교시)'); return }
+  if(B.room.trim())np.room=B.room.trim();
+  const ids=Object.keys(B.cls).filter(k=>B.cls[k]), days=Object.keys(B.days).filter(k=>B.days[k]);
+  ttBulk=null;
+  ttjEditSave(o=>o.classes.forEach(c=>{ if(ids.indexOf(c.id)<0)return; c.days.forEach(d=>{ if(days.indexOf(d.day)<0)return;
+    if(d.periods.some(p=>p.start===np.start&&(p.label||'')===np.label))return;
+    d.periods.push(Object.assign({},np)); d.periods.sort((x,y)=>(x.start||'').localeCompare(y.start||'')) }) }),'여러 반에 넣었어요');
+}
+let ttTimes=null;   // {g:'MW'|'TT'|'F', rows:[{key,slot,label,kind,s,e}]}
+const TTG={MW:['월','수'],TT:['화','목'],F:['금']}, TTGN={MW:'월수',TT:'화목',F:'금'};
+const m2t=m=>pad(Math.floor(m/60))+':'+pad(m%60), t2m=t=>{ const x=/(\d+):(\d+)/.exec(t||''); return x?+x[1]*60+ +x[2]:0 };
+const tkey=(d,p)=>(d.slot||'')+'|'+(p.label||'')+'|'+(p.start||'')+'|'+(p.end||'');
+function ttTimesOpen(g){
+  const seen={}, rows=[];
+  ttj.classes.forEach(c=>c.days.forEach(d=>{ if(TTG[g].indexOf(d.day)<0)return; d.periods.forEach(p=>{ const k=tkey(d,p); if(seen[k]||!p.start)return; seen[k]=1;
+    rows.push({key:k,slot:d.slot||'',label:p.label||'',kind:p.kind,s:t2m(p.start),e:t2m(p.end||p.start)}) }) }));
+  rows.sort((a,b)=>a.s-b.s||a.slot.localeCompare(b.slot,'ko',{numeric:true}));
+  rows.forEach(r=>{ r.s0=r.s; r.e0=r.e });
+  ttTimes={g,rows};
+}
+function ttSnap(){                   // 쉬는시간은 바로 뒤 같은 타임 수업 시작에 붙임
+  ttTimes.rows.forEach(r=>{ if(r.kind!=='break')return; const nx=ttTimes.rows.filter(x=>x.slot===r.slot&&x.kind!=='break'&&x.s0>=r.e0).sort((a,b)=>a.s0-b.s0)[0];
+    if(nx){ const len=r.e0-r.s0; r.e=nx.s; r.s=nx.s-len } });
+}
+function ttShift(from,delta,skip){ ttTimes.rows.forEach(r=>{ if(r!==skip&&r.s>=from){ r.s+=delta; r.e+=delta } }); ttSnap() }
+function ttSetStart(i,v){ const r=ttTimes.rows[i], d=t2m(v)-r.s; if(!d)return; ttShift(r.s,d) }
+function ttSetLen(i,len){ const r=ttTimes.rows[i], ne=r.s+Math.max(5,len), d=ne-r.e; if(!d)return; const old=r.e; r.e=ne; ttShift(old,d,r) }
+function ttSetAllLen(len){ ttTimes.rows.slice().sort((a,b)=>a.s-b.s).forEach(r=>{ if(r.kind==='class')ttSetLen(ttTimes.rows.indexOf(r),len) }) }
+function ttTimesPanel(){
+  if(!ttTimes) return '';
+  const T=ttTimes, slots=[]; T.rows.forEach(r=>{ if(slots.indexOf(r.slot)<0)slots.push(r.slot) });
+  const changed=T.rows.filter(r=>r.s!==r.s0||r.e!==r.e0).length;
+  return '<div class="ttpick ttform tmz"><b>수업 시간 한꺼번에 바꾸기 '+(TTS==='ttplan'?'· 계획 시간표':'· 지금 시간표')+'</b>'
+   +'<div class="chips">'+Object.keys(TTG).map(g=>'<button class="chip'+(T.g===g?' on':'')+'" data-tzg="'+g+'">'+TTGN[g]+'</button>').join('')+'</div>'
+   +'<p>시작이나 길이를 바꾸면 <b>그 뒤 시간이 전부 같이 밀려요</b>. 같은 '+TTGN[T.g]+' 요일의 모든 반에 들어가요.</p>'
+   +'<div class="tzall">교시 길이 전부 <input type="number" id="tz_all" min="10" max="120" step="5" value="45">분으로 <button class="ttbtn" data-tzall="1">맞추기</button></div>'
+   +slots.map(sl=>'<div class="tzs"><h4>'+esc(sl||'타임')+'</h4>'+T.rows.map((r,i)=>r.slot!==sl?'':
+      '<div class="tzr'+(r.kind==='break'?' brk':'')+(r.s!==r.s0||r.e!==r.e0?' ch':'')+'"><span class="tl">'+esc(r.label||(r.kind==='break'?'쉬는시간':''))+'</span>'
+      +'<input type="time" data-tzs="'+i+'" value="'+m2t(r.s)+'">'
+      +'<span class="tn"><input type="number" data-tzl="'+i+'" value="'+(r.e-r.s)+'" min="5" max="180" step="5">분</span>'
+      +'<span class="te">~ '+m2t(r.e)+(r.s!==r.s0||r.e!==r.e0?'<small>원래 '+m2t(r.s0)+'–'+m2t(r.e0)+'</small>':'')+'</span></div>').join('')+'</div>').join('')
+   +'<div class="chips"><button class="btn" data-tzsave="1"'+(changed?'':' disabled')+'>'+(changed?changed+'칸 바뀐 시간 저장':'바꾼 시간이 없어요')+'</button><button class="btn ghost" data-tzreset="1">처음대로</button><button class="btn ghost" data-tzx="1">닫기</button></div></div>';
+}
+function ttTimesSave(){
+  const T=ttTimes, map={}; T.rows.forEach(r=>{ map[r.key]=r });
+  ttTimes=null;
+  return ttjEditSave(o=>{ o.classes.forEach(c=>c.days.forEach(d=>{ if(TTG[T.g].indexOf(d.day)<0)return;
+    d.periods.forEach(p=>{ const r=map[tkey(d,p)]; if(r){ p.start=m2t(r.s); p.end=m2t(r.e) } }); d.periods.sort((a,b)=>(a.start||'').localeCompare(b.start||'')) })) },
+    TTGN[T.g]+' 수업 시간을 바꿨어요');
+}
 function ttjView(){
   const cur=ttCur(), t=TT.find(x=>x.w===cur);
   const days='<div class="ttdays">'+TT.map(x=>'<button class="chip'+(x.w===cur?' on':'')+'" data-tt="'+x.w+'">'+x.k+'</button>').join('')+'</div>';
-  if(!ttj||ttjId!==cfg.ttj.id) ttjLoad();
-  if(!ttj||ttjId!==cfg.ttj.id){
-    return days+'<div class="note">'+(ttjErr?esc(ttjErr):'시간표 불러오는 중…')+'</div>'+ttjAdmin() }
+  ttUse(ttForce||ttWhich(ymd(ttDate(cur))));
+  const pl=cfg.ttplan&&cfg.ttplan.id?cfg.ttplan:null, fmd=d=>{ const x=parse(d); return (x.getMonth()+1)+'/'+x.getDate()+'('+TTWK[x.getDay()]+')' };
+  const planBar=pl?'<div class="ttplanbar'+(TTS==='ttplan'?' on':'')+'"><div class="ttmode"><button class="chip'+(TTS==='ttj'?' on':'')+'" data-ttk="ttj">지금 시간표</button>'
+      +'<button class="chip'+(TTS==='ttplan'?' on':'')+'" data-ttk="ttplan">계획 시간표 · '+fmd(pl.from)+'부터</button></div>'
+      +(TTS==='ttplan'?'<div class="tthelp" style="margin:6px 0 0"><b>계획 시간표</b>를 보고 있어요. '+esc(pl.from)+'부터 모든 선생님께 자동으로 이 시간표가 보여요.</div>':'')+'</div>':'';
+  if(!ttj||ttjId!==TC().id) ttjLoad();
+  if(!ttj||ttjId!==TC().id){
+    return days+planBar+'<div class="note">'+(ttjErr?esc(ttjErr):'시간표 불러오는 중…')+'</div>'+ttjAdmin() }
+  try{ ttMig() }catch(e){ console.error(e) }
   const dt=ttDate(cur), day=ymd(dt), dlab=(dt.getMonth()+1)+'/'+dt.getDate()+'('+t.k+')';
   const classes=ttj.classes.slice().sort((a,b)=>(a.track||'').localeCompare(b.track||'')||(a.name||'').localeCompare(b.name||''));
   const tnames=ttNames();
@@ -2762,10 +3099,14 @@ function ttjView(){
     classes.forEach(c=>{ if(c.track!==g){ if(g!==null)opts+='</optgroup>'; g=c.track; opts+='<optgroup label="'+esc(g||'반')+'">' }
       opts+='<option value="'+esc(c.id)+'"'+(c.id===ttPick?' selected':'')+'>'+esc(c.name)+(c.homeroom?' · 담임 '+esc(c.homeroom):'')+'</option>' });
     if(g!==null)opts+='</optgroup>';
-  } else if(ttMode==='miss'||ttMode==='grid'){ opts='' }
+  } else if(ttMode==='miss'||ttMode==='grid'||ttMode==='week'||ttMode==='count'||ttMode==='roster'||ttMode==='all'){ opts='' }
   else tnames.forEach(n=>{ opts+='<option'+(n===ttPick?' selected':'')+'>'+esc(n)+'</option>' });
   let body='';
   if(ttMode==='grid'){ body=ttGrid(day,t.k,off) }
+  else if(ttMode==='week'){ body=ttWeek() }
+  else if(ttMode==='count'){ body=ttCount() }
+  else if(ttMode==='roster'){ body=ttRoster() }
+  else if(ttMode==='all'){ body=ttAll() }
   else if(ttMode==='class'){ body=ttClassView(classes) }
   else if(ttMode==='teacher'){ body=ttTeacherView() }
   else {
@@ -2780,15 +3121,24 @@ function ttjView(){
     body='<div class="ttwhen">'+esc(dlab)+' · '+(ttMode==='miss'?'대체 미정':esc(ttPick)+(off.indexOf(ttPick)>=0?' · <b>휴가</b>':''))+'</div>'
       +(rows.length?'<div class="ttlist">'+rows.map(r=>ttRow(r.p,r.c,day,r.w,t.k)).join('')+'</div>':'<div class="note">'+(ttMode==='miss'?'대체 미정인 수업이 없어요':t.k+'요일 수업이 없어요')+'</div>');
   }
-  return days+offBar
-   +'<div class="ttmode"><button class="chip'+(ttMode==='grid'?' on':'')+'" data-ttm="grid">전체</button><button class="chip'+(ttMode==='class'?' on':'')+'" data-ttm="class">반별</button><button class="chip'+(ttMode==='teacher'?' on':'')+'" data-ttm="teacher">선생님별</button>'
+  return days+planBar+offBar
+   +(ttEdit?'<div class="ttedhint">편집 중 — <b>아무 수업이나 누르면</b> 선생님 · 과목 · 교시 · 시간을 바로 고쳐요</div>':'')
+   +'<div class="ttmode"><button class="chip'+(ttMode==='grid'?' on':'')+'" data-ttm="grid">전체</button><button class="chip'+(ttMode==='class'?' on':'')+'" data-ttm="class">반별</button><button class="chip'+(ttMode==='teacher'?' on':'')+'" data-ttm="teacher">선생님별</button><button class="chip'+(ttMode==='all'?' on':'')+'" data-ttm="all">한 주</button><button class="chip'+(ttMode==='roster'?' on':'')+'" data-ttm="roster">반 구성</button><button class="chip'+(ttMode==='week'?' on':'')+'" data-ttm="week">요일 묶음</button><button class="chip'+(ttMode==='count'?' on':'')+'" data-ttm="count">과목 수</button>'
    +(need?'<button class="chip'+(ttMode==='miss'?' on':'')+'" data-ttm="miss">대체 미정</button>':'')+'</div>'
-   +(ttMode==='grid'?'<div class="ttwhen">'+esc(dlab)+'</div>':'')+body
+   +(ttMode==='grid'?'<div class="ttwhen">'+esc(dlab)+'</div>':'')+(ttMode==='week'?'<div class="ttwhen">'+esc(ttMd(ttDOf('월')))+'~'+esc(ttMd(ttDOf('금')))+' 주</div>':'')+body
    +'<div class="ttmeta">'+esc(ttj.version||'')+(ttj.updated?' · '+esc(ttj.updated)+' 기준':'')+'</div>'
    +'<div class="toolbar"><button class="btn ghost" data-ttedit="1">'+(ttEdit?'편집 끝':'고정 시간표 편집')+'</button></div>'
+   +(ttEdit?(ttTimes?ttTimesPanel():'<div class="toolbar"><button class="btn ghost" data-tzopen="1">⏱ 수업 시간 한꺼번에 바꾸기</button></div>'):'')
+   +(ttEdit?ttBulkPanel():'')
    +(ttEdit?ttTmPanel():'')
    +(ttEdit?'<div class="note">여기서 편집하면 모든 날짜의 고정 시간표가 바뀌어요. 그날만 바뀌는 건 ‘대체 정하기’로 해 주세요.</div>':'')
-   +ttjAdmin();
+   +ttjAdmin()+ttSheet();
+}
+const ttIsMidRe=(c,p)=>c.track==='중등'&&p.kind==='break'&&/재시험/.test(p.label||'');
+function ttMig(){                     // 중등부 쉬는시간 & 재시험 칸 빼기 (한 번만)
+  if(!ttj||ttjUp||ttNew||ttMk)return; ttMig.d=ttMig.d||{}; if(ttMig.d[ttjId])return; ttMig.d[ttjId]=1;
+  if(!ttj.classes.some(c=>c.days.some(d=>d.periods.some(p=>ttIsMidRe(c,p)))))return;
+  setTimeout(()=>ttjEditSave(o=>o.classes.forEach(c=>c.days.forEach(d=>{ d.periods=d.periods.filter(p=>!ttIsMidRe(c,p)) })),'중등부 쉬는시간 & 재시험을 뺐어요'),0);
 }
 function ttjEditSave(mut,msg){        // 고정 시간표 고치기 → 새 버전으로 저장 (이전 버전은 되돌리기용으로 남음)
   const o=JSON.parse(JSON.stringify(ttj)); mut(o);
@@ -2796,9 +3146,21 @@ function ttjEditSave(mut,msg){        // 고정 시간표 고치기 → 새 버�
   ttNew={o,txt:JSON.stringify(o)}; ttEd=null; armed=null;
   return ttjApply().then(()=>toast(msg||'고정 시간표를 고쳤어요'));
 }
+function ttPlanPanel(){
+  const pl=cfg.ttplan&&cfg.ttplan.id?cfg.ttplan:null;
+  if(ttMk) return '<div class="ttpick ttform"><b>계획 시간표 만들기</b><p>적용일부터 모든 선생님께 이 시간표가 자동으로 보여요. 그 전까지는 지금 시간표 그대로예요.</p>'
+    +'<div class="ttf"><label class="wide">적용일<input type="date" id="tmk_from" value="'+esc(ttMk.from||'')+'" min="'+ymd(new Date())+'"></label></div>'
+    +'<div class="chips"><button class="btn" data-tmkcopy="1">지금 시간표 복사해서 만들기</button><button class="btn ghost" data-tmkjson="1">JSON 파일로 만들기</button><button class="btn ghost" data-tmkx="1">취소</button></div></div>';
+  if(!pl) return '<div class="toolbar"><button class="btn ghost" data-tmk="1">＋ 계획 시간표 만들기</button></div>';
+  if(TTS!=='ttplan') return '';
+  return '<div class="ttpick ttform"><b>계획 시간표 · '+esc(pl.version||'')+'</b>'
+    +'<div class="ttf"><label class="wide">적용일 (이 날부터 자동)<input type="date" id="tpl_from" value="'+esc(pl.from)+'" min="'+ymd(new Date())+'"></label></div>'
+    +'<div class="chips"><button class="btn ghost" data-tpldel="1">'+(armed==='tpldel'?'정말 지울까요?':'계획 시간표 지우기')+'</button></div>'
+    +'<p>위 <b>고정 시간표 편집</b>을 켜면 계획 시간표를 고칠 수 있어요. 지금 시간표는 그대로예요.</p></div>';
+}
 function ttjAdmin(){
-  let h='<div class="toolbar"><button class="btn" data-ttjup="1"'+(ttjUp?' disabled':'')+'>'+(ttjUp?'올리는 중…':'시간표 데이터 올리기 (JSON)')+'</button>'
-   +(cfg.ttj&&cfg.ttj.prev?'<button class="btn ghost" data-ttjback="1">'+(armed==='ttjb'?'정말 되돌릴까요?':'이전 시간표로 되돌리기')+'</button>':'')+'</div>';
+  let h=ttPlanPanel()+'<div class="toolbar"><button class="btn" data-ttjup="1"'+(ttjUp?' disabled':'')+'>'+(ttjUp?'올리는 중…':'시간표 데이터 올리기 (JSON)')+'</button>'
+   +(TC().prev?'<button class="btn ghost" data-ttjback="1">'+(armed==='ttjb'?'정말 되돌릴까요?':'이전 시간표로 되돌리기')+'</button>':'')+'</div>';
   if(ttNew){
     const o=ttNew.o, np=o.classes.reduce((a,c)=>a+c.days.reduce((b,d)=>b+d.periods.length,0),0);
     h+='<div class="ttprev"><b>이 시간표로 바꿀까요?</b><p>'+esc(o.version||'(이름 없음)')+(o.updated?' · '+esc(o.updated)+' 저장':'')
@@ -2808,17 +3170,19 @@ function ttjAdmin(){
   return h;
 }
 async function ttjApply(){
+  let K=TTS;                          // 어느 시간표에 저장할지 (그리는 중에 바뀌지 않게 먼저 잡아 둠)
   if(!WORKER||memory){ toast('저장소에 연결이 안 돼서 바꿀 수 없어요'); return }
   ttjUp=true; render();
   try{
     const bytes=new TextEncoder().encode(ttNew.txt); let bin='';
     for(let i=0;i<bytes.length;i+=8192) bin+=String.fromCharCode.apply(null,bytes.subarray(i,i+8192));
     const id=await upImg('data:image/json;base64,'+btoa(bin));
-    const old=cfg.ttj&&cfg.ttj.id?{id:cfg.ttj.id,version:cfg.ttj.version,updated:cfg.ttj.updated,at:cfg.ttj.at}:null;
-    cfg.ttj={id,version:ttNew.o.version||'',updated:ttNew.o.updated||'',at:ymd(new Date()),prev:old};
-    ttj=ttNew.o; ttjId=id; ttNew=null; ttShowImg=false;
-    try{ localStorage.setItem('ttj-cache',JSON.stringify({id,txt:JSON.stringify(ttj)})) }catch(e){}
-    await saveCfg(); toast('시간표를 바꿨어요');
+    if(ttMk&&ttMk.json){ K='ttplan'; ttForce='ttplan'; cfg.ttplan={from:ttMk.from}; ttMk=null }   // JSON으로 계획 만들기
+    const C=cfg[K]||{}, old=C.id?{id:C.id,version:C.version,updated:C.updated,at:C.at}:null;
+    cfg[K]=Object.assign({id,version:ttNew.o.version||'',updated:ttNew.o.updated||'',at:ymd(new Date()),prev:old},K==='ttplan'?{from:C.from}:{});
+    TTS=K; ttj=ttNew.o; ttjId=id; TTM[id]=ttj; ttNew=null; ttShowImg=false;
+    try{ localStorage.setItem('ttj-cache'+(K==='ttplan'?'-plan':''),JSON.stringify({id,txt:JSON.stringify(ttj)})) }catch(e){}
+    await saveCfg(); toast(K==='ttplan'?'계획 시간표에 저장했어요':'시간표를 바꿨어요');
   }catch(err){ toast('시간표 실패 — '+(err&&err.message?err.message:'')) }
   ttjUp=false; render();
 }
@@ -2964,6 +3328,12 @@ function wire(){
   document.querySelectorAll('[data-tmopen]').forEach(b=>b.onclick=()=>{ttTmOpen();render()});
   document.querySelectorAll('[data-tmx]').forEach(b=>{ if(b.tagName==='BUTTON')b.onclick=()=>{ttTm=null;render()}; else b.onchange=()=>{ttTm[+b.dataset.tmx].native=b.checked} });
   document.querySelectorAll('[data-tmn]').forEach(b=>b.oninput=()=>{ttTm[+b.dataset.tmn].name=b.value});
+  const tbr=v=>{ const [i,j]=v.split('.').map(Number); return ttTm[i].breaks[j] };
+  document.querySelectorAll('[data-tbd]').forEach(b=>b.onchange=()=>{ tbr(b.dataset.tbd).day=b.value });
+  document.querySelectorAll('[data-tbs]').forEach(b=>b.oninput=b.onchange=()=>{ tbr(b.dataset.tbs).start=b.value });
+  document.querySelectorAll('[data-tbe]').forEach(b=>b.oninput=b.onchange=()=>{ tbr(b.dataset.tbe).end=b.value });
+  document.querySelectorAll('[data-tbx]').forEach(b=>b.onclick=()=>{ const [i,j]=b.dataset.tbx.split('.').map(Number); ttTm[i].breaks.splice(j,1); render() });
+  document.querySelectorAll('[data-tba]').forEach(b=>b.onclick=()=>{ const x=ttTm[+b.dataset.tba]; (x.breaks=x.breaks||[]).push({day:'매일',start:'',end:''}); render() });
   document.querySelectorAll('[data-tmr]').forEach(b=>b.oninput=()=>{ttTm[+b.dataset.tmr].role=b.value});
   document.querySelectorAll('[data-tmc]').forEach(b=>b.oninput=()=>{ttTm[+b.dataset.tmc].color=b.value});
   document.querySelectorAll('[data-tmto]').forEach(b=>b.onchange=()=>{ttTm[+b.dataset.tmto].to=b.value});
@@ -2980,12 +3350,30 @@ function wire(){
   document.querySelectorAll('[data-mreset]').forEach(b=>b.onclick=()=>{delete msgTxt[b.dataset.mreset];render()});
   document.querySelectorAll('[data-mfrom]').forEach(b=>b.onchange=()=>{msgFrom=b.value.trim();render()});
   document.querySelectorAll('[data-mdate]').forEach(b=>b.onchange=()=>{msgDate=b.value||sel;render()});
+  document.querySelectorAll('[data-ttgo]').forEach(b=>b.onclick=()=>{ ttPick=b.dataset.ttgo; ttMode='class'; render(); window.scrollTo(0,0) });
+  document.querySelectorAll('[data-ttwg]').forEach(b=>b.onclick=()=>{ ttWg=b.dataset.ttwg; render() });
+  document.querySelectorAll('[data-tzopen]').forEach(b=>b.onclick=()=>{ const w=parse(ymd(ttDate(ttCur()))).getDay(); ttTimesOpen(w===2||w===4?'TT':w===5?'F':'MW'); render() });
+  document.querySelectorAll('[data-tzg]').forEach(b=>b.onclick=()=>{ ttTimesOpen(b.dataset.tzg); render() });
+  document.querySelectorAll('[data-tzx]').forEach(b=>b.onclick=()=>{ ttTimes=null; render() });
+  document.querySelectorAll('[data-tzreset]').forEach(b=>b.onclick=()=>{ ttTimesOpen(ttTimes.g); render() });
+  document.querySelectorAll('[data-tzs]').forEach(b=>b.onchange=()=>{ if(b.value){ ttSetStart(+b.dataset.tzs,b.value); render() } });
+  document.querySelectorAll('[data-tzl]').forEach(b=>b.onchange=()=>{ const v=+b.value; if(v>0){ ttSetLen(+b.dataset.tzl,v); render() } });
+  document.querySelectorAll('[data-tzall]').forEach(b=>b.onclick=()=>{ const v=+((document.querySelector('#tz_all')||{}).value||45); if(!(v>=5)){ toast('분을 넣어 주세요'); return } ttSetAllLen(v); render(); toast('수업 교시를 모두 '+v+'분으로 맞췄어요 — 아래 시간을 보고 저장을 눌러 주세요') });
+  document.querySelectorAll('[data-tzsave]').forEach(b=>b.onclick=()=>ttTimesSave());
   document.querySelectorAll('[data-tthl]').forEach(b=>b.onclick=()=>{ttHl=ttHl===b.dataset.tthl?'':b.dataset.tthl;render()});
   document.querySelectorAll('[data-tcell]').forEach(b=>b.onclick=()=>{const [cd,pi]=b.dataset.tcell.split(':'),[ci,di]=cd.split('.').map(Number);
+    if(ttEdit){ ttEd={di:cd,pi:+pi}; armed=null; render(); return }
     const same=ttSel&&ttSel.ci===ci&&ttSel.di===di&&ttSel.pi===+pi; ttSel=same?null:{ci,di,pi:+pi}; ttPickSub=null; ttEd=null; armed=null; render()});
   document.querySelectorAll('[data-tcx]').forEach(b=>b.onclick=()=>{ttSel=null;ttPickSub=null;ttEd=null;render()});
   document.querySelectorAll('[data-tmiss]').forEach(b=>b.onclick=()=>{ttMode='miss';render()});
-  document.querySelectorAll('[data-ttedit]').forEach(b=>b.onclick=()=>{ttEdit=!ttEdit;ttTm=null;ttEd=null;ttPickSub=null;render()});
+  document.querySelectorAll('[data-bkopen]').forEach(b=>b.onclick=()=>{ ttBulk={kind:'study',label:'',start:'',end:'',room:'',teacher:'',cls:{},days:{월:1,화:1,수:1,목:1,금:1}}; render() });
+  document.querySelectorAll('[data-bk]').forEach(b=>{ const f=()=>{ ttBulk[b.dataset.bk]=b.value; if(b.dataset.bk==='kind')render() }; if(b.tagName==='SELECT')b.onchange=f; else b.oninput=b.onchange=f });
+  document.querySelectorAll('[data-bkd]').forEach(b=>b.onclick=()=>{ const k=b.dataset.bkd; ttBulk.days[k]=!ttBulk.days[k]; render() });
+  document.querySelectorAll('[data-bkc]').forEach(b=>b.onclick=()=>{ const k=b.dataset.bkc; ttBulk.cls[k]=!ttBulk.cls[k]; render() });
+  document.querySelectorAll('[data-bkt]').forEach(b=>b.onclick=()=>{ const cs=ttj.classes.filter(c=>(c.track||'기타')===b.dataset.bkt), all=cs.every(c=>ttBulk.cls[c.id]); cs.forEach(c=>{ ttBulk.cls[c.id]=!all }); render() });
+  document.querySelectorAll('[data-bksave]').forEach(b=>b.onclick=ttBulkSave);
+  document.querySelectorAll('[data-bkx]').forEach(b=>b.onclick=()=>{ ttBulk=null; render() });
+  document.querySelectorAll('[data-ttedit]').forEach(b=>b.onclick=()=>{ttEdit=!ttEdit;ttBulk=null;ttTm=null;ttTimes=null;ttEd=null;ttPickSub=null;render()});
   document.querySelectorAll('[data-tted]').forEach(b=>b.onclick=()=>{const [di,pi]=b.dataset.tted.split(':');ttEd={di,pi:+pi};armed=null;render()});
   document.querySelectorAll('[data-ttadd]').forEach(b=>b.onclick=()=>{ttEd={di:b.dataset.ttadd,pi:-1};armed=null;render()});
   document.querySelectorAll('[data-tfx]').forEach(b=>b.onclick=()=>{ttEd=null;armed=null;render()});
@@ -2993,9 +3381,11 @@ function wire(){
     const v=id=>(document.querySelector('#tf_'+id)||{}).value||'', ck=id=>!!(document.querySelector('#tf_'+id)||{}).checked;
     const np={label:v('label').trim(),start:v('start'),end:v('end'),kind:v('kind'),teacher:v('teacher'),subject:v('subject').trim(),test:ck('test'),reviewCheck:ck('rev'),note:v('note').trim()};
     if(!np.start){toast('시작 시간을 넣어주세요');return}
+    if(np.kind==='study'){ if(!np.subject)np.subject='자습'; if(!np.label)np.label='자습' }
+    { const pr=document.querySelector('#tf_proom'); if(pr)np.room=pr.value.trim() }
     if(np.kind!=='break'&&!np.label){toast('교시 이름을 넣어주세요 (예: 3교시)');return}
-    const [ci,di]=ttEd.di.split('.').map(Number), pi=ttEd.pi;
-    ttjEditSave(o=>{ const ps=o.classes[ci].days[di].periods;
+    const [ci,di]=ttEd.di.split('.').map(Number), pi=ttEd.pi, rm=document.querySelector('#tf_room');
+    ttjEditSave(o=>{ const ps=o.classes[ci].days[di].periods; if(rm)o.classes[ci].days[di].room=rm.value.trim();
       if(pi<0)ps.push(np); else ps[pi]=Object.assign({},ps[pi],np);
       ps.sort((x,y)=>(x.start||'').localeCompare(y.start||'')); }, pi<0?'교시를 넣었어요':'고쳤어요');
   });
@@ -3014,6 +3404,23 @@ function wire(){
     const [cs,k0]=b.dataset.ttnewday.split('|'), ci=+cs, k=k0||TT.find(x=>x.w===ttCur()).k;
     ttjEditSave(o=>{ o.classes[ci].days.push({day:k,slot:'',room:'',periods:[]}) },k+'요일을 만들었어요');
   });
+  document.querySelectorAll('[data-ttk]').forEach(b=>b.onclick=()=>{ ttForce=b.dataset.ttk; if(ttForce==='ttplan')ttMode='all'; ttEd=null; ttPickSub=null; ttSel=null; render() });
+  document.querySelectorAll('[data-tmk]').forEach(b=>b.onclick=()=>{ const d=new Date(); d.setDate(d.getDate()+((8-d.getDay())%7||7)); ttMk={from:ymd(d)}; render() });
+  document.querySelectorAll('[data-tmkx]').forEach(b=>b.onclick=()=>{ ttMk=null; render() });
+  const tmkf=document.querySelector('#tmk_from'); if(tmkf)tmkf.onchange=()=>{ ttMk.from=tmkf.value };
+  document.querySelectorAll('[data-tmkcopy]').forEach(b=>b.onclick=async()=>{
+    const from=(document.querySelector('#tmk_from')||{}).value; if(!from){ toast('적용일을 골라 주세요'); return }
+    ttUse('ttj'); if(!ttj){ toast('지금 시간표를 아직 못 불러왔어요'); return }
+    const o=JSON.parse(JSON.stringify(ttj)); o.version=(o.version||'시간표')+' → '+from+' 계획';
+    TTS='ttplan'; ttForce='ttplan'; ttMode='all'; cfg.ttplan={from}; ttMk=null; ttj=null; ttjId=null;
+    ttNew={o,txt:JSON.stringify(o)}; await ttjApply();
+  });
+  document.querySelectorAll('[data-tmkjson]').forEach(b=>b.onclick=()=>{
+    const from=(document.querySelector('#tmk_from')||{}).value; if(!from){ toast('적용일을 골라 주세요'); return }
+    ttMk={from,json:1}; $('#ttjin').click() });
+  const tplf=document.querySelector('#tpl_from'); if(tplf)tplf.onchange=async()=>{ if(!tplf.value)return; cfg.ttplan=Object.assign({},cfg.ttplan,{from:tplf.value}); await saveCfg(); render(); toast(tplf.value+'부터 적용돼요') };
+  document.querySelectorAll('[data-tpldel]').forEach(b=>b.onclick=async()=>{ if(armed!=='tpldel'){ armed='tpldel'; render(); return }
+    armed=null; delete cfg.ttplan; cfg=Object.assign({},cfg); TTS='ttj'; ttForce=''; ttj=null; ttjId=null; await saveCfg(); render(); toast('계획 시간표를 지웠어요') });
   const ttju=document.querySelector('[data-ttjup]');
   if(ttju)ttju.onclick=()=>{ if(!ttjUp) $('#ttjin').click() };
   const ttjok=document.querySelector('[data-ttjok]'); if(ttjok)ttjok.onclick=()=>ttjApply();
@@ -3021,8 +3428,8 @@ function wire(){
   const ttjb=document.querySelector('[data-ttjback]');
   if(ttjb)ttjb.onclick=async()=>{
     if(armed!=='ttjb'){ armed='ttjb'; render(); return }
-    armed=null; const p=cfg.ttj&&cfg.ttj.prev; if(!p)return;
-    cfg.ttj=Object.assign({},p,{prev:null}); ttj=null; ttjId=null;
+    armed=null; const p=TC().prev; if(!p)return;
+    cfg[TTS]=Object.assign({},p,{prev:null},TTS==='ttplan'?{from:cfg.ttplan.from}:{}); ttj=null; ttjId=null;
     await saveCfg(); render(); toast('이전 시간표로 되돌렸어요');
   };
   const ttup=document.querySelector('[data-ttup]');
@@ -3501,7 +3908,7 @@ function wire(){
     }
     cfg.cal=(cfg.cal||[]).concat(add);
     calAdd=null; calDay=dt; calMo=dt.slice(0,7);
-    if(ty==='leave'&&ttEnsure()){ try{ if(!ttj||ttjId!==cfg.ttj.id)await ttjLoad() }catch(e){} }
+    if(ty==='leave'&&ttEnsure()){ try{ ttUse(ttWhich(add[0].date)); if(!ttj||ttjId!==TC().id)await ttjLoad() }catch(e){} }
     await saveCfg(); render(); toast((add.length>1?add.length+'일 넣었어요':'넣었어요')+(ty==='leave'?' · 아래에서 대체 선생님을 골라 주세요':''));
   };
   document.querySelectorAll('[data-cedit]').forEach(b=>b.onclick=()=>{
@@ -3523,6 +3930,7 @@ function wire(){
   };
   document.querySelectorAll('[data-csub]').forEach(se=>se.onchange=async()=>{
     const i=se.dataset.csub.indexOf('|'), day=se.dataset.csub.slice(0,i), key=se.dataset.csub.slice(i+1), v=se.value;
+    ttUse(ttWhich(day)); if(!ttj)return;
     const wk=TTWK[parse(day).getDay()], [cid,lab]=key.split('|'), c=ttj.classes.find(x=>x.id===cid); let p=null;
     if(c)c.days.forEach(d=>{ if(d.day===wk)d.periods.forEach(q=>{ if((q.label||q.start)===lab)p=q }) }); if(!p)return;
     cfg.subs=Object.assign({},cfg.subs||{}); const m=Object.assign({},cfg.subs[day]||{});
