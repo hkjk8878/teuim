@@ -216,6 +216,10 @@
   .tmbrow{display:flex;flex-wrap:wrap;align-items:center;gap:6px;font-size:13px}.tmbrow select,.tmbrow input{min-width:0;padding:6px;font-size:14px}.tmbrow i{font-style:normal}.tmbrow input[type=time]{width:7.2em}
   .ttg td.cc.std{background:repeating-linear-gradient(45deg,#F2F5F9 0 6px,#E1E8F1 6px 12px)}
   .tttop{margin:0 0 10px;display:flex;flex-wrap:wrap;gap:8px}
+  .ttmode .chip.more{border-style:dashed}.ttmode2{margin-top:-4px}.ttmode2 .chip{font-size:13px;padding:5px 12px}
+  .ttalld{margin:0 0 8px}.tta .arm{display:block;font-size:10px;color:#15171c99;margin:0 0 2px;padding:1px 6px;min-height:0}
+  .tta.one .ad{min-width:260px}.tta.one .ap{font-size:13px}.tta.one .ap b{font-size:13px}
+  .ttg th .arm{display:block;margin:3px auto 0;font-size:11px;padding:2px 6px}
   .rmchips .chip{padding:4px 10px;font-size:13px}
   .mgprev{background:#fff;border:1px dashed var(--grid);border-radius:6px;padding:8px 10px;font-size:13px;line-height:1.6}
   .ttg th.xcol{background:#F2F5F9;border-left:2px dashed #9AA3AE}.ttg th.xcol small.xfrom{color:#4A5568;font-weight:700}
@@ -604,7 +608,7 @@ const N={TWC:5,TPG:9,TPA:3,THA:6,TPP:10,TPV:7,TPD:7,'TPD-1':0,'TPD & TPD-1':7,TP
   TMX:9,TMP:8,TMG:8,TMB:7,TPF:4,'TPF-1':0,TP1:5,TM1:8};
 
 const SEEDV=22;
-const APP_VER='2.11';
+const APP_VER='2.12';
 
 /* 반별 명단 — 시간표에서 읽음. 틀린 이름은 아래 ROSTER에서 고치면 됩니다. */
 const HOL0=[
@@ -2601,7 +2605,7 @@ function ttGrid(day,wk,off){
     const find=(e,r)=>e.pis.find(i=>{ const p=e.x.d.periods[i]; return (p.label||'')===(r.label||'')&&(p.start||'')===(r.start||'') });
     h+='<section class="ttslot"><h3>'+esc(k)+' <span>'+esc(rng)+'</span></h3><div class="ttscroll"><table class="ttg"><thead><tr><th class="tc">'+esc(wk)+'</th>'
       +cs.map(e=>{ const x=e.x; return '<th class="'+(e.extra?'xcol':'')+'" style="--hc:'+esc(ttCol(x.c.homeroom))+'"><b>'+esc(x.c.name)+'</b>'
-        +(e.extra?'<small class="xfrom">'+esc(e.from)+'<br>수업 전</small>':'<small>'+esc(x.d.room||'')+(x.c.homeroom?' · '+esc(x.c.homeroom):'')+'</small>'+(ttMem(x.c)?'<em class="mem">'+esc(ttMem(x.c)).split(' · ').join('<br>')+'</em>':''))+'</th>' }).join('')+'</tr></thead><tbody>';
+        +(e.extra?'<small class="xfrom">'+esc(e.from)+'<br>수업 전</small>':(ttEdit?'<button class="ttbtn arm" data-ttroom="'+x.ci+'.'+x.di+'">'+esc(x.d.room||'강의실')+' ✎</button>':'<small>'+esc(x.d.room||'')+(x.c.homeroom?' · '+esc(x.c.homeroom):'')+'</small>')+(ttMem(x.c)?'<em class="mem">'+esc(ttMem(x.c)).split(' · ').join('<br>')+'</em>':''))+'</th>' }).join('')+'</tr></thead><tbody>';
     rows.forEach(r=>{
       h+='<tr><th class="tc"><b>'+esc(r.kind==='break'?'':(r.label||''))+'</b><small>'+esc(ttTime(r))+'</small></th>';
       if(r.kind==='break'&&cs.every(e=>find(e,r)!=null)){ h+='<td class="brk" colspan="'+cs.length+'">'+esc(r.subject||r.label||'쉬는시간')+'</td></tr>'; return }
@@ -2731,7 +2735,7 @@ function ttTeacherView(){
 }
 /* 학부모용 반 시간표 이미지 (트임 시간표 페이지와 같은 그림) */
 const TTIMG={};
-const TTMODEN={grid:'전체',class:'반별',teacher:'선생님별',all:'한 주',week:'요일 묶음',count:'과목 수',roster:'반 구성',miss:'대체 미정'};
+const TTMODEN={grid:'요일별',class:'반별',teacher:'선생님별',all:'한 주',week:'요일 묶음',count:'과목 수',roster:'반 구성',miss:'대체 미정'};
 function ttPrintCss(t){ let e=document.getElementById('ptpage'); if(!e){ e=document.createElement('style'); e.id='ptpage'; document.head.appendChild(e) } e.textContent=t }
 function ttPrintDone(){ document.body.classList.remove('pt-view','pt-cls'); const m=document.getElementById('main'); m.style.zoom=''; m.style.width=''; delete m.dataset.pw; delete m.dataset.ph; const x=document.getElementById('pthead'); if(x)x.remove(); const bx=document.getElementById('printbox'); if(bx)bx.remove() }
 function ttPrintFile(name){             // 인쇄 창이 안 뜨는 곳: 지금 인쇄할 모양 그대로 html 파일로
@@ -3095,19 +3099,22 @@ function ttRoster(){
 }
 /* ── 한 주 전체: 반 × 월~금 한 표 + 과목 수 (계획 시간표에 들어가면 이 화면부터) ── */
 const SAB={Reading:'R',Listening:'L',Writing:'W',Grammar:'G',Speaking:'S',Phonics:'P',Story:'St'};
+let ttAllDay='', ttMoreOpen=false;
 function ttAll(){
-  const rows=ttj.classes.map((c,ci)=>{ const ds=TTK.map(k=>c.days.find(d=>d.day===k)||null);
-    const f=c.days.slice().sort((a,b)=>TTK.indexOf(a.day)-TTK.indexOf(b.day))[0]||{periods:[]};
+  const KS=ttAllDay?[ttAllDay]:TTK;
+  const rows=ttj.classes.filter(c=>!ttAllDay||c.days.some(d=>d.day===ttAllDay)).map((c,ci0)=>{ const ci=ttj.classes.indexOf(c), ds=KS.map(k=>c.days.find(d=>d.day===k)||null);
+    const f=(ttAllDay?c.days.find(d=>d.day===ttAllDay):null)||c.days.slice().sort((a,b)=>TTK.indexOf(a.day)-TTK.indexOf(b.day))[0]||{periods:[]};
     const n={}; c.days.forEach(d=>d.periods.forEach(p=>{ if(p.kind==='class'&&p.subject)ttSubjAdd(n,p.subject) }));
     return {c,ci,ds,slot:f.slot||'',start:ttS0(f)||'99',n} })
     .sort((a,b)=>a.start.localeCompare(b.start)||(a.c.name||'').localeCompare(b.c.name||''));
-  let h='<div class="tthelp">반마다 월~금을 한 줄로 봐요. '+(TTS==='ttplan'?'<b>계획 시간표</b>':'지금 시간표')+' 기준 · 반 이름을 누르면 반별로 가요.</div>'
-   +'<div class="ttscroll tall"><table class="ttg tta"><thead><tr><th class="tc">반</th>'+TTK.map(k=>'<th>'+k+'</th>').join('')+'<th>과목 수</th></tr></thead><tbody>';
+  let h='<div class="chips ttalld">'+['',...TTK].map(k=>'<button class="chip'+(ttAllDay===k?' on':'')+'" data-ttad="'+k+'">'+(k?k+'요일만':'월~금 전체')+'</button>').join('')+'</div>'
+   +'<div class="tthelp">'+(ttAllDay?'<b>'+esc(ttAllDay)+'요일</b> 수업이 있는 반만 봐요. ':'반마다 월~금을 한 줄로 봐요. ')+(TTS==='ttplan'?'<b>계획 시간표</b>':'지금 시간표')+' 기준 · 반 이름을 누르면 반별로 가요.</div>'
+   +'<div class="ttscroll tall"><table class="ttg tta'+(ttAllDay?' one':'')+'"><thead><tr><th class="tc">반</th>'+KS.map(k=>'<th>'+k+'</th>').join('')+'<th>과목 수</th></tr></thead><tbody>';
   let g=null;
   rows.forEach(r=>{
-    if(r.slot!==g){ g=r.slot; h+='<tr class="grp"><td colspan="7">'+esc(g||'타임')+'</td></tr>' }
+    if(r.slot!==g){ g=r.slot; h+='<tr class="grp"><td colspan="'+(KS.length+2)+'">'+esc(g||'타임')+'</td></tr>' }
     h+='<tr><th class="tc" data-ttgo="'+esc(r.c.id)+'"><b>'+esc(r.c.name)+'</b><small>'+esc(r.c.homeroom||'')+'</small></th>'
-     +r.ds.map(d=>!d?'<td class="z"></td>':'<td class="ad">'
+     +r.ds.map(d=>!d?'<td class="z"></td>':'<td class="ad">'+(d.room?(ttEdit?'<button class="ttbtn arm" data-ttroom="'+r.ci+'.'+r.c.days.indexOf(d)+'">'+esc(d.room)+' ✎</button>':'<div class="arm">'+esc(d.room)+'</div>'):(ttEdit?'<button class="ttbtn arm" data-ttroom="'+r.ci+'.'+r.c.days.indexOf(d)+'">강의실 ✎</button>':''))
         +d.periods.map(p=>p.kind==='break'?'<div class="ap apb"'+(ttEdit?' data-tted="'+r.ci+'.'+r.c.days.indexOf(d)+':'+d.periods.indexOf(p)+'"':'')+'>'+esc((p.label||'쉬는시간')+' '+ttTime(p))+'</div>':'<div class="ap'+(p.kind==='study'?' aps':'')+'"'+(ttEdit?' data-tted="'+r.ci+'.'+r.c.days.indexOf(d)+':'+d.periods.indexOf(p)+'"':'')+' style="--c:'+esc(ttCol(p.teacher))+'"><i class="apt">'+esc((p.label&&p.label!==p.subject?p.label+' ':'')+ttTime(p))+'</i><b>'+esc(p.teacher||(p.kind==='study'?'':'—'))+'</b> '+esc((p.subject||'')+ttPR(p))+(ttBi(p.subject)?'<u class="bw">격주</u>':'')+(p.test?'<u>T</u>':'')+(p.reviewCheck?'<u class="rv">복</u>':'')+'</div>').join('')+'</td>').join('')
      +'<td class="an">'+Object.keys(r.n).sort((a,b)=>r.n[b]-r.n[a]).map(k=>'<span>'+esc(SAB[k]||k)+'<b>'+ttNum(r.n[k])+'</b></span>').join('')+'</td></tr>';
   });
@@ -3329,10 +3336,12 @@ function ttjView(){
     body='<div class="ttwhen">'+esc(dlab)+' · '+(ttMode==='miss'?'대체 미정':esc(ttPick)+(off.indexOf(ttPick)>=0?' · <b>휴가</b>':''))+'</div>'
       +(rows.length?'<div class="ttlist">'+rows.map(r=>ttRow(r.p,r.c,day,r.w,t.k)).join('')+'</div>':'<div class="note">'+(ttMode==='miss'?'대체 미정인 수업이 없어요':t.k+'요일 수업이 없어요')+'</div>');
   }
-  return days+planBar+offBar
+  return ((ttMode==='grid'||ttMode==='miss')?days:'')+planBar+offBar
    +(ttEdit?'<div class="ttedhint">편집 중 — <b>아무 수업이나 누르면</b> 선생님 · 과목 · 교시 · 시간을 바로 고쳐요</div>':'')
    +(ttj&&!ttNew&&!ttMk?(ttBulk?ttBulkPanel():ttMerge?ttMergePanel():ttAddc?ttAddcPanel():'<div class="toolbar tttop"><button class="btn" data-bkopen="1">＋ 자습 · 쉬는시간 넣기</button><button class="btn" data-mgopen="1">＋ 합반 만들기</button><button class="btn" data-acopen="1">＋ 반 · 요일 추가</button>'+(ttEdit?'':'<button class="btn ghost" data-ttedit="1">✏️ 고정 시간표 편집</button>')+'</div>'):'')
-   +'<div class="ttmode"><button class="chip'+(ttMode==='grid'?' on':'')+'" data-ttm="grid">전체</button><button class="chip'+(ttMode==='class'?' on':'')+'" data-ttm="class">반별</button><button class="chip'+(ttMode==='teacher'?' on':'')+'" data-ttm="teacher">선생님별</button><button class="chip'+(ttMode==='all'?' on':'')+'" data-ttm="all">한 주</button><button class="chip'+(ttMode==='roster'?' on':'')+'" data-ttm="roster">반 구성</button><button class="chip'+(ttMode==='week'?' on':'')+'" data-ttm="week">요일 묶음</button><button class="chip'+(ttMode==='count'?' on':'')+'" data-ttm="count">과목 수</button>'
+   +(function(){ const more=['roster','week','count'], isMore=more.indexOf(ttMode)>=0, open=ttMoreOpen||isMore, B=(m,t)=>'<button class="chip'+(ttMode===m?' on':'')+'" data-ttm="'+m+'">'+t+'</button>';
+      return '<div class="ttmode">'+B('grid','요일별')+B('class','반별')+B('teacher','선생님별')+B('all','한 주')+'<button class="chip more'+(open?' open':'')+'" data-ttmore="1">더보기 '+(open?'▴':'▾')+'</button>'
+        +(open?'</div><div class="ttmode ttmode2">'+B('roster','반 구성')+B('week','요일 묶음')+B('count','과목 수'):'') })()
    +(need?'<button class="chip'+(ttMode==='miss'?' on':'')+'" data-ttm="miss">대체 미정</button>':'')+'</div>'
    +'<div class="toolbar ttprt"><button class="btn ghost" data-ttprint="view">🖨 이 화면 인쇄</button><button class="btn ghost" data-ttprint="cls">🖨 반별 시간표 전부 인쇄 <small>(한 반 한 장)</small></button></div>'
    +(ttMode==='grid'?'<div class="ttwhen">'+esc(dlab)+'</div>':'')+(ttMode==='week'?'<div class="ttwhen">'+esc(ttMd(ttDOf('월')))+'~'+esc(ttMd(ttDOf('금')))+' 주</div>':'')+body
@@ -3624,7 +3633,9 @@ function wire(){
     const [ci,di]=ttEd.di.split('.').map(Number), pi=ttEd.pi;
     ttjEditSave(o=>{ o.classes[ci].days[di].periods.splice(pi,1) },'지웠어요');
   });
-  document.querySelectorAll('[data-ttroom]').forEach(b=>b.onclick=()=>{
+  document.querySelectorAll('[data-ttmore]').forEach(b=>b.onclick=()=>{ ttMoreOpen=!ttMoreOpen; if(!ttMoreOpen&&['roster','week','count'].indexOf(ttMode)>=0)ttMode='grid'; render() });
+  document.querySelectorAll('[data-ttad]').forEach(b=>b.onclick=()=>{ ttAllDay=b.dataset.ttad; render() });
+  document.querySelectorAll('[data-ttroom]').forEach(b=>b.onclick=(e)=>{ if(e)e.stopPropagation();
     const [ci,di]=b.dataset.ttroom.split('.').map(Number), d=ttj.classes[ci].days[di];
     ttEd=null; ttRoomEd={ci,di,room:d.room||'',slot:d.slot||''}; render();
   });
