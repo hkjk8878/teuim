@@ -604,7 +604,7 @@ const N={TWC:5,TPG:9,TPA:3,THA:6,TPP:10,TPV:7,TPD:7,'TPD-1':0,'TPD & TPD-1':7,TP
   TMX:9,TMP:8,TMG:8,TMB:7,TPF:4,'TPF-1':0,TP1:5,TM1:8};
 
 const SEEDV=22;
-const APP_VER='2.10';
+const APP_VER='2.11';
 
 /* 반별 명단 — 시간표에서 읽음. 틀린 이름은 아래 ROSTER에서 고치면 됩니다. */
 const HOL0=[
@@ -3176,33 +3176,44 @@ function ttDelDay(ci,di){
   ttConfirm(c.name+' '+d.day+'요일 수업을 뺄까요?'+(c.days.length===1?' (마지막 요일이라 반도 같이 없어져요)':''),'요일 빼기',()=>ttjEditSave(o=>{ const x=o.classes.find(y=>y.id===c.id); x.days=x.days.filter(y=>y.day!==d.day); if(!x.days.length)o.classes=o.classes.filter(y=>y!==x) },c.name+' '+d.day+'요일을 뺐어요'));
 }
 let ttMerge=null;   // {day:'금', sel:[반 id...], base:id, name:''}
+function ttMergeDef(M,sel){        // 고른 반들의 그 요일 수업 시간 범위로 처음 값 채우기 (바꿀 수 있음)
+  const ds=sel.map(c=>c.days.find(d=>d.day===M.day)).filter(Boolean), st=ds.map(ttS0).filter(Boolean).sort(), en=ds.map(ttE1).filter(Boolean).sort(), sl=[...new Set(ds.map(d=>d.slot||''))];
+  return {start:st[0]||'',end:en[en.length-1]||'',slot:sl.length===1?sl[0]:'',track:(sel[0]||{}).track||''};
+}
+function ttMergeV(M,sel){ const D=ttMergeDef(M,sel); return {start:M.start!=null?M.start:D.start,end:M.end!=null?M.end:D.end,slot:M.slot!=null?M.slot:D.slot,track:M.track!=null?M.track:D.track,room:M.room||'',np:Math.max(1,+M.np||2),hr:M.hr||''} }
+function ttMergePrev(V){ const S=ttPM(V.start), dur=ttMin(ttPM(V.end))-ttMin(S), n=V.np;
+  return dur>0?Array.from({length:n},(_,i)=>(i+1)+'교시 '+ttHM(ttMin(S)+Math.round(dur*i/n))+'–'+ttHM(ttMin(S)+Math.round(dur*(i+1)/n))).join('<br>')+'<br><small>과목 · 선생님은 만든 뒤 칸을 눌러 넣어요.</small>':'시작 · 끝 시간을 넣으면 교시가 여기 나와요' }
 function ttMergePanel(){
   const M=ttMerge, has=ttj.classes.filter(c=>c.days.some(d=>d.day===M.day)&&String(c.name).indexOf('+')<0).sort((a,b)=>{ const sa=(a.days.find(d=>d.day===M.day)||{}).slot||'', sb=(b.days.find(d=>d.day===M.day)||{}).slot||''; return sa.localeCompare(sb,'ko',{numeric:true})||String(a.name).localeCompare(String(b.name)) });
-  const sel=M.sel.map(id=>ttj.classes.find(c=>c.id===id)).filter(Boolean);
-  const nm=M.name||sel.map(c=>c.name).join('+'), base=sel.find(c=>c.id===M.base)||sel[0];
-  const bd=base&&base.days.find(d=>d.day===M.day);
-  return '<div class="ttpick ttform bk"><b>합반 만들기</b><p>고른 반들의 <b>'+esc(M.day)+'요일</b> 수업을 한 반으로 합쳐요. 원래 반에서는 그 요일이 빠지고, 합반에 학생이 다 같이 들어가요. 나중에 합반 칸의 <b>합반 풀기</b>로 되돌릴 수 있어요.</p>'
+  const sel=M.sel.map(id=>ttj.classes.find(c=>c.id===id)).filter(Boolean), nm=M.name||sel.map(c=>c.name).join('+'), V=ttMergeV(M,sel);
+  const tr=[...new Set(ttj.classes.map(c=>c.track).filter(Boolean))];
+  return '<div class="ttpick ttform bk"><b>합반 만들기</b><p>고른 반들의 <b>'+esc(M.day)+'요일</b> 수업을 빼고, 그 요일에 합반을 <b>새로</b> 만들어요. 시간표는 비어 있는 교시로 시작하니 칸을 눌러 과목 · 선생님을 넣어 주세요. 나중에 <b>합반 풀기</b>로 원래대로 돌릴 수 있어요.</p>'
    +'<div class="bkh">요일</div><div class="chips">'+TTK.map(k=>'<button class="chip'+(M.day===k?' on':'')+'" data-mgd="'+k+'">'+k+'</button>').join('')+'</div>'
    +'<div class="bkh">합칠 반 (2개 이상) · '+esc(M.day)+'요일 수업이 있는 반</div><div class="chips">'+has.map(c=>'<button class="chip'+(M.sel.indexOf(c.id)>=0?' on':'')+'" data-mgc="'+esc(c.id)+'">'+esc(c.name)+'<small> '+esc((c.days.find(d=>d.day===M.day)||{}).slot||'')+'</small></button>').join('')+'</div>'
    +(sel.length>=2?'<div class="ttf"><label>합반 이름<input data-mgn="1" value="'+esc(nm)+'"></label>'
-     +'<label>시간표 · 강의실은 이 반 것으로<select data-mgb="1">'+sel.map(c=>'<option value="'+esc(c.id)+'"'+(base===c?' selected':'')+'>'+esc(c.name)+' ('+esc((c.days.find(d=>d.day===M.day)||{}).slot||'')+' · '+esc((c.days.find(d=>d.day===M.day)||{}).room||'')+')</option>').join('')+'</select></label></div>'
-     +'<div class="ttf"><label>합반 강의실<input data-mgr="1" value="'+esc(M.room!=null?M.room:(bd&&bd.room)||'')+'" placeholder="예: T201 · 4층"></label></div>'+ttRoomChips(M.room!=null?M.room:(bd&&bd.room)||'','data-mgrp')
-     +(bd?'<p class="mgprev">'+esc(nm)+' · '+esc(M.day)+'요일 · '+esc(bd.slot||'')+' · '+esc(M.room!=null?M.room:(bd.room||''))+'<br>'+bd.periods.map(p=>esc((p.label||'')+' '+ttTime(p)+' '+(p.subject||'')+(p.teacher?' / '+p.teacher:''))).join('<br>')+'</p>':''):'')
+     +'<label>구분<select data-mgf="track">'+tr.map(t=>'<option'+(V.track===t?' selected':'')+'>'+esc(t)+'</option>').join('')+'</select></label>'
+     +'<label>타임 이름<input data-mgf="slot" value="'+esc(V.slot)+'" placeholder="예: 3타임"></label>'
+     +'<label>시작<input type="time" data-mgf="start" value="'+esc(V.start)+'"></label><label>끝<input type="time" data-mgf="end" value="'+esc(V.end)+'"></label>'
+     +'<label>교시 수<select data-mgf="np">'+[1,2,3,4].map(k=>'<option'+(V.np===k?' selected':'')+'>'+k+'</option>').join('')+'</select></label>'
+     +'<label>담임 <small>(비워도 돼요)</small><select data-mgf="hr"><option value="">—</option>'+ttNames().map(x=>'<option'+(V.hr===x?' selected':'')+'>'+esc(x)+'</option>').join('')+'</select></label>'
+     +'<label>합반 강의실<input data-mgr="1" value="'+esc(V.room)+'" placeholder="예: T201 · 4층"></label></div>'+ttRoomChips(V.room,'data-mgrp')
+     +'<p class="mgprev" id="mgprev">'+ttMergePrev(V)+'</p>':'')
    +'<div class="chips"><button class="btn" data-mgsave="1"'+(sel.length>=2?'':' disabled')+'>'+(sel.length>=2?'합반 만들기':'반을 2개 이상 골라 주세요')+'</button><button class="btn ghost" data-mgx="1">취소</button></div></div>';
 }
 function ttMergeSave(){
   const M=ttMerge, ids=M.sel.slice(); if(ids.length<2)return;
-  const sel=ids.map(id=>ttj.classes.find(c=>c.id===id)), base=sel.find(c=>c.id===M.base)||sel[0];
+  const sel=ids.map(id=>ttj.classes.find(c=>c.id===id)), V=ttMergeV(M,sel);
   const name=(M.name||sel.map(c=>c.name).join('+')).trim(); if(!name){ toast('합반 이름을 넣어 주세요'); return }
+  const s0=ttMin(ttPM(V.start)), dur=ttMin(ttPM(V.end))-s0; if(!(dur>0)){ toast('시작 · 끝 시간을 확인해 주세요'); return }
   ttMerge=null;
   ttjEditSave(o=>{
-    const cs=ids.map(id=>o.classes.find(c=>c.id===id)), b=o.classes.find(c=>c.id===base.id), bd=b.days.find(d=>d.day===M.day);
+    const cs=ids.map(id=>o.classes.find(c=>c.id===id));
     const split={}; cs.forEach(c=>{ const i=c.days.findIndex(d=>d.day===M.day); if(i>=0){ split[c.id]=JSON.parse(JSON.stringify(c.days[i])); c.days.splice(i,1) } });
-    const nd=JSON.parse(JSON.stringify(bd||{day:M.day,periods:[]})); nd.day=M.day; nd.split=split; if(M.room!=null)nd.room=String(M.room).trim();
+    const nd={day:M.day,slot:V.slot.trim(),room:V.room.trim(),split,periods:Array.from({length:V.np},(_,i)=>({label:(i+1)+'교시',start:ttHM(s0+Math.round(dur*i/V.np)),end:ttHM(s0+Math.round(dur*(i+1)/V.np)),kind:'class',teacher:'',subject:'',test:false,reviewCheck:false,note:''}))};
     let mc=o.classes.find(c=>c.name===name);
-    if(!mc){ mc={id:'m'+Date.now().toString(36),name,track:b.track||'',homeroom:b.homeroom||'',note:'합반',days:[]}; o.classes.push(mc) }
+    if(!mc){ mc={id:'m'+Date.now().toString(36),name,track:V.track,homeroom:V.hr,note:'합반',days:[]}; o.classes.push(mc) }
     mc.days=mc.days.filter(d=>d.day!==M.day).concat([nd]);
-  },name+' 합반을 만들었어요 ('+M.day+')');
+  },name+' 합반을 만들었어요 ('+M.day+') — 칸을 눌러 과목 · 선생님을 넣어 주세요');
 }
 function ttUnmerge(ci,di){
   const c=ttj.classes[ci], d=c&&c.days[di]; if(!d||!d.split){ toast('이 합반은 여기서 만든 게 아니라 자동으로 풀 수 없어요'); return }
@@ -3574,13 +3585,14 @@ function wire(){
   document.querySelectorAll('[data-acsave]').forEach(b=>b.onclick=ttAddcSave);
   document.querySelectorAll('[data-acx]').forEach(b=>b.onclick=()=>{ ttAddc=null; render() });
   document.querySelectorAll('[data-ttdelday]').forEach(b=>b.onclick=()=>{ const [ci,di]=b.dataset.ttdelday.split('.').map(Number); ttDelDay(ci,di) });
-  document.querySelectorAll('[data-mgopen]').forEach(b=>b.onclick=()=>{ ttEdit=true; ttBulk=null; ttAddc=null; ttMerge={day:'금',sel:[],base:'',name:'',room:null}; render() });
-  document.querySelectorAll('[data-mgd]').forEach(b=>b.onclick=()=>{ ttMerge.day=b.dataset.mgd; ttMerge.sel=[]; ttMerge.name=''; render() });
+  document.querySelectorAll('[data-mgopen]').forEach(b=>b.onclick=()=>{ ttEdit=true; ttBulk=null; ttAddc=null; ttMerge={day:'금',sel:[],name:'',room:null}; render() });
+  document.querySelectorAll('[data-mgd]').forEach(b=>b.onclick=()=>{ ttMerge={day:b.dataset.mgd,sel:[],name:'',room:null}; render() });
   document.querySelectorAll('[data-mgc]').forEach(b=>b.onclick=()=>{ const id=b.dataset.mgc, i=ttMerge.sel.indexOf(id); if(i>=0)ttMerge.sel.splice(i,1); else ttMerge.sel.push(id); ttMerge.name=''; render() });
   document.querySelectorAll('[data-mgr]').forEach(b=>b.oninput=()=>{ ttMerge.room=b.value });
   document.querySelectorAll('[data-mgrp]').forEach(b=>b.onclick=()=>{ ttMerge.room=b.dataset.mgrp; render() });
   document.querySelectorAll('[data-mgn]').forEach(b=>b.oninput=()=>{ ttMerge.name=b.value });
-  document.querySelectorAll('[data-mgb]').forEach(b=>b.onchange=()=>{ ttMerge.base=b.value; ttMerge.room=null; render() });
+  document.querySelectorAll('[data-mgf]').forEach(b=>{ const f=()=>{ ttMerge[b.dataset.mgf]=b.value; const sel=ttMerge.sel.map(id=>ttj.classes.find(c=>c.id===id)).filter(Boolean), pv=document.getElementById('mgprev'); if(pv)pv.innerHTML=ttMergePrev(ttMergeV(ttMerge,sel)) };
+    if(b.tagName==='SELECT')b.onchange=f; else b.oninput=b.onchange=f });
   document.querySelectorAll('[data-mgsave]').forEach(b=>b.onclick=ttMergeSave);
   document.querySelectorAll('[data-mgx]').forEach(b=>b.onclick=()=>{ ttMerge=null; render() });
   document.querySelectorAll('[data-ttunmg]').forEach(b=>b.onclick=()=>{ const [ci,di]=b.dataset.ttunmg.split('.').map(Number); ttUnmerge(ci,di) });
