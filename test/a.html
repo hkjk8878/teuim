@@ -36,6 +36,8 @@ button,input,select{font-family:inherit;color:inherit}
 .search{display:flex;align-items:center;gap:8px;background:var(--g1);border-radius:8px;padding:0 12px;margin:14px 0 12px;height:40px}
 .search input{border:none;background:none;outline:none;font-size:16px;flex:1;min-width:0}
 .search svg{width:18px;height:18px;flex:none}
+.search .qx{border:none;background:#bdbdbd;color:#fff;width:20px;height:20px;border-radius:50%;padding:0;display:flex;align-items:center;justify-content:center;flex:none;cursor:pointer}
+.search .qx svg{width:12px;height:12px;stroke:#fff}
 /* 카드 */
 .card{background:var(--g1);border-radius:10px;padding:14px;margin-bottom:12px;cursor:pointer;position:relative}
 .card.rt{border:1.5px solid var(--ink)}
@@ -272,7 +274,7 @@ function list(){
   let h='<div class="mrow"><button class="ar" data-wk="-7">‹</button><b data-cal style="cursor:pointer"><span id="ml">'+y+'년 '+m+'월</span> <span class="car">▼</span></b><button class="ar" data-wk="7">›</button><button class="tdy" data-today>오늘</button><span class="me"></span></div>'
    +'<div class="week" id="wk">'+days.map(d=>{ return '<button class="wd'+(d===SEL?' on':'')+'" data-day="'+d+'"><span>'+WK[dow(d)]+'</span><i>'+parse(d).getDate()+'</i></button>' }).join('')+'</div>'
    +'<div class="tabs"><span class="on">시험</span><span>시간표</span><span>달력</span></div>'
-   +'<label class="search">'+ICON.search+'<input id="q" placeholder="반 검색 (예: ABC, 에이비씨)" value="'+esc(Q)+'"></label>';
+   +'<label class="search">'+ICON.search+'<input id="q" placeholder="반 검색 (예: ABC, 에이비씨)" value="'+esc(Q)+'">'+(Q?'<button type="button" class="qx" id="qx" aria-label="검색어 지우기">'+ICON.xs+'</button>':'')+'</label>';
   const q=Q.replace(/\s+/g,'').toUpperCase(), hit=c=>!q||keys(c).some(k=>k&&k.includes(q));
   const rts=D.retests.filter(r=>r.date===SEL&&hit(cls(r.cls)));
   let cs=CLASSES.filter(c=>meets(c,SEL)&&hit(c));
@@ -362,6 +364,7 @@ function bind(){
     wk.onpointerup=wk.onpointerleave=()=>{ if(!md0)return; if(md0.m)wk._drag=Date.now(); md0=null; wk.style.scrollSnapType=''; const i=Math.round(wk.scrollLeft/cw()); wk.scrollTo({left:i*cw(),behavior:'smooth'}) };
     on('[data-wk]',b=>{ wk.scrollBy({left:(+b.dataset.wk>0?1:-1)*wk.clientWidth,behavior:'smooth'}) });
     on('[data-day]',b=>{ if(wk._drag&&Date.now()-wk._drag<300)return; SEL=b.dataset.day; render() }); }
+  const qx=$('#qx'); if(qx){ qx.onmousedown=e=>e.preventDefault(); qx.onclick=e=>{ e.preventDefault(); Q=''; render(); const n=$('#q'); if(n) n.focus() } }
   const q=$('#q'); if(q) q.oninput=()=>{ Q=q.value; const p=q.selectionStart; render(); const n=$('#q'); n.focus(); n.setSelectionRange(p,p) };
   on('[data-cls]',b=>go({s:'cls',cls:b.dataset.cls}));
   on('[data-plus]',stop(b=>go(newAdd(b.dataset.plus))));
