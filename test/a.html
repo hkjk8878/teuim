@@ -23,6 +23,7 @@ button,input,select{font-family:inherit;color:inherit}
 /* 목록 머리 */
 .mrow{display:flex;align-items:center;gap:6px;height:56px}
 .mrow .ar{border:none;background:none;font-size:24px;font-weight:700;width:28px;height:40px;padding:0;cursor:pointer}
+.tdy{border:none;background:var(--ink);color:#fff;border-radius:999px;padding:4px 12px;font-size:13px;font-weight:700;cursor:pointer;margin-left:2px}
 .mrow b{font-size:21px;font-weight:800}
 .week{display:flex;margin:2px 0 0;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain}
 .week::-webkit-scrollbar{display:none}
@@ -258,7 +259,7 @@ function exBox(e,own){   /* own = 재시험 카드일 때 그 재시험. 반 카
    +(rs.length?'<div class="rls">'+rs.map(r=>'<div class="rl" data-rte="'+r.id+'">'+esc(r.names[0])+(r.names.length>1?' 외 '+(r.names.length-1)+'명':'')+' '+rname(r)+' '+md(r.date)+' &gt;</div>').join('')+'</div>':'')+'</div>' }
 function list(){
   const y=+WS.slice(0,4), m=+WS.slice(5,7), days=[]; for(let i=0;i<NDAYS;i++)days.push(shift(BASE,i));
-  let h='<div class="mrow"><button class="ar" data-wk="-7">‹</button><b data-cal style="cursor:pointer"><span id="ml">'+y+'년 '+m+'월</span> <span class="car">▼</span></b><button class="ar" data-wk="7">›</button><span class="me"></span></div>'
+  let h='<div class="mrow"><button class="ar" data-wk="-7">‹</button><b data-cal style="cursor:pointer"><span id="ml">'+y+'년 '+m+'월</span> <span class="car">▼</span></b><button class="ar" data-wk="7">›</button><button class="tdy" data-today>오늘</button><span class="me"></span></div>'
    +'<div class="week" id="wk">'+days.map(d=>{ return '<button class="wd'+(d===SEL?' on':'')+'" data-day="'+d+'"><span>'+WK[dow(d)]+'</span><i>'+parse(d).getDate()+'</i></button>' }).join('')+'</div>'
    +'<div class="tabs"><span class="on">시험</span><span>시간표</span><span>달력</span></div>'
    +'<label class="search">'+ICON.search+'<input id="q" placeholder="반 검색 (예: ABC, 에이비씨)" value="'+esc(Q)+'"></label>';
@@ -374,6 +375,7 @@ function bind(){
   on('[data-rdel]',()=>{ const r=D.retests.find(x=>x.id===OV.id), snap=D.retests.slice(), gone=new Set([r.id]);
     let more=true; while(more){ more=false; D.retests.forEach(x=>{ if(x.parent&&gone.has(x.parent)&&!gone.has(x.id)){ gone.add(x.id); more=true } }) }   /* 그 재시험에서 이어진 다음 차수도 같이 지움 */
     D.retests=D.retests.filter(x=>!gone.has(x.id)); say(r.cls+' '+md(r.date)+' '+rname(r)+'을 지웠어요.',()=>{ D.retests=snap }); back() });
+  on('[data-today]',()=>{ SEL=TODAY; WS=mondayOf(TODAY); WSL=null; render() });
   on('[data-cal]',()=>{ const d=shift(WS,3); openOV({t:'cal',m:d.slice(0,7)}) });
   on('[data-cm]',b=>{ const y=+OV.m.slice(0,4), m=+OV.m.slice(5,7)-1+(+b.dataset.cm), d=new Date(y,m,1); OV.m=d.getFullYear()+'-'+pad(d.getMonth()+1); render() });
   on('[data-cd]',b=>{ SEL=b.dataset.cd; WS=mondayOf(SEL); WSL=null; back() });
