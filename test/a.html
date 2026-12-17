@@ -24,8 +24,9 @@ button,input,select{font-family:inherit;color:inherit}
 .mrow{display:flex;align-items:center;gap:6px;height:56px}
 .mrow .ar{border:none;background:none;font-size:24px;font-weight:700;width:28px;height:40px;padding:0;cursor:pointer}
 .mrow b{font-size:21px;font-weight:800}
-.week{display:flex;margin:2px -4px 0}
-.wd{flex:1;border:none;background:none;display:flex;flex-direction:column;align-items:center;gap:2px;padding:2px 0 8px;cursor:pointer;font-size:13px}
+.week{display:flex;margin:2px 0 0;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain}
+.week::-webkit-scrollbar{display:none}
+.wd{flex:0 0 calc(100%/7);scroll-snap-align:start;border:none;background:none;display:flex;flex-direction:column;align-items:center;gap:2px;padding:2px 0 8px;cursor:pointer;font-size:13px}
 .wd i{font-style:normal;width:30px;height:30px;display:flex;align-items:center;justify-content:center;border-radius:50%;font-size:15px}
 .wd.on i{background:var(--ink);color:#fff;font-weight:700}
 .tabs{display:flex;border-bottom:2px solid var(--ink);margin:0 -16px}
@@ -207,6 +208,9 @@ let S0; function fresh(){ return {
   retests:[] } }
 let D=fresh();
 let SEL=TODAY, WS=mondayOf(TODAY), Q='';
+/* 날짜 줄: 앞뒤 21주를 한 줄로 깔고 손가락으로 밀어서 넘김 (하루 단위로 딱 멈춤) */
+const WEEKS=21, BASE=shift(mondayOf(TODAY),-7*WEEKS), NDAYS=7*(2*WEEKS+1);
+let WSL=null;   // 날짜 줄 스크롤 위치 (다시 그려도 유지)
 function mondayOf(d){ return shift(d,-((dow(d)+6)%7)) }
 /* ── 화면 쌓기 · 기록 ── */
 let stack=[{s:'list'}], OV=null, VW=null, toast=null, shown=1, t0=Date.now(), tasks=[];
@@ -242,9 +246,9 @@ function exBox(e){ const rs=D.retests.filter(r=>r.ex===e.id);
    +'<div class="exf"><button class="rchip" data-rt="'+e.id+'">+재시험</button>'
    +(rs.length?rs.map(r=>'<span class="rl" data-rte="'+r.id+'">'+esc(r.names[0])+(r.names.length>1?' 외 '+(r.names.length-1)+'명':'')+' 재시험 '+md(r.date)+' &gt;</span>').join(' '):'<span class="none">없음</span>')+'</div></div>' }
 function list(){
-  const y=+WS.slice(0,4), m=+WS.slice(5,7);
-  let h='<div class="mrow"><button class="ar" data-wk="-7">‹</button><b>'+y+'년 '+m+'월 <span class="car">▼</span></b><button class="ar" data-wk="7">›</button><span class="me"></span></div>'
-   +'<div class="week">'+[0,1,2,3,4,5,6].map(i=>{ const d=shift(WS,i); return '<button class="wd'+(d===SEL?' on':'')+'" data-day="'+d+'"><span>'+WK[dow(d)]+'</span><i>'+parse(d).getDate()+'</i></button>' }).join('')+'</div>'
+  const y=+WS.slice(0,4), m=+WS.slice(5,7), days=[]; for(let i=0;i<NDAYS;i++)days.push(shift(BASE,i));
+  let h='<div class="mrow"><button class="ar" data-wk="-7">‹</button><b><span id="ml">'+y+'년 '+m+'월</span> <span class="car">▼</span></b><button class="ar" data-wk="7">›</button><span class="me"></span></div>'
+   +'<div class="week" id="wk">'+days.map(d=>{ return '<button class="wd'+(d===SEL?' on':'')+'" data-day="'+d+'"><span>'+WK[dow(d)]+'</span><i>'+parse(d).getDate()+'</i></button>' }).join('')+'</div>'
    +'<div class="tabs"><span class="on">시험</span><span>시간표</span><span>달력</span></div>'
    +'<label class="search">'+ICON.search+'<input id="q" placeholder="반 검색 (예: ABC, 에이비씨)" value="'+esc(Q)+'"></label>';
   const q=Q.replace(/\s+/g,'').toUpperCase(), hit=c=>!q||keys(c).some(k=>k&&k.includes(q));
@@ -321,8 +325,15 @@ function bind(){
   const on=(s,f)=>document.querySelectorAll(s).forEach(b=>b.onclick=e=>f(b,e));
   const stop=f=>(b,e)=>{ e.stopPropagation(); f(b,e) };
   on('[data-back]',()=>back());
-  on('[data-wk]',b=>{ WS=shift(WS,+b.dataset.wk); render() });
-  on('[data-day]',b=>{ SEL=b.dataset.day; render() });
+  const wk=$('#wk'); if(wk){ const cw=()=>wk.clientWidth/7;
+    wk.scrollLeft=WSL!=null?WSL:Math.round((Math.round((parse(WS)-parse(BASE))/864e5))*cw());
+    const lab=()=>{ const i=Math.round(wk.scrollLeft/cw()), d=shift(BASE,Math.min(NDAYS-1,i+3)); WS=shift(BASE,i); $('#ml').textContent=(+d.slice(0,4))+'년 '+(+d.slice(5,7))+'월' };
+    wk.onscroll=()=>{ WSL=wk.scrollLeft; lab() }; lab();
+    let md0=null; wk.onpointerdown=e=>{ if(e.pointerType!=='mouse')return; md0={x:e.clientX,s:wk.scrollLeft,m:false}; wk.style.scrollSnapType='none' };   /* PC에서 마우스로 끌어도 넘어감 */
+    wk.onpointermove=e=>{ if(!md0)return; const dx=e.clientX-md0.x; if(Math.abs(dx)>4)md0.m=true; wk.scrollLeft=md0.s-dx };
+    wk.onpointerup=wk.onpointerleave=()=>{ if(!md0)return; if(md0.m)wk._drag=Date.now(); md0=null; wk.style.scrollSnapType=''; const i=Math.round(wk.scrollLeft/cw()); wk.scrollTo({left:i*cw(),behavior:'smooth'}) };
+    on('[data-wk]',b=>{ wk.scrollBy({left:(+b.dataset.wk>0?1:-1)*wk.clientWidth,behavior:'smooth'}) });
+    on('[data-day]',b=>{ if(wk._drag&&Date.now()-wk._drag<300)return; SEL=b.dataset.day; render() }); }
   const q=$('#q'); if(q) q.oninput=()=>{ Q=q.value; const p=q.selectionStart; render(); const n=$('#q'); n.focus(); n.setSelectionRange(p,p) };
   on('[data-cls]',b=>go({s:'cls',cls:b.dataset.cls}));
   on('[data-plus]',stop(b=>go(newAdd(b.dataset.plus))));
@@ -335,7 +346,8 @@ function bind(){
   on('[data-ovx]',(b,e)=>{ if(e.target===b)back() });
   on('[data-ovc]',()=>back());
   on('[data-pk]',b=>{ OV.pick[b.dataset.pk]=!OV.pick[b.dataset.pk]; render() });
-  const rd=$('#rd'); if(rd) rd.onchange=()=>{ if(rd.value){ OV.date=rd.value; render() } };
+  const rd=$('#rd'); if(rd){ rd.onclick=e=>{ e.stopPropagation(); try{ rd.showPicker&&rd.showPicker() }catch(x){} };   /* 날짜 칸 어디를 눌러도 달력이 뜨게 */
+    rd.onchange=()=>{ if(rd.value){ OV.date=rd.value; render() } } }
   on('[data-rok]',()=>{ const names=Object.keys(OV.pick).filter(k=>OV.pick[k]); if(!names.length){ OV.err=true; render(); return }
     if(OV.id){ const r=D.retests.find(x=>x.id===OV.id); r.names=names; r.date=OV.date; say('저장했어요') }
     else{ D.retests.push({id:'r'+Date.now(),cls:OV.cls,ex:OV.ex,from:OV.from,date:OV.date,names}); say(OV.cls+' '+md(OV.date)+' 재시험을 추가했어요.') }
@@ -362,9 +374,9 @@ function bind(){
   on('[data-up]',()=>{ const S=cur(); if(!ok(S)||(VARIANT==='B'&&!S.cls)){ S.err=true; render(); return }
     if(FAIL){ S.fail=true; S.err=false; count(); render(); window.scrollTo(0,0); return }
     D.exams.push({id:'e'+Date.now(),cls:S.cls,date:S.date,files:S.files,text:S.text.trim()});
-    SEL=S.date; WS=mondayOf(SEL); Q=''; say(S.cls+' '+md(S.date)+' 시험을 올렸어요.'); home(); count(); done(); render() });
+    SEL=S.date; WS=mondayOf(SEL); WSL=null; Q=''; say(S.cls+' '+md(S.date)+' 시험을 올렸어요.'); home(); count(); done(); render() });
   on('[data-save]',()=>{ const S=cur(), e=D.exams.find(x=>x.id===S.edit); if(!ok(S)){ S.err=true; render(); return }
-    e.files=S.files; e.text=S.text.trim(); e.date=S.date; SEL=S.date; WS=mondayOf(SEL); say('저장했어요'); back() });
+    e.files=S.files; e.text=S.text.trim(); e.date=S.date; SEL=S.date; WS=mondayOf(SEL); WSL=null; say('저장했어요'); back() });
   on('[data-del]',()=>{ const S=cur(), e=D.exams.find(x=>x.id===S.edit), snap=D.exams.slice(), rs=D.retests.slice();
     D.exams=D.exams.filter(x=>x!==e); D.retests=D.retests.filter(r=>r.ex!==e.id); say(e.cls+' '+md(e.date)+' 시험을 지웠어요.',()=>{ D.exams=snap; D.retests=rs }); back() });
   on('[data-vx]',stop(()=>back()));
