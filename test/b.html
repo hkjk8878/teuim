@@ -48,7 +48,9 @@ button,input,select{font-family:inherit;color:inherit}
 .exf{display:flex;align-items:center;gap:10px;padding-top:10px;font-size:13px}
 .rchip{border:none;background:#555;color:#fff;border-radius:999px;padding:5px 12px;font-size:13px;font-weight:700;cursor:pointer}
 .none{color:#999}
-.rl{cursor:pointer}
+.rls{display:flex;flex-direction:column;gap:6px;margin-top:8px;font-size:13px}
+.rl{cursor:pointer;padding:2px 0}
+.rchip{flex:none}
 .nchips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
 .nchip{border:1px solid var(--ink);background:#fff;border-radius:8px;padding:4px 10px;font-size:14px}
 .empty{text-align:center;padding:60px 0;font-size:15px}
@@ -114,6 +116,13 @@ button,input,select{font-family:inherit;color:inherit}
 .lk{display:flex;justify-content:space-between;margin-top:16px}
 .lk button{border:none;background:none;text-decoration:underline;font-size:15px;cursor:pointer;padding:4px}
 .lk .r{color:var(--red)}
+.cal .ch{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}.cal .ch b{font-size:17px}
+.cal .ch button{border:none;background:none;font-size:24px;font-weight:700;width:40px;height:36px;cursor:pointer}
+.cg{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center}
+.cg i{font-style:normal;font-size:13px;color:var(--soft);padding-bottom:4px}
+.cg button{border:none;background:none;height:38px;border-radius:50%;font-size:15px;cursor:pointer;padding:0}
+.cg button.td{font-weight:800;box-shadow:inset 0 0 0 1.5px var(--ink)}
+.cg button.on{background:var(--ink);color:#fff}
 .qp p{margin:0 0 16px;text-align:center;font-weight:700;font-size:16px;line-height:1.5}
 /* 토스트 */
 .toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(84px + env(safe-area-inset-bottom));width:min(398px,calc(100% - 32px));background:#555;color:#fff;border-radius:10px;padding:13px 14px;display:flex;justify-content:center;gap:12px;align-items:center;font-size:15px;z-index:70}
@@ -241,13 +250,15 @@ const KO={A:'에이',B:'비',C:'씨',D:'디',E:'이',F:'에프',G:'지',H:'에�
 const TKO={LOOPY:'루피',DAISY:'데이지',POBY:'포비'};
 function keys(c){ const N=c.name.toUpperCase(), T=c.t.toUpperCase(); return [N,N.replace(/[A-Z]/g,x=>KO[x]),N.replace(/[A-Z]/g,x=>x==='C'?'시':KO[x]),T,TKO[T]||''] }
 const examsOf=(n,d)=>D.exams.filter(e=>e.cls===n&&e.date===d);
-function exBox(e){ const rs=D.retests.filter(r=>r.ex===e.id);
+const rname=r=>((r.round||1)>1?r.round+'차 ':'')+'재시험';
+function exBox(e,own){   /* own = 재시험 카드일 때 그 재시험. 반 카드는 1차만, 재시험 카드는 자기 다음 차수만 보여 줌 */
+  const rs=own?D.retests.filter(r=>r.parent===own.id):D.retests.filter(r=>r.ex===e.id&&!r.parent);
   return '<div class="ex" data-ex="'+e.id+'"><div class="exr">'+(e.files[0]?'<img class="th" src="'+e.files[0].url+'" data-big="'+e.id+'" alt="">':'<span class="th"></span>')+'<span>'+esc(e.text||'')+'</span></div>'
-   +'<div class="exf"><button class="rchip" data-rt="'+e.id+'">+재시험</button>'
-   +(rs.length?rs.map(r=>'<span class="rl" data-rte="'+r.id+'">'+esc(r.names[0])+(r.names.length>1?' 외 '+(r.names.length-1)+'명':'')+' 재시험 '+md(r.date)+' &gt;</span>').join(' '):'<span class="none">없음</span>')+'</div></div>' }
+   +'<div class="exf"><button class="rchip" '+(own?'data-rt2="'+own.id+'"':'data-rt="'+e.id+'"')+'>+재시험</button>'+(rs.length?'':'<span class="none">없음</span>')+'</div>'
+   +(rs.length?'<div class="rls">'+rs.map(r=>'<div class="rl" data-rte="'+r.id+'">'+esc(r.names[0])+(r.names.length>1?' 외 '+(r.names.length-1)+'명':'')+' '+rname(r)+' '+md(r.date)+' &gt;</div>').join('')+'</div>':'')+'</div>' }
 function list(){
   const y=+WS.slice(0,4), m=+WS.slice(5,7), days=[]; for(let i=0;i<NDAYS;i++)days.push(shift(BASE,i));
-  let h='<div class="mrow"><button class="ar" data-wk="-7">‹</button><b><span id="ml">'+y+'년 '+m+'월</span> <span class="car">▼</span></b><button class="ar" data-wk="7">›</button><span class="me"></span></div>'
+  let h='<div class="mrow"><button class="ar" data-wk="-7">‹</button><b data-cal style="cursor:pointer"><span id="ml">'+y+'년 '+m+'월</span> <span class="car">▼</span></b><button class="ar" data-wk="7">›</button><span class="me"></span></div>'
    +'<div class="week" id="wk">'+days.map(d=>{ return '<button class="wd'+(d===SEL?' on':'')+'" data-day="'+d+'"><span>'+WK[dow(d)]+'</span><i>'+parse(d).getDate()+'</i></button>' }).join('')+'</div>'
    +'<div class="tabs"><span class="on">시험</span><span>시간표</span><span>달력</span></div>'
    +'<label class="search">'+ICON.search+'<input id="q" placeholder="반 검색 (예: ABC, 에이비씨)" value="'+esc(Q)+'"></label>';
@@ -257,8 +268,9 @@ function list(){
   if(VARIANT==='B') cs=cs.filter(c=>examsOf(c.name,SEL).length);
   if(q&&!cs.length&&!rts.length) h+='<div class="empty">찾는 반이 없어요.</div>';
   rts.forEach(r=>{ const c=cls(r.cls), e=D.exams.find(x=>x.id===r.ex);
-    h+='<div class="card rt" data-rto="'+r.id+'"><div class="cn">'+esc(r.cls)+' 재시험 <span>('+esc(c.t)+' T)</span></div><div class="ct">'+(+r.from.slice(5,7))+'.'+(+r.from.slice(8))+' 시험</div>'
-      +'<div class="nchips">'+r.names.map(n=>'<span class="nchip">'+esc(n)+'</span>').join('')+'</div>'+(e?exBox(e):'')+'</div>' });
+    const od=e?e.date:r.from;
+    h+='<div class="card rt" data-rto="'+r.id+'"><div class="cn">'+esc(r.cls)+' '+rname(r)+' <span>('+esc(c.t)+' T)</span></div><div class="ct">'+(+od.slice(5,7))+'.'+(+od.slice(8))+' 시험</div>'
+      +'<div class="nchips">'+r.names.map(n=>'<span class="nchip">'+esc(n)+'</span>').join('')+'</div>'+(e?exBox(e,r):'')+'</div>' });
   cs.forEach(c=>{ const ex=examsOf(c.name,SEL);
     h+='<div class="card" data-cls="'+c.name+'"><div class="cn">'+c.name+'· '+D.roster[c.name].length+'명 <span>('+esc(c.t)+' T)</span></div>'
       +'<div class="ct">'+c.start+'-'+c.end+'&nbsp; '+c.days+'</div>'+(D.notes[c.name]?'<div class="ct">특이사항: '+esc(D.notes[c.name])+'</div>':'')
@@ -299,8 +311,8 @@ function clsScr(){ const S=cur(), c=cls(S.cls);
 
 /* ── 떠 있는 창 ── */
 function overlay(){ if(!OV)return '';
-  if(OV.t==='rt'){ const r=D.roster[OV.cls], any=Object.values(OV.pick).some(Boolean);
-    return '<div class="ov" data-ovx><div class="pop"><h3>'+OV.cls+' 재시험'+(OV.id?' 수정':'')+'</h3>'
+  if(OV.t==='rt'){ const r=OV.pool||D.roster[OV.cls], any=Object.values(OV.pick).some(Boolean);
+    return '<div class="ov" data-ovx><div class="pop"><h3>'+OV.cls+' '+rname(OV)+(OV.id?' 수정':'')+'</h3>'
      +'<label class="dfield"><span>'+full(OV.date)+'</span>'+ICON.cal+'<input type="date" id="rd" value="'+OV.date+'"></label>'
      +'<div class="pk'+(OV.err&&!any?' err':'')+'">'+r.map(n=>'<button class="'+(OV.pick[n]?'on':'')+'" data-pk="'+esc(n)+'">'+esc(n)+'</button>').join('')+'</div>'
      +(OV.err&&!any?'<div class="errt" style="margin-top:8px">학생을 한 명 이상 골라 주세요.</div>':'')
@@ -309,6 +321,10 @@ function overlay(){ if(!OV)return '';
   if(OV.t==='stu'){ const others=CLASSES.map(c=>c.name).filter(n=>n!==cur().cls);
     return '<div class="ov" data-ovx><div class="pop"><h3>'+esc(OV.n)+'</h3><div class="mv"><select id="mvs">'+others.map(n=>'<option>'+n+'</option>').join('')+'</select><button class="btn" data-mv>반 이동</button></div>'
      +'<div class="lk"><button class="r" data-out>퇴원</button><button data-ovc>취소</button></div></div></div>' }
+  if(OV.t==='cal'){ const y=+OV.m.slice(0,4), mo=+OV.m.slice(5,7), first=OV.m+'-01', off=(dow(first)+6)%7, n=new Date(y,mo,0).getDate();
+    let g='월화수목금토일'.split('').map(w=>'<i>'+w+'</i>').join(''); for(let i=0;i<off;i++)g+='<span></span>';
+    for(let d=1;d<=n;d++){ const s2=OV.m+'-'+pad(d); g+='<button class="'+(s2===SEL?'on':'')+(s2===TODAY?' td':'')+'" data-cd="'+s2+'">'+d+'</button>' }
+    return '<div class="ov" data-ovx><div class="pop cal"><div class="ch"><button data-cm="-1">‹</button><b>'+y+'년 '+mo+'월</b><button data-cm="1">›</button></div><div class="cg">'+g+'</div></div></div>' }
   if(OV.t==='quit') return '<div class="ov"><div class="pop qp"><p>편집을 그만둘까요?<br>바꾼 내용은 저장되지 않아요.</p><div class="pf" style="margin-top:0"><button class="btn gray" data-ovc>계속 편집</button><button class="btn" data-quit>나가기</button></div></div></div>';
   return '' }
 
@@ -328,6 +344,7 @@ function bind(){
   const wk=$('#wk'); if(wk){ const cw=()=>wk.clientWidth/7;
     wk.scrollLeft=WSL!=null?WSL:Math.round((Math.round((parse(WS)-parse(BASE))/864e5))*cw());
     const lab=()=>{ const i=Math.round(wk.scrollLeft/cw()), d=shift(BASE,Math.min(NDAYS-1,i+3)); WS=shift(BASE,i); $('#ml').textContent=(+d.slice(0,4))+'년 '+(+d.slice(5,7))+'월' };
+    if(WSL==null){ const want=Math.round((parse(WS)-parse(BASE))/864e5); requestAnimationFrame(()=>{ wk.scrollLeft=Math.round(want*cw()); lab() }) }
     wk.onscroll=()=>{ WSL=wk.scrollLeft; lab() }; lab();
     let md0=null; wk.onpointerdown=e=>{ if(e.pointerType!=='mouse')return; md0={x:e.clientX,s:wk.scrollLeft,m:false}; wk.style.scrollSnapType='none' };   /* PC에서 마우스로 끌어도 넘어감 */
     wk.onpointermove=e=>{ if(!md0)return; const dx=e.clientX-md0.x; if(Math.abs(dx)>4)md0.m=true; wk.scrollLeft=md0.s-dx };
@@ -340,6 +357,8 @@ function bind(){
   on('[data-make]',()=>go(newAdd('')));
   on('[data-ex]',stop(b=>{ const e=D.exams.find(x=>x.id===b.dataset.ex); go({s:'add',edit:e.id,cls:e.cls,date:e.date,files:e.files.slice(),text:e.text,err:false,fail:false}) }));
   on('[data-big]',stop(b=>{ const e=D.exams.find(x=>x.id===b.dataset.big); VW={urls:e.files.map(f=>f.url),i:0}; count(); history.pushState({},''); render() }));
+  on('[data-rt2]',stop(b=>{ const p=D.retests.find(x=>x.id===b.dataset.rt2);   /* 재시험의 재시험: 그 재시험 본 학생 중에서 고름 */
+    openOV({t:'rt',cls:p.cls,ex:p.ex,from:p.date,date:p.date,pick:{},err:false,parent:p.id,round:(p.round||1)+1,pool:p.names.slice()}) }));
   on('[data-rt]',stop(b=>{ const e=D.exams.find(x=>x.id===b.dataset.rt); openOV({t:'rt',cls:e.cls,ex:e.id,from:e.date,date:e.date,pick:{},err:false}) }));
   on('[data-rte]',stop(b=>openRt(b.dataset.rte)));
   on('[data-rto]',b=>openRt(b.dataset.rto));
@@ -350,9 +369,14 @@ function bind(){
     rd.onchange=()=>{ if(rd.value){ OV.date=rd.value; render() } } }
   on('[data-rok]',()=>{ const names=Object.keys(OV.pick).filter(k=>OV.pick[k]); if(!names.length){ OV.err=true; render(); return }
     if(OV.id){ const r=D.retests.find(x=>x.id===OV.id); r.names=names; r.date=OV.date; say('저장했어요') }
-    else{ D.retests.push({id:'r'+Date.now(),cls:OV.cls,ex:OV.ex,from:OV.from,date:OV.date,names}); say(OV.cls+' '+md(OV.date)+' 재시험을 추가했어요.') }
+    else{ D.retests.push({id:'r'+Date.now(),cls:OV.cls,ex:OV.ex,from:OV.from,date:OV.date,names,parent:OV.parent||'',round:OV.round||1,pool:OV.pool||null}); say(OV.cls+' '+md(OV.date)+' '+rname(OV)+'을 추가했어요.') }
     back() });
-  on('[data-rdel]',()=>{ const r=D.retests.find(x=>x.id===OV.id), snap=D.retests.slice(); D.retests=D.retests.filter(x=>x!==r); say(r.cls+' '+md(r.date)+' 재시험을 지웠어요.',()=>{ D.retests=snap }); back() });
+  on('[data-rdel]',()=>{ const r=D.retests.find(x=>x.id===OV.id), snap=D.retests.slice(), gone=new Set([r.id]);
+    let more=true; while(more){ more=false; D.retests.forEach(x=>{ if(x.parent&&gone.has(x.parent)&&!gone.has(x.id)){ gone.add(x.id); more=true } }) }   /* 그 재시험에서 이어진 다음 차수도 같이 지움 */
+    D.retests=D.retests.filter(x=>!gone.has(x.id)); say(r.cls+' '+md(r.date)+' '+rname(r)+'을 지웠어요.',()=>{ D.retests=snap }); back() });
+  on('[data-cal]',()=>{ const d=shift(WS,3); openOV({t:'cal',m:d.slice(0,7)}) });
+  on('[data-cm]',b=>{ const y=+OV.m.slice(0,4), m=+OV.m.slice(5,7)-1+(+b.dataset.cm), d=new Date(y,m,1); OV.m=d.getFullYear()+'-'+pad(d.getMonth()+1); render() });
+  on('[data-cd]',b=>{ SEL=b.dataset.cd; WS=mondayOf(SEL); WSL=null; back() });
   on('[data-stu]',b=>openOV({t:'stu',n:b.dataset.stu}));
   on('[data-mv]',()=>{ const to=$('#mvs').value, from=cur().cls, n=OV.n, snap=JSON.stringify(D.roster); D.roster[from]=D.roster[from].filter(x=>x!==n); D.roster[to].push(n); say(n+' 학생을 '+to+'로 이동했어요.',()=>{ D.roster=JSON.parse(snap) }); back() });
   on('[data-out]',()=>{ const from=cur().cls, n=OV.n, snap=JSON.stringify(D.roster); D.roster[from]=D.roster[from].filter(x=>x!==n); say(n+' 학생을 퇴원 처리했어요.',()=>{ D.roster=JSON.parse(snap) }); back() });
@@ -385,7 +409,7 @@ function bind(){
   on('[data-quit]',()=>{ OV=null; E.hist=[]; history.back() });
   if(cur().s==='ed') edBind(on);
 }
-function openRt(id){ const r=D.retests.find(x=>x.id===id), pk={}; r.names.forEach(n=>pk[n]=true); openOV({t:'rt',id:r.id,cls:r.cls,date:r.date,pick:pk,err:false}) }
+function openRt(id){ const r=D.retests.find(x=>x.id===id), pk={}; r.names.forEach(n=>pk[n]=true); openOV({t:'rt',id:r.id,cls:r.cls,date:r.date,pick:pk,err:false,round:r.round||1,pool:r.pool}) }
 const fcam=$('#fcam'), falb=$('#falb');
 [fcam,falb].forEach(inp=>inp.addEventListener('change',()=>{ const fs=[...inp.files]; if(!fs.length)return; const S=cur(); S.files=S.files.concat(fs.map(f=>({url:URL.createObjectURL(f)}))); render() }));
 
