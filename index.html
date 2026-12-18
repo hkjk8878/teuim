@@ -640,9 +640,14 @@
   .acard.rt{cursor:pointer}
   .agear{position:absolute;right:12px;top:12px;width:44px;height:44px;border-radius:50%;background:#fff;border:1px solid #bdbdbd;padding:0;display:flex;align-items:center;justify-content:center;cursor:pointer;color:#2B2B2B}
   .agear svg{width:22px;height:22px}
-  .aslot{width:100%;height:64px;margin-top:14px;border:2px dashed #2B2B2B;border-radius:10px;background:#fff;display:flex;align-items:center;justify-content:center;gap:8px;font-size:19px;font-weight:800;color:#2B2B2B;cursor:pointer;font-family:inherit}
-  .aslot b{font-size:26px;font-weight:700;line-height:1}
-  .aslot.sm{height:56px;margin-top:12px;font-size:17px}.aslot.sm b{font-size:22px}
+  .aslot{width:100%;height:44px;margin-top:12px;border:1px solid #bdbdbd;border-radius:10px;background:rgba(255,255,255,.6);display:flex;align-items:center;justify-content:center;gap:6px;font-size:15px;font-weight:700;color:#444;cursor:pointer;font-family:inherit}
+  .aslot b{font-size:18px;font-weight:700;line-height:1}
+  .aslot.sm{margin-top:12px}
+  .arow{display:flex;gap:8px;margin-top:12px}.arow .aslot{margin-top:0;flex:1}
+  .anox{flex:none;height:44px;padding:0 14px;border:1.5px solid #2B2B2B;border-radius:10px;background:#fff;font-size:15px;font-weight:700;color:#2B2B2B;cursor:pointer;font-family:inherit}
+  .anodone{display:flex;align-items:center;justify-content:space-between;margin-top:12px;height:44px;padding:0 6px 0 14px;border-radius:10px;background:#2B2B2B;color:#fff;font-size:15px;font-weight:700}
+  .anodone button{border:none;background:none;color:#fff;opacity:.85;text-decoration:underline;font-size:14px;font-weight:600;height:44px;padding:0 8px;cursor:pointer;font-family:inherit}
+  .acard.done{opacity:.75}
   .afx{background:#fff;border-radius:10px;padding:12px;margin-bottom:10px;display:flex;gap:12px;align-items:center;cursor:pointer}
   .afxd{width:60px;height:64px;border-radius:10px;background:#2B2B2B;color:#fff;flex:none;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.1}
   .afxd small{font-size:11px;opacity:.85}.afxd b{font-size:22px}
@@ -5022,11 +5027,14 @@ function aList(){
       +aExBox(r,sel,r.it.id)+'</div>' });
   cs.forEach(c=>{ const rows=aRows(c.key,sel), off=aOff(c.key,sel), nt=((cfg.cnote||{})[c.key]||'').trim();
     const extra=rows.some(r=>!aIsFix(r));   // 매주 시험 말고 넣은 시험이 있으면 추가 칸은 안 나옴 (상자에서 수정)
-    h+='<div class="acard"><button class="agear" data-acls="'+c.key+'" aria-label="반 설정">'+AI.gear+'</button><div class="acn">'+esc(c.name)+' · '+headcount(c.cls)+'명 <span>('+esc(c.t||'담임')+')</span></div>'
+    const nox=!rows.length&&!!((((logs[sel.slice(0,7)]||{})[sel]||{})['nox:'+c.key]||{}).no);   // 오늘 시험 없음 체크
+    h+='<div class="acard'+(nox?' done':'')+'"><button class="agear" data-acls="'+c.key+'" aria-label="반 설정">'+AI.gear+'</button><div class="acn">'+esc(c.name)+' · '+headcount(c.cls)+'명 <span>('+esc(c.t||'담임')+')</span></div>'
       +(c.start?'<div class="act">'+esc(c.start)+'-'+esc(c.end)+'&nbsp; '+esc(c.days)+'</div>':'')
       +(nt?'<div class="act">특이사항: '+esc(nt.split('\n')[0])+'</div>':'')
       +rows.map(r=>aExBox(r,sel)).join('')+off.map(aOffLine).join('')
-      +(extra?'':'<button class="aslot'+(rows.length?' sm':'')+'" data-aplus="'+c.key+'"><b>＋</b>시험 추가</button>')+'</div>' });
+      +(extra?'':nox?'<div class="anodone">✓ 오늘 시험 없음<button data-anoundo="'+c.key+'">되돌리기</button></div>'
+        :rows.length?'<button class="aslot" data-aplus="'+c.key+'"><b>＋</b>시험 추가</button>'
+        :'<div class="arow"><button class="aslot" data-aplus="'+c.key+'"><b>＋</b>시험 추가</button><button class="anox" data-anox="'+c.key+'">시험 없음</button></div>')+'</div>' });
   return h }
 
 /* ── 시험 추가 (+) ── */
@@ -5287,6 +5295,8 @@ function aWire(){
     setRoster(from,roster(from).filter(x=>x!==n)); await saveCfg();
     asay(n+' 학생을 퇴원 처리했어요.',async()=>{ cfg.roster=JSON.parse(snap); await saveCfg(); render() }); aback() });
   on('[data-adlall]',()=>aDlAll(acur()));
+  on('[data-anox]',stop(async b=>{ const mo=sel.slice(0,7), m=logs[mo]||(logs[mo]={}), dd=m[sel]||(m[sel]={}); dd['nox:'+b.dataset.anox]={no:1}; await saveLog(mo); render() }));
+  on('[data-anoundo]',stop(async b=>{ const mo=sel.slice(0,7), dd=(logs[mo]||{})[sel]; if(dd)delete dd['nox:'+b.dataset.anoundo]; await saveLog(mo); render() }));
   on('[data-afxnew]',()=>aFxOpen(null));
   on('[data-afx]',b=>aFxOpen(cfg.items.find(i=>i.id===b.dataset.afx)));
   on('[data-afxb]',b=>{ const S=acur(), v=b.dataset.afxb; if(v){ S.book=v; S.typing=false } else { S.typing=true; if(AFXB.includes(S.book))S.book='' } render(); if(!v){ const x=$('#afxbk'); if(x)x.focus() } });
