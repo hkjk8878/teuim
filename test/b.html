@@ -225,7 +225,7 @@ const SAMPLE='data:image/svg+xml;utf8,'+encodeURIComponent('<svg xmlns="http://w
 let S0; function fresh(){ return {
   roster:{ABC:['김짱아','김철수','박돌쇠','신짱구','이형진'],BCD:['고길동','나도야','하후히','홍길순'],CDE:['강하늘','문별이','배달이','오리온','유채꽃','정다운']},
   notes:Object.fromEntries(CLASSES.map(c=>[c.name,c.note])),
-  exams:[{id:'e0',cls:'CDE',date:TODAY,files:[{url:SAMPLE}],text:'Grammar Inside 2 / Unit 3'}],
+  exams:VARIANT==='B'?[]:[{id:'e0',cls:'CDE',date:TODAY,files:[{url:SAMPLE}],text:'Grammar Inside 2 / Unit 3'}],   /* B안은 올린 시험 없이 빈 목록에서 시작 */
   retests:[] } }
 let D=fresh();
 let SEL=TODAY, WS=mondayOf(TODAY), Q='';
