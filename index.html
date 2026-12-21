@@ -2881,7 +2881,7 @@ function ttPopHtml(){
   const n={}; c.days.forEach(d=>d.periods.forEach(p=>{ if(p.kind==='class'&&p.subject)ttSubjAdd(n,p.subject) }));
   const tot=c.days.reduce((a,d)=>a+d.periods.filter(p=>p.kind==='class').length,0);
   const ds=c.days.map((d,di)=>({d,di})).sort((a,b)=>TTK.indexOf(a.d.day)-TTK.indexOf(b.d.day));
-  return '<div class="cpopbg" data-popx="1"></div><div class="cpop" role="dialog" aria-label="'+esc(c.name)+' 시간표"><div class="cph"><div><b>'+esc(c.name)+'</b> <span>'+esc(c.track||'')+(c.homeroom?' · 담임 '+esc(c.homeroom):'')+' · '+esc(ds.map(x=>x.d.day).join(''))+'</span> <button class="ttbtn" data-ttren="'+ci+'">✎ 반 이름 바꾸기</button></div><button class="btn ghost" data-popx="1">닫기 ✕</button></div>'
+  return '<div class="cpopbg" data-popx="1"></div><div class="cpop" role="dialog" aria-label="'+esc(c.name)+' 시간표"><div class="cph"><div><b>'+esc(c.name)+'</b> <span>'+esc(c.track||'')+(c.homeroom?' · 담임 '+esc(c.homeroom):'')+' · '+esc(ds.map(x=>x.d.day).join(''))+'</span> <button class="ttbtn" data-ttren="'+ci+'">✎ 반 이름 바꾸기</button> <button class="ttbtn" data-ttcls="'+esc(AN(c.name))+'">⚙ 반 설정</button></div><button class="btn ghost" data-popx="1">닫기 ✕</button></div>'
    +'<div class="cpn"><b>과목 수</b> <small>(일주일 · 수업 '+tot+'교시)</small>'+(Object.keys(n).length?Object.keys(n).sort((a,b)=>n[b]-n[a]).map(k=>'<span>'+esc(k)+' <b>'+ttNum(n[k])+'</b></span>').join(''):'<i>아직 과목이 없어요</i>')+'</div>'
    +'<div class="cpd">'+ds.map(({d,di})=>'<div class="cpc"><div class="cpch"><b>'+esc(d.day)+'요일</b><button class="ttbtn" data-ttroom="'+ci+'.'+di+'">'+esc(d.slot||'타임')+' · '+esc(d.room||'강의실')+' ✎</button></div>'
       +d.periods.map((p,pi)=>'<button class="cpp k-'+esc(p.kind||'class')+'" data-tted="'+ci+'.'+di+':'+pi+'" style="--c:'+esc(p.teacher?ttCol(p.teacher):'#ddd')+'"><time>'+esc(ttTime(p))+'</time>'
@@ -3985,7 +3985,7 @@ function ttjView(){
   }
   return ((ttMode==='grid'||ttMode==='miss')?days:'')+planBar+offBar
    +(ttEdit?'<div class="ttedhint">편집 중 — <b>아무 수업이나 누르면</b> 선생님 · 과목 · 교시 · 시간을 바로 고쳐요</div>':'')
-   +(ttj&&!ttNew&&!ttMk?(ttBulk?ttBulkPanel():ttMerge?ttMergePanel():ttAddc?ttAddcPanel():'<div class="toolbar tttop"><button class="btn" data-bkopen="1">＋ 자습 · 쉬는시간 넣기</button><button class="btn" data-mgopen="1">＋ 합반 만들기</button><button class="btn" data-acopen="1">＋ 반 · 요일 추가 · 지우기</button>'+(ttEdit?'':'<button class="btn ghost" data-ttedit="1">✏️ 고정 시간표 편집</button>')+'</div>'):'')
+   +(ttj&&!ttNew&&!ttMk?(ttBulk?ttBulkPanel():ttMerge?ttMergePanel():ttAddc?ttAddcPanel():'<div class="toolbar tttop"><button class="btn" data-bkopen="1">＋ 자습 · 쉬는시간 넣기</button><button class="btn" data-mgopen="1">＋ 합반 만들기</button><button class="btn" data-acopen="1">＋ 반 · 요일 추가 · 지우기</button><button class="btn" data-ttcls="">⚙ 반 설정 (학생 · 고정 시험)</button>'+(ttEdit?'':'<button class="btn ghost" data-ttedit="1">✏️ 고정 시간표 편집</button>')+'</div>'):'')
    +(function(){ const more=['teacher','roster','count'], isMore=more.indexOf(ttMode)>=0, open=ttMoreOpen||isMore, B=(m,t)=>'<button class="chip'+(ttMode===m?' on':'')+'" data-ttm="'+m+'">'+t+'</button>';
       return '<div class="ttmode">'+B('grid','요일별')+B('all','한 주')+B('week','요일 묶음')+B('class','반별')+'<button class="chip more'+(open?' open':'')+'" data-ttmore="1">더보기 '+(open?'▴':'▾')+'</button>'
         +(open?'</div><div class="ttmode ttmode2">'+B('teacher','선생님별')+B('roster','반 구성')+B('count','과목 수'):'') })()
@@ -5258,7 +5258,7 @@ function aText(r,d){ const e=entry(d,r.it.id);
     default: return r.book||'시험' } }
 const aImgs=(d,id)=>((entry(d,id).imgs)||[]);
 function aThumbs(urls,attr){
-  if(!urls.length)return '<span class="ath"></span>';
+  if(!urls.length)return '';   // 답지 사진이 없으면 자리 비우지 않고 글이 왼쪽부터
   if(urls.length===1)return '<img class="ath" src="'+esc(urls[0])+'" '+attr(0)+' alt="">';
   return '<div class="aths">'+urls.slice(0,3).map((u,i)=>'<span class="athm"><img class="ath" src="'+esc(u)+'" '+attr(i)+' alt="">'+(i===2&&urls.length>3?'<i>+'+(urls.length-3)+'</i>':'')+'</span>').join('')+'</div>' }
 const aRetests=d=>forDate(d).filter(r=>r.kind==='retest');
@@ -5556,6 +5556,7 @@ function aWire(){
   const qx=$('#aqx'); if(qx){ qx.onmousedown=e=>e.preventDefault(); qx.onclick=e=>{ e.preventDefault(); AQ=''; render() } }
   /* 카드 */
   on('[data-acls]',b=>ago({s:'cls',key:b.dataset.acls}));
+  on('[data-ttcls]',b=>{ const all=aAllClasses(); let k=b.dataset.ttcls; if(!k||!all.some(x=>x.key===k))k=k||((all[0]||{}).key); if(!k)return; ttPop=''; ago({s:'cls',key:k}) });
   on('[data-aplus]',stop(b=>{ const k=b.dataset.aplus, c=aInfo(k), rows=aRows(k,sel);
     ago({s:'add',key:k,name:c.name,cls:c.cls,target:'new',date:sel,files:[],text:'',err:false}) }));
   on('[data-aex]',stop(b=>{ const [id,d]=b.dataset.aex.split('|'); aExOpen(id,d) }));
