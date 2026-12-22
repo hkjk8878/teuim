@@ -709,7 +709,7 @@ var PV=window.PV||null;
   .act{font-size:14px}
   .aplus{position:absolute;right:10px;top:10px;height:36px;border:none;background:#2B2B2B;color:#fff;border-radius:999px;padding:0 14px 0 10px;gap:4px;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:15px;font-weight:700;font-family:inherit}
   .aplus svg{width:18px;height:18px;stroke:#fff}
-  .aex{background:#fff;border-radius:10px;padding:12px;margin-top:14px;cursor:pointer}
+  .aex{background:#fff;border-radius:10px;padding:12px;margin-top:14px}.aexr{cursor:pointer}
   .aexr{display:flex;align-items:center;gap:12px;padding-bottom:12px;border-bottom:1px solid #ccc}
   .aexr.noft{border-bottom:none;padding-bottom:0}
   .ath{width:54px;height:66px;background:#D9D9D9;flex:none;border-radius:3px;object-fit:cover;display:block}
@@ -762,6 +762,11 @@ var PV=window.PV||null;
   .anum{position:absolute;left:4px;top:4px;min-width:22px;height:22px;border-radius:11px;background:#2B2B2B;color:#fff;font-size:13px;font-weight:700;line-height:22px;text-align:center;padding:0 6px;pointer-events:none}
   .aaddt{aspect-ratio:3/4;border:1.5px dashed #888;border-radius:4px;background:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;color:#2B2B2B;font-size:14px;font-weight:700;cursor:pointer;padding:0;font-family:inherit}
   .aaddt b{font-size:28px;line-height:1}
+  .afxgo{margin:4px 4px 90px;font-size:13px;color:#666}.afxgo button{font:inherit;font-weight:700;color:#2B2B2B;background:none;border:0;padding:0;text-decoration:underline;cursor:pointer}
+  #apm{position:fixed;inset:0;z-index:9999}#apm .apmbg{position:absolute;inset:0;background:rgba(0,0,0,.35)}
+  #apm .apms{position:absolute;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:8px;max-width:480px;margin:0 auto}
+  #apm button{font:inherit;font-size:17px;font-weight:700;padding:16px;border:0;border-radius:14px;background:#fff;color:#2B2B2B;cursor:pointer}
+  #apm .apmx{color:#888;margin-top:4px}
   .afxrow{display:flex;gap:8px;align-items:center;margin-top:8px}
   .afxrow .ainp{width:90px;flex:none;text-align:center}
   .abtn{border:none;border-radius:8px;height:44px;padding:0 14px;font-size:15px;font-weight:700;cursor:pointer;background:#2B2B2B;color:#fff;font-family:inherit;white-space:nowrap;flex:none}
@@ -5311,8 +5316,8 @@ function aExBox(r,d,own){
   const id=r.it.id, e=entry(d,id), urls=aImgs(d,id).map(imgSrc);
   const kids=own?aKids(i=>i.parent===own):aKids(i=>i.ex===id&&i.from===d&&!i.parent);
   const memo=AHIDE[r.kind]||r.kind==='set'?'':(e.memo||'').trim();   // 답지는 범위를 제목으로 이미 씀
-  return '<div class="aex" data-aex="'+id+'|'+d+'"><div class="aexr">'+aThumbs(urls,i=>'data-abig="'+id+'|'+d+'|'+i+'"')
-    +'<div class="aext"><b>'+(aIsFix(r)?'<span class="afix">매주</span>':'')+esc(aText(r,d))+'</b>'+(memo?'<small>'+esc(memo)+'</small>':'')+(r.it.note&&!AHIDE[r.kind]?'<small>'+esc(r.it.note)+'</small>':'')+(e.note?'<small>'+esc(e.note)+'</small>':'')+'</div><span class="aedit">수정 ›</span></div>'
+  return '<div class="aex"><div class="aexr" data-aex="'+id+'|'+d+'">'+aThumbs(urls,i=>'data-abig="'+id+'|'+d+'|'+i+'"')
+    +'<div class="aext"><b>'+(aIsFix(r)?'<span class="afix">고정</span>':'')+esc(aText(r,d))+'</b>'+(memo?'<small>'+esc(memo)+'</small>':'')+(r.it.note&&!AHIDE[r.kind]?'<small>'+esc(r.it.note)+'</small>':'')+(e.note?'<small>'+esc(e.note)+'</small>':'')+'</div><span class="aedit">수정 ›</span></div>'
     +'<div class="aexf"><button class="archip" '+(own?'data-art2="'+own+'"':'data-art="'+id+'|'+d+'"')+'>+재시험</button>'+(kids.length?'':'<span class="anone">없음</span>')
     +'</div>'
     +(kids.length?'<div class="arls">'+kids.map(k=>'<div class="arl" data-arte="'+k.id+'">'+esc((k.names||[])[0]||'')+((k.names||[]).length>1?' 외 '+(k.names.length-1)+'명':'')+' '+arname(k.round)+' '+amd(k.once)+' &gt;</div>').join('')+'</div>':'')+'</div>' }
@@ -5396,14 +5401,14 @@ function aExScr(){ const S=acur(), it=cfg.items.find(i=>i.id===S.id); if(!it){ r
   const r=resolve(it,S.d,true)||(off&&off.r)||{it,kind:it.kind,cls:it.cls,label:it.label||'',book:it.book||'',src:it.src||''}, info=aInfo(aKeyOf(it.cls,S.d));
   const cx=it.cx&&it.cx[S.d], how=cx?String(cx).split(':'):null;
   const isRt=it.kind==='retest';
-  let h='<div class="ahd"><button class="abk" data-aback>‹</button><h1>'+esc(info.name)+' '+(isRt?arname(it.round)+' 수정':'시험수정')+'</h1></div>';
+  let h='<div class="ahd"><button class="abk" data-aback>‹</button><h1>'+esc(info.name)+' '+(isRt?arname(it.round)+' 수정':!it.once?'고정 시험 · '+amd(S.d):'시험수정')+'</h1></div>';
   if(it.once){ const today=ymd(new Date()), chips=aDates(info.key||it.cls,today,4), other=!chips.some(x=>x[0]===S.date);
     h+='<div class="abox"><div class="alab">'+(isRt?'재시험 날짜':'날짜')+'</div><div class="achips">'+chips.map(([d,t])=>'<button class="achip'+(S.date===d?' on':'')+'" data-asd="'+d+'">'+t+'</button>').join('')+'</div>'
       +'<label class="aother'+(other?' on':'')+'">'+AI.cal+'<span>'+(other?amd(S.date):'다른 날짜')+'</span><input type="date" id="aod" value="'+S.date+'"></label>'+(isRt&&it.from?'<div class="anote" style="margin-top:8px">본 시험('+amd(it.from)+')은 그대로 두고, 이 재시험 날짜만 바뀌어요.</div>':'')+'</div>' }
   else h+='<div class="abox"><div class="alab">날짜</div><div class="abig">'+afull(S.d)+'</div></div>';
   /* 매주 시험: Day · 영단어/뜻 · 쉬기 */
   if(!it.once){
-    h+='<div class="abox"><div class="alab">매주 시험</div><div class="abig"><b>'+esc(aText(r,S.d))+'</b></div>';
+    h+='<div class="abox"><div class="alab">고정 시험 <span>이번 회차만 바뀌어요</span></div><div class="abig"><b>'+esc(aText(r,S.d))+'</b></div>';
     if(r.num!=null){ const pat=it.kind==='seq'?(it.pattern||['영단어만 쓰기','뜻만 쓰기']):null;
       }
     if(it.kind==='manual') h+='<input class="ainp" id="aval" style="margin-top:6px" placeholder="번호 (예: 5-1)" value="'+esc(entry(S.d,it.id).val||'')+'">';
@@ -5417,7 +5422,7 @@ function aExScr(){ const S=acur(), it=cfg.items.find(i=>i.id===S.id); if(!it){ r
     h+='</div>' }
   h+=aPhotoBox(S,'답지')
    +'<div class="abox"><div class="alab">'+(it.once?'교재/시험범위':'메모 · 범위')+'</div><input class="ainp" id="atx" placeholder="예: English bus5 / unit5" value="'+esc(S.text)+'"></div>'
-   +(it.once?'<button class="adel" data-adel>'+(it.kind==='retest'?'재시험 삭제':'시험 삭제')+'</button>':'')
+   +(it.once?'<button class="adel" data-adel>'+(it.kind==='retest'?'재시험 삭제':'시험 삭제')+'</button>':'<div class="anote afxgo">교재 · 요일 · 진도를 바꾸려면 → <button data-acls="'+esc(aKeyOf(it.cls,S.d))+'">반 설정의 고정 시험</button></div>')
    +'<div class="abar"><div class="in"><button class="abtn" data-asave>'+(S.busy?'저장 중…':'저장')+'</button></div></div>';
   return h }
 function aExOpen(id,d){ const it=cfg.items.find(i=>i.id===id); if(!it)return; const e=entry(d,id);
@@ -5626,7 +5631,7 @@ function aWire(){
   on('[data-asd]',b=>{ acur().date=b.dataset.asd; render() });
   const od=$('#aod'); if(od){ od.onclick=()=>{ try{ od.showPicker&&od.showPicker() }catch(e){} }; od.onchange=()=>{ if(od.value){ acur().date=od.value; render() } } }
   const tx=$('#atx'); if(tx) tx.oninput=()=>{ acur().text=tx.value; if(acur().err&&aOk(acur()))render() };
-  on('[data-apick]',()=>{ apin.value=''; apin.click() });
+  on('[data-apick]',()=>{ if(aIOS()){ apin.value=''; apin.click() } else aPickMenu() });   // 아이폰은 자체 선택창(사진 보관함·사진 찍기)이 떠서 바로 엶
   on('[data-arm]',b=>{ acur().files.splice(+b.dataset.arm,1); render() });
   on('[data-aview]',b=>{ const fs=acur().files; if(fs[+b.dataset.aview])openLb(null,null,fs.map((f,j)=>({src:f.url,name:'답지_'+(j+1)})),+b.dataset.aview) });
   on('[data-aedi]',b=>{ acur().edq=[]; aEdOpen(+b.dataset.aedi) });
@@ -5683,6 +5688,19 @@ function aWire(){
 }
 const apin=document.createElement('input'); apin.type='file'; apin.accept='image/*'; apin.multiple=true; apin.style.cssText='position:fixed;left:-9999px';
 document.body.appendChild(apin);
+/* 사진 추가 → 카메라로 찍기 / 사진첩에서 고르기 */
+const acin=document.createElement('input'); acin.type='file'; acin.accept='image/*'; acin.setAttribute('capture','environment'); acin.style.cssText='position:fixed;left:-9999px';
+document.body.appendChild(acin);
+acin.addEventListener('change',()=>{ if(!acin.files.length)return; try{ const dt=new DataTransfer(); [...acin.files].forEach(f=>dt.items.add(f)); apin.files=dt.files }catch(e){ return asay('사진을 받지 못했어요 — 사진첩에서 골라 주세요') } apin.dispatchEvent(new Event('change')) });
+const aIOS=()=>/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+function aPickMenu(){
+  const old=document.getElementById('apm'); if(old)old.remove();
+  const m=document.createElement('div'); m.id='apm';
+  m.innerHTML='<div class="apmbg"></div><div class="apms"><button data-apm="cam">카메라</button><button data-apm="lib">사진첩</button><button data-apm="x" class="apmx">취소</button></div>';
+  document.body.appendChild(m);
+  m.onclick=ev=>{ const b=ev.target.closest('[data-apm]'), k=b?b.dataset.apm:'x'; m.remove();
+    if(k==='cam'){ acin.value=''; acin.click() } else if(k==='lib'){ apin.value=''; apin.click() } };
+}
 apin.addEventListener('change',async()=>{ const fs=[...apin.files]; if(!fs.length)return; const S=acur();
   const st=S.files.length; for(const f of fs){ try{ const data=await shrink(f); S.files.push({url:data,data}) }catch(e){} }
   render() });
