@@ -762,6 +762,7 @@ var PV=window.PV||null;
   .anum{position:absolute;left:4px;top:4px;min-width:22px;height:22px;border-radius:11px;background:#2B2B2B;color:#fff;font-size:13px;font-weight:700;line-height:22px;text-align:center;padding:0 6px;pointer-events:none}
   .aaddt{aspect-ratio:3/4;border:1.5px dashed #888;border-radius:4px;background:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;color:#2B2B2B;font-size:14px;font-weight:700;cursor:pointer;padding:0;font-family:inherit}
   .aaddt b{font-size:28px;line-height:1}
+  .tdbadge{display:inline-block;background:#FFF1D6;color:#8A5300;border:1px solid #F0B44C;border-radius:8px;padding:2px 8px;font-size:13px;font-weight:700}.tdb{padding:4px 10px!important;font-size:13px!important;margin-left:4px}.ttedhint.td{background:#FFF1D6;border-color:#F0B44C}
   .afxgo{margin:4px 4px 90px;font-size:13px;color:#666}.afxgo button{font:inherit;font-weight:700;color:#2B2B2B;background:none;border:0;padding:0;text-decoration:underline;cursor:pointer}
   #apm{position:fixed;inset:0;z-index:9999}#apm .apmbg{position:absolute;inset:0;background:rgba(0,0,0,.35)}
   #apm .apms{position:absolute;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:8px;max-width:480px;margin:0 auto}
@@ -2706,13 +2707,17 @@ function ttjCheck(o){
 }
 let TTS='ttj', ttForce='', TTM={}, ttMk=null;   // TTS: 지금 쓰는 시간표 칸 (ttj=지금, ttplan=계획) · TTM: 불러온 시간표 모음
 function ttPromote(){                 // 적용일이 지나면 계획 시간표가 지금 시간표가 됨
+  try{ const lim=shift(ymd(new Date()),-14); let gone=0; Object.keys(cfg).forEach(k=>{ if(ttIsTd(k)&&k.slice(3)<lim){ delete cfg[k]; gone=1 } }); if(gone)saveCfg() }catch(e){}
   const p=cfg.ttplan; if(!p||!p.id||!p.from||ymd(new Date())<p.from)return;
   const old=cfg.ttj&&cfg.ttj.id?{id:cfg.ttj.id,version:cfg.ttj.version,updated:cfg.ttj.updated,at:cfg.ttj.at}:null;
   cfg.ttj=Object.assign({},p,{prev:old}); delete cfg.ttj.from; delete cfg.ttplan; TTS='ttj'; ttForce=''; saveCfg();
 }
-function ttWhich(day){ ttPromote(); const p=cfg.ttplan; return (p&&p.id&&p.from&&day>=p.from)?'ttplan':'ttj' }
+function ttWhich0(day){ ttPromote(); const p=cfg.ttplan; return (p&&p.id&&p.from&&day>=p.from)?'ttplan':'ttj' }
+function ttWhich(day){ const t=cfg['td-'+day]; return (t&&t.id)?'td-'+day:ttWhich0(day) }   // 그날만 쓰는 임시 시간표가 있으면 그게 먼저
+const ttIsTd=k=>String(k||'').indexOf('td-')===0, ttCK=k=>k==='ttj'?'':k==='ttplan'?'-plan':'-'+k;
 function ttUse(k){
   if(k==='ttplan'&&!(cfg.ttplan&&cfg.ttplan.id))k='ttj';
+  if(ttIsTd(k)&&!(cfg[k]&&cfg[k].id))k='ttj';
   if(ttj&&ttjId)TTM[ttjId]=ttj;
   if(TTS!==k){ TTS=k; ttj=null; ttjId=null }
   const id=(cfg[TTS]||{}).id; if(id&&ttjId!==id&&TTM[id]){ ttj=TTM[id]; ttjId=id }
@@ -2727,16 +2732,16 @@ async function ttjLoad(){
   const c=cfg[TTS];
   if(c&&c.id&&c.id.indexOf('local:')===0){ if(ttjId!==c.id){ ttj=ttjCheck(ttLocal(c.id)); ttjId=c.id } return } if(!c||!c.id||ttjBusy||ttjId===c.id)return;
   if(TTM[c.id]){ ttj=TTM[c.id]; ttjId=c.id; return }
-  try{ const k=JSON.parse(localStorage.getItem('ttj-cache'+(TTS==='ttplan'?'-plan':''))||'null');
+  try{ const k=JSON.parse(localStorage.getItem('ttj-cache'+ttCK(TTS))||'null');
     if(k&&k.id===c.id){ ttj=ttjCheck(JSON.parse(k.txt)); ttjId=c.id; TTM[c.id]=ttj; return } }catch(e){}
   ttjBusy=true; ttjErr='';
   try{
     const txt=c.id.indexOf('data:')===0?dataTxt(c.id):await fetch(imgSrc(c.id)).then(r=>{ if(!r.ok)throw new Error(r.status); return r.text() });
     const o=ttjCheck(JSON.parse(txt)); TTM[c.id]=o;
     if((cfg[TTS]||{}).id===c.id){ ttj=o; ttjId=c.id }
-    try{ localStorage.setItem('ttj-cache'+(TTS==='ttplan'?'-plan':''),JSON.stringify({id:c.id,txt})) }catch(e){}
+    try{ localStorage.setItem('ttj-cache'+ttCK(TTS),JSON.stringify({id:c.id,txt})) }catch(e){}
   }catch(e){
-    try{ const k=JSON.parse(localStorage.getItem('ttj-cache'+(TTS==='ttplan'?'-plan':''))||'null');
+    try{ const k=JSON.parse(localStorage.getItem('ttj-cache'+ttCK(TTS))||'null');
       if(k&&k.id===c.id){ ttj=ttjCheck(JSON.parse(k.txt)); ttjId=c.id; TTM[c.id]=ttj } else ttjErr='시간표를 못 불러왔어요 — 인터넷 연결을 확인해 주세요';
     }catch(e2){ ttjErr='시간표를 못 불러왔어요' }
   }
@@ -3937,7 +3942,7 @@ function ttTimesSave(){
 function ttjView(){
   const cur=ttCur(), t=TT.find(x=>x.w===cur);
   const days='<div class="ttdays">'+TT.map(x=>'<button class="chip'+(x.w===cur?' on':'')+'" data-tt="'+x.w+'">'+x.k+'</button>').join('')+'</div>';
-  ttUse(ttForce||ttWhich(ymd(ttDate(cur))));
+  ttUse(ttForce||((ttMode==='grid'||ttMode==='miss')?ttWhich:ttWhich0)(ymd(ttDate(cur))));
   const pl=cfg.ttplan&&cfg.ttplan.id?cfg.ttplan:null, fmd=d=>{ const x=parse(d); return (x.getMonth()+1)+'/'+x.getDate()+'('+TTWK[x.getDay()]+')' };
   const planBar=pl?'<div class="ttplanbar'+(TTS==='ttplan'?' on':'')+'"><div class="ttmode"><button class="chip'+(TTS==='ttj'?' on':'')+'" data-ttk="ttj">지금 시간표</button>'
       +'<button class="chip'+(TTS==='ttplan'?' on':'')+'" data-ttk="ttplan">계획 시간표 · '+fmd(pl.from)+'부터</button></div>'
@@ -3989,19 +3994,19 @@ function ttjView(){
       +(rows.length?'<div class="ttlist">'+rows.map(r=>ttRow(r.p,r.c,day,r.w,t.k)).join('')+'</div>':'<div class="note">'+(ttMode==='miss'?'대체 미정인 수업이 없어요':t.k+'요일 수업이 없어요')+'</div>');
   }
   return ((ttMode==='grid'||ttMode==='miss')?days:'')+planBar+offBar
-   +(ttEdit?'<div class="ttedhint">편집 중 — <b>아무 수업이나 누르면</b> 선생님 · 과목 · 교시 · 시간을 바로 고쳐요</div>':'')
-   +(ttj&&!ttNew&&!ttMk?(ttBulk?ttBulkPanel():ttMerge?ttMergePanel():ttAddc?ttAddcPanel():'<div class="toolbar tttop"><button class="btn" data-bkopen="1">＋ 자습 · 쉬는시간 넣기</button><button class="btn" data-mgopen="1">＋ 합반 만들기</button><button class="btn" data-acopen="1">＋ 반 · 요일 추가 · 지우기</button><button class="btn" data-ttcls="">⚙ 반 설정 (학생 · 고정 시험)</button>'+(ttEdit?'':'<button class="btn ghost" data-ttedit="1">✏️ 고정 시간표 편집</button>')+'</div>'):'')
+   +(ttEdit?'<div class="ttedhint'+(ttIsTd(TTS)?' td':'')+'">'+(ttIsTd(TTS)?'📌 '+esc(dlab)+' 임시 시간표 ':'')+'편집 중 — <b>아무 수업이나 누르면</b> 선생님 · 과목 · 교시 · 시간을 바로 고쳐요</div>':'')
+   +(ttj&&!ttNew&&!ttMk?(ttBulk?ttBulkPanel():ttMerge?ttMergePanel():ttAddc?ttAddcPanel():'<div class="toolbar tttop"><button class="btn" data-bkopen="1">＋ 자습 · 쉬는시간 넣기</button><button class="btn" data-mgopen="1">＋ 합반 만들기</button><button class="btn" data-acopen="1">＋ 반 · 요일 추가 · 지우기</button><button class="btn" data-ttcls="">⚙ 반 설정 (학생 · 고정 시험)</button>'+(ttEdit?'':'<button class="btn ghost" data-ttedit="1">✏️ '+(ttIsTd(TTS)?'임시':'고정')+' 시간표 편집</button>')+'</div>'):'')
    +(function(){ const more=['teacher','roster','count'], isMore=more.indexOf(ttMode)>=0, open=ttMoreOpen||isMore, B=(m,t)=>'<button class="chip'+(ttMode===m?' on':'')+'" data-ttm="'+m+'">'+t+'</button>';
       return '<div class="ttmode">'+B('grid','요일별')+B('all','한 주')+B('week','요일 묶음')+B('class','반별')+'<button class="chip more'+(open?' open':'')+'" data-ttmore="1">더보기 '+(open?'▴':'▾')+'</button>'
         +(open?'</div><div class="ttmode ttmode2">'+B('teacher','선생님별')+B('roster','반 구성')+B('count','과목 수'):'') })()
    +(need?'<button class="chip'+(ttMode==='miss'?' on':'')+'" data-ttm="miss">대체 미정</button>':'')+'</div>'
    +'<div class="toolbar ttprt"><button class="btn ghost" data-ttprint="view">🖨 이 화면 인쇄</button><button class="btn ghost" data-ttprint="cls">🖨 반별 시간표 전부 인쇄 <small>(한 반 한 장)</small></button></div>'
-   +(ttMode==='grid'?'<div class="ttwhen">'+esc(dlab)+'</div>':'')+(ttMode==='week'?'<div class="ttwhen">'+esc(ttMd(ttDOf('월')))+'~'+esc(ttMd(ttDOf('금')))+' 주</div>':'')+body
+   +(ttMode==='grid'?'<div class="ttwhen">'+esc(dlab)+(ttj&&!ttNew&&!ttMk?(ttIsTd(TTS)?' <span class="tdbadge">📌 이 날만 쓰는 임시 시간표</span> <button class="btn ghost tdb" data-tdx="'+day+'">↩ 원래대로</button>':' <button class="btn ghost tdb" data-tdmk="'+day+'">📌 이 날만 바꾸기</button>'):'')+'</div>':'')+(ttMode==='week'?'<div class="ttwhen">'+esc(ttMd(ttDOf('월')))+'~'+esc(ttMd(ttDOf('금')))+' 주</div>':'')+body
    +'<div class="ttmeta">'+esc(ttj.version||'')+(ttj.updated?' · '+esc(ttj.updated)+' 기준':'')+'</div>'
-   +'<div class="toolbar"><button class="btn ghost" data-ttedit="1">'+(ttEdit?'편집 끝':'고정 시간표 편집')+'</button></div>'
+   +'<div class="toolbar"><button class="btn ghost" data-ttedit="1">'+(ttEdit?'편집 끝':(ttIsTd(TTS)?'임시':'고정')+' 시간표 편집')+'</button></div>'
    +(ttEdit?(ttTimes?ttTimesPanel():'<div class="toolbar"><button class="btn ghost" data-tzopen="1">⏱ 수업 시간 한꺼번에 바꾸기</button></div>'):'')
    +(ttEdit?ttTmPanel():'')
-   +(ttEdit?'<div class="note">여기서 편집하면 모든 날짜의 고정 시간표가 바뀌어요. 그날만 바뀌는 건 ‘대체 정하기’로 해 주세요.</div>':'')
+   +(ttEdit?(ttIsTd(TTS)?'<div class="note">📌 <b>'+esc(dlab)+' 하루만</b> 바뀌어요. 다른 날짜와 고정 시간표는 그대로예요.</div>':'<div class="note">여기서 편집하면 모든 날짜의 고정 시간표가 바뀌어요. 그날만 바꾸려면 위의 <b>📌 이 날만 바꾸기</b>를 눌러 주세요.</div>'):'')
    +ttjAdmin()+ttPopHtml()+ttSheet()+ttAskSheet()+ttMvSheet()+ttRenSheet();
 }
 const ttIsMidRe=(c,p)=>c.track==='중등'&&p.kind==='break'&&/재시험/.test(p.label||'');
@@ -4014,7 +4019,7 @@ function ttjEditSave(mut,msg){        // 고정 시간표 고치기 → 새 버�
   const o=JSON.parse(JSON.stringify(ttj)); mut(o);
   const n=new Date(); o.updated=ymd(n)+' '+pad(n.getHours())+':'+pad(n.getMinutes());
   ttNew={o,txt:JSON.stringify(o)}; ttEd=null; armed=null;
-  return ttjApply().then(()=>toast(msg||'고정 시간표를 고쳤어요'));
+  return ttjApply().then(()=>toast(msg||(ttIsTd(TTS)?'이 날 임시 시간표를 고쳤어요':'고정 시간표를 고쳤어요')));
 }
 function ttPlanPanel(){
   const pl=cfg.ttplan&&cfg.ttplan.id?cfg.ttplan:null;
@@ -4051,8 +4056,8 @@ async function ttjApply(){
     const C=cfg[K]||{}, old=C.id?{id:C.id,version:C.version,updated:C.updated,at:C.at}:null;
     cfg[K]=Object.assign({id,version:ttNew.o.version||'',updated:ttNew.o.updated||'',at:ymd(new Date()),prev:old},K==='ttplan'?{from:C.from}:{});
     TTS=K; ttj=ttNew.o; ttjId=id; TTM[id]=ttj; ttNew=null; ttShowImg=false;
-    try{ localStorage.setItem('ttj-cache'+(K==='ttplan'?'-plan':''),JSON.stringify({id,txt:JSON.stringify(ttj)})) }catch(e){}
-    await saveCfg(); toast(K==='ttplan'?'계획 시간표에 저장했어요':'시간표를 바꿨어요');
+    try{ localStorage.setItem('ttj-cache'+ttCK(K),JSON.stringify({id,txt:JSON.stringify(ttj)})) }catch(e){}
+    await saveCfg(); toast(K==='ttplan'?'계획 시간표에 저장했어요':ttIsTd(K)?K.slice(8).replace('-','/')+' 임시 시간표에 저장했어요':'시간표를 바꿨어요');
   }catch(err){ toast('시간표 실패 — '+(err&&err.message?err.message:'')) }
   ttjUp=false; render();
 }
@@ -4319,6 +4324,13 @@ function wire(){
   document.querySelectorAll('[data-bkt]').forEach(b=>b.onclick=()=>{ const cs=ttj.classes.filter(c=>(c.track||'기타')===b.dataset.bkt), all=cs.every(c=>ttBulk.cls[c.id]); cs.forEach(c=>{ ttBulk.cls[c.id]=!all }); render() });
   document.querySelectorAll('[data-bksave]').forEach(b=>b.onclick=ttBulkSave);
   document.querySelectorAll('[data-bkx]').forEach(b=>b.onclick=()=>{ ttBulk=null; render() });
+  document.querySelectorAll('[data-tdmk]').forEach(b=>b.onclick=()=>{ const day=b.dataset.tdmk; if(!ttj)return;
+    const o=JSON.parse(JSON.stringify(ttj)), x=parse(day); o.version=(o.version||'')+' · '+(x.getMonth()+1)+'/'+x.getDate()+' 임시';
+    const n=new Date(); o.updated=ymd(n)+' '+pad(n.getHours())+':'+pad(n.getMinutes());
+    ttNew={o,txt:JSON.stringify(o)}; ttEd=null; armed=null; TTS='td-'+day; ttForce='';
+    ttjApply().then(()=>{ if(TTS==='td-'+day){ ttEdit=true; render(); toast('이 날만 쓰는 임시 시간표를 만들었어요 — 바꿀 수업을 눌러 고치세요') } }) });
+  document.querySelectorAll('[data-tdx]').forEach(b=>b.onclick=()=>{ const day=b.dataset.tdx, x=parse(day);
+    ttConfirm((x.getMonth()+1)+'/'+x.getDate()+' 임시 시간표를 지우고 원래 시간표로 돌릴까요?','원래대로',()=>{ delete cfg['td-'+day]; ttEdit=false; ttPop=''; ttEd=null; TTS=ttWhich0(day); ttj=null; ttjId=null; saveCfg(); render(); toast('원래 시간표로 돌렸어요') }) });
   document.querySelectorAll('[data-ttedit]').forEach(b=>b.onclick=()=>{ttEdit=!ttEdit;ttBulk=null;ttMerge=null;ttAddc=null;ttPop='';ttTm=null;ttTimes=null;ttEd=null;ttPickSub=null;render()});
   document.querySelectorAll('[data-tted]').forEach(b=>b.onclick=()=>{const [di,pi]=b.dataset.tted.split(':');ttEdit=true;ttEd={di,pi:+pi};armed=null;render()});
   document.querySelectorAll('[data-ttaddat]').forEach(b=>b.onclick=()=>{ const [cd,rk,st,en,kd]=b.dataset.ttaddat.split('|'); ttEdit=true; ttEd={di:cd,pi:-1,pre:{label:rk,start:st,end:en,kind:kd||'class'}}; armed=null; render() });
@@ -5324,7 +5336,8 @@ function aExBox(r,d,own){
 function aOffLine(x){ const how=x.how, p=how.split(':'), r=x.r;
   const w=how==='next'?'다음 수업으로 미룸':how==='none'?'이번만 안 봄':how==='stop'?'이제 안 봄':p[0]==='pause'?(amd(p[2]||sel)+'부터 다시 봄 · 쉬는 중'):p[0]==='date'?amd(p[1]||sel)+'로 옮김':p[0]==='by'?'밀림':'안 봄';
   return '<div class="aoff" data-aex="'+r.it.id+'|'+sel+'"><b>'+esc(aText(r,sel))+'</b> — '+esc(w)+'</div>' }
-function aList(){
+function aTTFor(d){ try{ if(typeof ttEnsure==='function'&&!ttEnsure())return; const k=ttWhich(d); if(TTS!==k||!ttj){ ttUse(k); if((!ttj||ttjId!==TC().id)&&!aTTFor.b){ aTTFor.b=1; Promise.resolve(ttjLoad()).then(()=>{ aTTFor.b=0; render() }) } } }catch(e){} }
+function aList(){ aTTFor(sel);
   let h='<label class="asearch">'+AI.search+'<input id="aq" placeholder="반 검색 (예: TPG, 티피지)" value="'+esc(AQ)+'">'+(AQ?'<button type="button" class="aqx" id="aqx" aria-label="검색어 지우기">'+AI.xs+'</button>':'')+'</label>';
   if(isHol(sel))h+='<div class="ahol"><b>'+esc(holName(sel)||'공휴일')+'</b> · 학원 쉬는 날이라 매주 시험은 안 나와요.</div>';
   const q=AQ.replace(/\s+/g,'').toUpperCase(), hit=c=>!q||akeys(c).some(k=>k&&k.includes(q));
