@@ -762,6 +762,7 @@ var PV=window.PV||null;
   .anum{position:absolute;left:4px;top:4px;min-width:22px;height:22px;border-radius:11px;background:#2B2B2B;color:#fff;font-size:13px;font-weight:700;line-height:22px;text-align:center;padding:0 6px;pointer-events:none}
   .aaddt{aspect-ratio:3/4;border:1.5px dashed #888;border-radius:4px;background:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;color:#2B2B2B;font-size:14px;font-weight:700;cursor:pointer;padding:0;font-family:inherit}
   .aaddt b{font-size:28px;line-height:1}
+  .tdcell{outline:2px dashed #F0B44C;outline-offset:-2px}.tdnote{background:#FFF1D6;border:1px solid #F0B44C;border-radius:10px;padding:8px 12px;margin:8px 0;font-size:13px;color:#6b4300}
   .tdbadge{display:inline-block;background:#FFF1D6;color:#8A5300;border:1px solid #F0B44C;border-radius:8px;padding:2px 8px;font-size:13px;font-weight:700}.tdb{padding:4px 10px!important;font-size:13px!important;margin-left:4px}.ttedhint.td{background:#FFF1D6;border-color:#F0B44C}
   .afxgo{margin:4px 4px 90px;font-size:13px;color:#666}.afxgo button{font:inherit;font-weight:700;color:#2B2B2B;background:none;border:0;padding:0;text-decoration:underline;cursor:pointer}
   #apm{position:fixed;inset:0;z-index:9999}#apm .apmbg{position:absolute;inset:0;background:rgba(0,0,0,.35)}
@@ -2718,7 +2719,7 @@ const ttIsTd=k=>String(k||'').indexOf('td-')===0, ttCK=k=>k==='ttj'?'':k==='ttpl
 function ttUse(k){
   if(k==='ttplan'&&!(cfg.ttplan&&cfg.ttplan.id))k='ttj';
   if(ttIsTd(k)&&!(cfg[k]&&cfg[k].id))k='ttj';
-  if(ttj&&ttjId)TTM[ttjId]=ttj;
+  if(ttj&&ttjId&&!ttj._comp)TTM[ttjId]=ttj;
   if(TTS!==k){ TTS=k; ttj=null; ttjId=null }
   const id=(cfg[TTS]||{}).id; if(id&&ttjId!==id&&TTM[id]){ ttj=TTM[id]; ttjId=id }
 }
@@ -3939,10 +3940,38 @@ function ttTimesSave(){
     d.periods.forEach(p=>{ const r=map[tkey(d,p)]; if(r){ p.start=m2t(r.s); p.end=m2t(r.e) } }); d.periods.sort((a,b)=>(a.start||'').localeCompare(b.start||'')) })) },
     TTGN[T.g]+' 수업 시간을 바꿨어요');
 }
+/* 한 주 · 요일 묶음 · 반별 · 반 구성 · 과목 수: 이번 주에 임시 시간표가 있는 날은 그 날 것으로 바꿔 끼워서 보여 줌 */
+let TDMAP={}, TDSW=null, TDDATES=[];
+function ttComp(){
+  TDMAP={}; TDDATES=[]; if(!ttj||ttj._comp)return null;
+  const tds=[]; for(let w=1;w<=5;w++){ const d=ymd(ttDate(w)), c=cfg['td-'+d]; if(c&&c.id){ const T=ttGet(c.id,()=>{ if(tab==='tt')render() }); if(T)tds.push({w,k:TTK[w-1],d,T}) } }
+  if(!tds.length)return null;
+  const o=JSON.parse(JSON.stringify(ttj)); o._comp=true; const nb=o.classes.length;
+  tds.forEach(({k,d,T})=>{ TDDATES.push(d);
+    o.classes.forEach((c,ci)=>c.days.forEach((x,di)=>{ if(x.day!==k)return;      // 원래 이 요일 수업 → 그날 시간표에 없으면 빈 칸(휴강)
+      const tc=T.classes.find(y=>y.name===c.name), td=tc&&tc.days.filter(y=>y.day===k);
+      if(td&&td.length){ c.days[di]=Object.assign(JSON.parse(JSON.stringify(td[0])),{_td:d}); td.slice(1).forEach(y=>c.days.push(Object.assign(JSON.parse(JSON.stringify(y)),{_td:d}))) }
+      else c.days[di]={day:k,slot:x.slot,room:x.room,periods:[],_td:d,_gone:1};
+    }));
+    T.classes.forEach(tc=>{ const ds=tc.days.filter(y=>y.day===k); if(!ds.length)return;      // 그날만 새로 생긴 반·요일
+      let c=o.classes.find(y=>y.name===tc.name);
+      if(c&&c.days.some(y=>y._td===d))return;
+      if(!c){ c=Object.assign(JSON.parse(JSON.stringify(tc)),{days:[]}); o.classes.push(c) }
+      ds.forEach(y=>c.days.push(Object.assign(JSON.parse(JSON.stringify(y)),{_td:d})));
+    });
+    (T.teachers||[]).forEach(t=>{ if(!o.teachers.some(x=>x.name===t.name))o.teachers.push(t) });
+  });
+  o.classes.forEach((c,ci)=>c.days.forEach((x,di)=>{ if(x._td)TDMAP[ci+'.'+di]=x._td }));
+  o.classes.forEach(c=>c.days=c.days.filter((x,di)=>!(x._gone&&false)));
+  return o;
+}
 function ttjView(){
+  try{ return ttjView0() }finally{ if(TDSW){ ttj=TDSW[0]; ttjId=TDSW[1]; TDSW=null } }
+}
+function ttjView0(){
   const cur=ttCur(), t=TT.find(x=>x.w===cur);
   const days='<div class="ttdays">'+TT.map(x=>'<button class="chip'+(x.w===cur?' on':'')+'" data-tt="'+x.w+'">'+x.k+'</button>').join('')+'</div>';
-  ttUse(ttForce||((ttMode==='grid'||ttMode==='miss')?ttWhich:ttWhich0)(ymd(ttDate(cur))));
+  ttUse(ttForce||((ttMode==='grid'||ttMode==='miss'||ttMode==='teacher')?ttWhich:ttWhich0)(ymd(ttDate(cur))));
   const pl=cfg.ttplan&&cfg.ttplan.id?cfg.ttplan:null, fmd=d=>{ const x=parse(d); return (x.getMonth()+1)+'/'+x.getDate()+'('+TTWK[x.getDay()]+')' };
   const planBar=pl?'<div class="ttplanbar'+(TTS==='ttplan'?' on':'')+'"><div class="ttmode"><button class="chip'+(TTS==='ttj'?' on':'')+'" data-ttk="ttj">지금 시간표</button>'
       +'<button class="chip'+(TTS==='ttplan'?' on':'')+'" data-ttk="ttplan">계획 시간표 · '+fmd(pl.from)+'부터</button></div>'
@@ -3951,6 +3980,8 @@ function ttjView(){
   if(!ttj||ttjId!==TC().id){
     return days+planBar+'<div class="note">'+(ttjErr?esc(ttjErr):'시간표 불러오는 중…')+'</div>'+ttjAdmin() }
   try{ ttMig() }catch(e){ console.error(e) }
+  TDMAP={}; TDDATES=[];
+  if(['all','week','class','roster','count'].indexOf(ttMode)>=0){ const cp=ttComp(); if(cp){ TDSW=[ttj,ttjId]; ttj=cp } }
   const dt=ttDate(cur), day=ymd(dt), dlab=(dt.getMonth()+1)+'/'+dt.getDate()+'('+t.k+')';
   const classes=ttj.classes.slice().sort((a,b)=>(a.track||'').localeCompare(b.track||'')||(a.name||'').localeCompare(b.name||''));
   const tnames=ttNames();
@@ -4000,6 +4031,7 @@ function ttjView(){
       return '<div class="ttmode">'+B('grid','요일별')+B('all','한 주')+B('week','요일 묶음')+B('class','반별')+'<button class="chip more'+(open?' open':'')+'" data-ttmore="1">더보기 '+(open?'▴':'▾')+'</button>'
         +(open?'</div><div class="ttmode ttmode2">'+B('teacher','선생님별')+B('roster','반 구성')+B('count','과목 수'):'') })()
    +(need?'<button class="chip'+(ttMode==='miss'?' on':'')+'" data-ttm="miss">대체 미정</button>':'')+'</div>'
+   +(TDDATES.length?'<div class="tdnote">📌 '+TDDATES.map(d=>{ const x=parse(d); return (x.getMonth()+1)+'/'+x.getDate()+'('+TTWK[x.getDay()]+')' }).join(', ')+'은 <b>임시 시간표</b>로 보여요. 점선 칸을 누르면 그 날 요일별에서 고칠 수 있어요.</div>':'')
    +'<div class="toolbar ttprt"><button class="btn ghost" data-ttprint="view">🖨 이 화면 인쇄</button><button class="btn ghost" data-ttprint="cls">🖨 반별 시간표 전부 인쇄 <small>(한 반 한 장)</small></button></div>'
    +(ttMode==='grid'?'<div class="ttwhen">'+esc(dlab)+(ttj&&!ttNew&&!ttMk?(ttIsTd(TTS)?' <span class="tdbadge">📌 이 날만 쓰는 임시 시간표</span> <button class="btn ghost tdb" data-tdx="'+day+'">↩ 원래대로</button>':' <button class="btn ghost tdb" data-tdmk="'+day+'">📌 이 날만 바꾸기</button>'):'')+'</div>':'')+(ttMode==='week'?'<div class="ttwhen">'+esc(ttMd(ttDOf('월')))+'~'+esc(ttMd(ttDOf('금')))+' 주</div>':'')+body
    +'<div class="ttmeta">'+esc(ttj.version||'')+(ttj.updated?' · '+esc(ttj.updated)+' 기준':'')+'</div>'
@@ -4324,6 +4356,12 @@ function wire(){
   document.querySelectorAll('[data-bkt]').forEach(b=>b.onclick=()=>{ const cs=ttj.classes.filter(c=>(c.track||'기타')===b.dataset.bkt), all=cs.every(c=>ttBulk.cls[c.id]); cs.forEach(c=>{ ttBulk.cls[c.id]=!all }); render() });
   document.querySelectorAll('[data-bksave]').forEach(b=>b.onclick=ttBulkSave);
   document.querySelectorAll('[data-bkx]').forEach(b=>b.onclick=()=>{ ttBulk=null; render() });
+  if(Object.keys(TDMAP).length) document.querySelectorAll('[data-tted],[data-ttroom],[data-ttadd],[data-ttaddat],[data-ttdelday],[data-ttunmg]').forEach(el=>{
+    const v=el.dataset.tted||el.dataset.ttroom||el.dataset.ttadd||el.dataset.ttaddat||el.dataset.ttdelday||el.dataset.ttunmg||'', m=v.match(/^(\d+)\.(\d+)/);
+    if(m&&TDMAP[m[1]+'.'+m[2]]){ el.dataset.tdgo=TDMAP[m[1]+'.'+m[2]]; el.classList.add('tdcell') } });
+  if(!window.__tdgo){ window.__tdgo=1; document.addEventListener('click',ev=>{ const el=ev.target.closest&&ev.target.closest('[data-tdgo]'); if(!el||tab!=='tt')return;
+    ev.stopPropagation(); ev.preventDefault(); const d=el.dataset.tdgo, w=parse(d).getDay(); ttDay=w; ttMode='grid'; ttEd=null; ttPop=''; render(); window.scrollTo(0,0);
+    toast((parse(d).getMonth()+1)+'/'+parse(d).getDate()+' 임시 시간표예요 — 여기서 고치면 그 날만 바뀌어요') },true) }
   document.querySelectorAll('[data-tdmk]').forEach(b=>b.onclick=()=>{ const day=b.dataset.tdmk; if(!ttj)return;
     const o=JSON.parse(JSON.stringify(ttj)), x=parse(day); o.version=(o.version||'')+' · '+(x.getMonth()+1)+'/'+x.getDate()+' 임시';
     const n=new Date(); o.updated=ymd(n)+' '+pad(n.getHours())+':'+pad(n.getMinutes());
