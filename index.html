@@ -781,10 +781,17 @@ var PV=window.PV||null;
     .ttscroll.tall{max-height:none}
     .tsheet{max-width:760px}
     .tthubc{flex-wrap:wrap}
-    body.att .wrap,body.att #main{max-width:none!important;padding:0 16px}            /* 시간표 탭은 화면 폭 전부 */
-    body.att .ttslot{width:auto;max-width:100%;margin-right:14px}       /* 요일별: 타임 표를 내용 폭대로 옆으로 나란히 (넘치면 다음 줄) */
-    body.att .ttg th,body.att .ttg td{min-width:60px;padding:4px 5px}
-    body.att .tta .tc{width:64px;min-width:64px}
+    body.att .wrap,body.att #main{max-width:none!important;padding:0 24px}
+    body.att .atop,body.att .ttmode,body.att .ttdaysub,body.att .toolbar,body.att .tthub,body.att .ttwknav,body.att .tdnote,body.att #main>.note,body.att .ttmeta,body.att .tthelp,body.att .ttpick,body.att .trp,body.att .ttwhen,body.att .ttlg{max-width:900px}   /* 위 탭 · 버튼은 늘리지 않고 */
+    body.att .ttbody{white-space:nowrap;width:max-content;max-width:none}     /* 시간표만: 원래 비율 그대로, 화면에 맞게 배율로 키우거나 줄임 */
+    body.att .ttbody>*{white-space:normal}
+    body.att .ttbody>.ttmode,body.att .ttbody>.tthelp,body.att .ttbody>.ttwhen,body.att .ttbody>.ttlg,body.att .ttbody>.note,body.att .ttbody>.ttmeta{zoom:calc(1 / var(--z,1))}   /* 시간표 안의 버튼 · 안내 글은 원래 크기로 */
+    body.att .ttbody .ttslot{display:inline-block;vertical-align:top;width:auto;margin-right:16px}
+    body.att .ttg,body.att .tta,body.att .ttw{width:auto}
+    body.att .ttg th,body.att .ttg td,body.att .tta th,body.att .tta td,body.att .ttw td.wk{width:74px;min-width:74px;max-width:none}
+    body.att .tta th,body.att .tta td{width:118px;min-width:118px}
+    body.att .tta .tc{width:70px;min-width:70px}
+    body.att .ttbody .ttscroll{overflow:visible}
   }
   .tthub{border:2px solid #2B2B2B;border-radius:14px;padding:12px;margin:8px 0;background:#fff}.tthubh{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}.tthubh b{font-size:16px}
   .tthubc{margin-bottom:8px}.tthubhint{font-size:13px;color:#555;background:#F4F1FA;border-radius:10px;padding:10px}.tthub .ttpick,.tthub .trp{margin-top:4px}.tthubgo{background:#2B2B2B!important;color:#fff!important}
@@ -4177,7 +4184,7 @@ function ttjView0(){
    +(ttIsTd(TTS)&&cfg[TTS]?'<div class="tdnote">📅 <b>기간별 시간표</b> · '+esc(ttRngLab(TTS))+' — 여기서 고치면 <b>이 기간에만</b> 바뀌어요.'+(ttForce?' <button class="btn ghost tdb" data-trdone="1">보기 끝내기</button>':'')+'</div>'
       :TDDATES.length?'<div class="tdnote">📅 '+TDDATES.map(ttMdw).join(', ')+'은 <b>기간별 시간표</b>로 보여요. 점선 칸을 누르면 그 날 시간표를 고칠 수 있어요.</div>':'')
    +'<div class="toolbar ttprt"><button class="btn ghost" data-ttprint="week">🖨 한 주 시간표 한 장 (가로) · PDF 저장</button><button class="btn ghost" data-ttprint="view">🖨 이 화면 인쇄</button><button class="btn ghost" data-ttprint="cls">🖨 반별 시간표 전부 인쇄 <small>(한 반 한 장)</small></button></div>'
-   +(ttMode==='grid'?'<div class="ttwhen">'+esc(dlab)+'</div>':'')+(ttMode==='week'?'<div class="ttwhen">'+esc(ttMd(ttDOf('월')))+'~'+esc(ttMd(ttDOf('금')))+' 주</div>':'')+body
+   +(ttMode==='grid'?'<div class="ttwhen">'+esc(dlab)+'</div>':'')+(ttMode==='week'?'<div class="ttwhen">'+esc(ttMd(ttDOf('월')))+'~'+esc(ttMd(ttDOf('금')))+' 주</div>':'')+'<div class="ttbody">'+body+'</div>'
    +'<div class="ttmeta">'+esc(ttj.version||'')+(ttj.updated?' · '+esc(ttj.updated)+' 기준':'')+'</div>'
    +(ttEdit?'<div class="toolbar"><button class="btn ghost" data-ttedit="1">편집 끝</button></div>':'')
    +(ttEdit?(ttIsTd(TTS)&&cfg[TTS]?'<div class="note">📅 <b>'+esc(ttRngLab(TTS))+'</b> 기간에만 바뀌어요. 다른 날짜와 고정 시간표는 그대로예요.</div>':'<div class="note">여기서 편집하면 모든 날짜의 고정 시간표가 바뀌어요. 정한 기간만 바꾸려면 위의 <b>📅 기간별 시간표</b>를 눌러 주세요.</div>'):'')
@@ -4302,7 +4309,14 @@ function viewSet(){
 }
 function resolve0(it){return {it,kind:it.kind,book:it.book||''}}
 
-function wire(){
+function ttFit(){                      // 노트북: 시간표 부분만 화면 폭에 맞춰 배율 조정 (0.6~1.2배)
+  const el=document.querySelector('.ttbody'); if(!el)return; el.style.zoom='';
+  if(window.innerWidth<1000||!document.body.classList.contains('att'))return;
+  const A=(el.parentElement||document.body).clientWidth-48, W=Math.max(el.scrollWidth,...[...el.querySelectorAll('table')].map(t=>t.scrollWidth));
+  if(!W||A<=0)return; const z=Math.max(0.6,Math.min(1.2,A/W)); el.style.zoom=z.toFixed(3); el.style.setProperty('--z',z.toFixed(3));
+}
+if(!window.__ttfit){ window.__ttfit=1; let t; window.addEventListener('resize',()=>{ clearTimeout(t); t=setTimeout(ttFit,120) }) }
+function wire(){ try{ ttFit() }catch(e){}
   document.querySelectorAll('[data-more]').forEach(b=>b.onclick=()=>{const k=b.dataset.more;moreOpen[k]=!moreOpen[k];if(!moreOpen[k]&&edt&&edt.id===k)edt=null;render()});
   document.querySelectorAll('[data-cx]').forEach(b=>b.onclick=async()=>{
     const it=cfg.items.find(x=>x.id===b.dataset.cx); if(!it)return;
