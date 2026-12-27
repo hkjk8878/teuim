@@ -766,10 +766,10 @@ var PV=window.PV||null;
   .tta .trout{opacity:.35}.tta th.trout{background:#eee}.trouts{display:block;font-size:10px;color:#B3261E}
   .sj .tmrow{display:flex!important;flex-wrap:wrap;gap:8px;align-items:center;padding:6px 0}.sj .tmrow input[data-sjn]{flex:1 1 150px;min-width:0;width:auto!important;padding:8px;font:inherit;border:1px solid #ccc;border-radius:8px}.sj .tmline{flex:0 0 auto;display:flex;gap:8px;align-items:center;margin:0!important}.sj .tmto{flex-basis:100%}.sj .tmrow.del input{text-decoration:line-through;opacity:.5}
   .yk .jsub{display:flex;align-items:center;gap:6px;margin-top:6px;font-size:13px}.yk .jsub select{font:inherit;padding:4px 6px}
-  .wkbox #wkhead{display:flex;justify-content:space-between;align-items:baseline;border-bottom:2px solid #000;margin:0 0 6px;padding:0 0 3px;font-size:14px}.wkbox #wkhead span{font-size:11px}
-.wkgrid{display:grid;grid-template-columns:1fr;gap:8px;align-items:start}.wkgrid.g2{grid-template-columns:1fr 1fr}
-.wkt{border-collapse:collapse;width:100%;min-width:560px;font-size:10px;table-layout:fixed}.wkt th,.wkt td{border:1px solid #999;padding:2px 3px;vertical-align:top}.wkt thead th{background:#eee}.wkt th.wg{width:62px;background:#2B2B2B;color:#fff}.wkt th.wn{text-align:left;background:#fafafa}.wkt th.wn small{display:block;font-weight:400;color:#666;font-size:8px}
-.wkt .wz{background:repeating-linear-gradient(45deg,#f4f4f4 0 4px,#fff 4px 8px)}.wkt .wp{border-radius:3px;padding:1px 3px;margin:1px 0;color:#1d1d1d;line-height:1.25;word-break:keep-all;overflow-wrap:anywhere}.wkt .wp i{display:inline-block;width:6px;height:6px;border-radius:50%;margin-right:2px;vertical-align:middle}.wkt .wp small{display:block;color:#888;font-size:8px}.wkt .wp.ws{color:#666}.wkt .wp u{font-size:8px;color:#7a4b00;text-decoration:none}
+  .wkbox #wkhead{display:flex;justify-content:space-between;align-items:baseline;border-bottom:2px solid #000;margin:0 0 10px;padding:0 0 4px;font-size:18px}.wkbox #wkhead span{font-size:12px}
+.wkgrid{display:grid;grid-template-columns:1fr;gap:8px;align-items:start}.wkgrid.g2{grid-template-columns:1fr}.wkgrid{gap:14px!important}
+.wkt{border-collapse:collapse;width:100%;font-size:12.5px;table-layout:fixed;break-inside:avoid;page-break-inside:avoid}.wkt th,.wkt td{border:1px solid #999;padding:2px 3px;vertical-align:top}.wkt thead th{background:#eee}.wkt th.wg{width:96px;background:#2B2B2B;color:#fff;font-size:15px}.wkt th.wn{text-align:left;background:#fafafa}.wkt th.wn small{display:block;font-weight:400;color:#666;font-size:10.5px}
+.wkt .wz{background:repeating-linear-gradient(45deg,#f4f4f4 0 4px,#fff 4px 8px)}.wkt .wp{border-radius:3px;padding:1px 3px;margin:1px 0;color:#1d1d1d;line-height:1.25;word-break:keep-all;overflow-wrap:anywhere}.wkt .wp i{display:inline-block;width:6px;height:6px;border-radius:50%;margin-right:2px;vertical-align:middle}.wkt .wp small{display:block;color:#555;font-size:10.5px}.wkt .wp.ws{color:#666}.wkt .wp u{font-size:10px;color:#7a4b00;text-decoration:none}
   @media (min-width:1000px){   /* 노트북 · 컴퓨터: 넓게 펼쳐서 한눈에 */
     .wrap{max-width:1440px;padding:0 24px}
     body.aw:not(.asub) #main{max-width:1440px}
@@ -3226,7 +3226,7 @@ async function ttImg(kind){
   toast('그림을 만들고 있어요…');
   try{
     if(kind==='week'){ const T=ttComp()||ttj;
-      await ttHtmlPng('<div class="wkbox">'+ttWeekSheet(T,'트임 시간표 · 한 주 (월~금)',wk+' 주 · '+which+' · '+today)+'</div>','트임_한주시간표_'+ymd(a)+'.png',1500) }
+      await ttHtmlPng('<div class="wkbox">'+ttWeekSheet(T,'트임 시간표 · 한 주 (월~금)',wk+' 주 · '+which+' · '+today)+'</div>','트임_한주시간표_'+ymd(a)+'.png',1000) }
     else if(kind==='view'){ const el=document.querySelector('.ttbody'); if(!el)return;
       const cl=el.cloneNode(true); cl.style.zoom=''; cl.querySelectorAll('button[data-ttm],.ttmode,.tthelp,.chips').forEach(x=>{ if(!x.closest('table'))x.remove() });
       await ttHtmlPng('<div id="wkhead" style="display:flex;justify-content:space-between;gap:20px;border-bottom:2px solid #000;margin:0 0 8px;padding:0 0 4px"><b>트임 시간표 · '+esc(TTMODEN[ttMode]||'')+'</b><span>'+esc(wk+' 주 · '+which+' · '+today)+'</span></div><div class="ttbody" style="width:max-content">'+cl.innerHTML+'</div>','트임_시간표_'+(TTMODEN[ttMode]||'').replace(/\s/g,'')+'_'+ymd(ttDate(ttCur()))+'.png') }
@@ -3249,11 +3249,8 @@ async function ttPrint(kind){
     bx.innerHTML=ttWeekSheet(T,'트임 시간표 · 한 주 (월~금)',(a.getMonth()+1)+'/'+a.getDate()+' ~ '+(z.getMonth()+1)+'/'+z.getDate()+' 주 · '+which+' · 인쇄 '+today);
     document.body.appendChild(bx); document.body.classList.add('pt-cls');
     bx.style.setProperty('display','block','important');   // 화면에서는 숨겨 둔 칸이라 잴 때만 보이게
-    const PW=1062, PH=733; let best=null; bx.style.zoom=1;
-    const gr=bx.querySelector('.wkgrid'), ng=gr.children.length;
-    for(const cols of [1,2,3,4].filter(c=>c<=ng)) for(const W of [1100,1400,1700,2000,2400]){ gr.style.gridTemplateColumns='repeat('+cols+',1fr)'; bx.style.width=W+'px'; const H=Math.max(bx.scrollHeight,1), Wd=Math.max(bx.scrollWidth,W), z=Math.min(PW/Wd,PH/H); if(!best||z>best.z)best={W,z,cols} }   // 표를 몇 줄로 나란히, 폭은 얼마로 해야 한 장에 가장 크게 들어가는지
-    gr.style.gridTemplateColumns='repeat('+best.cols+',1fr)'; bx.style.width=best.W+'px'; bx.style.zoom=(best.z*0.86).toFixed(4); bx.dataset.pw=PW; bx.dataset.ph=PH;
-    ttPrintCss('@page{size:A4 landscape;margin:8mm} html,body{height:auto!important;overflow:visible!important}');
+    const PW=733, W=920; bx.style.width=W+'px'; bx.style.zoom=(PW/W*0.97).toFixed(4);   // A4 세로 폭에 맞춤 · 길면 다음 장으로 (타임 표는 안 잘리게)
+    ttPrintCss('@page{size:A4 portrait;margin:8mm} html,body{height:auto!important;overflow:visible!important}');
     setTimeout(ttPrintGo,150); return }
   if(kind==='view'){
     ttEd=null; render();
@@ -4230,8 +4227,8 @@ function ttjView0(){
       return '<div class="ttwknav"><button class="btn ghost" data-ttwk="-7">◀</button><b>'+md(a)+' ~ '+md(z)+' 주</b><button class="btn ghost" data-ttwk="7">▶</button>'+(th?'':'<button class="btn ghost" data-ttwk="0">이번 주로</button>')+'</div>' })()
    +(ttIsTd(TTS)&&cfg[TTS]?'<div class="tdnote">📅 <b>기간별 시간표</b> · '+esc(ttRngLab(TTS))+' — 여기서 고치면 <b>이 기간에만</b> 바뀌어요.'+(ttForce?' <button class="btn ghost tdb" data-trdone="1">보기 끝내기</button>':'')+'</div>'
       :TDDATES.length?'<div class="tdnote">📅 '+TDDATES.map(ttMdw).join(', ')+'은 <b>기간별 시간표</b>로 보여요. 점선 칸을 누르면 그 날 시간표를 고칠 수 있어요.</div>':'')
-   +'<div class="toolbar ttprt ttsave"><b>🖼 이미지로 저장</b><button class="btn ghost" data-ttimg="week">한 주 한 장</button><button class="btn ghost" data-ttimg="view">이 화면</button><button class="btn ghost" data-ttimg="cls">반별 전부</button></div>'
-   +'<div class="toolbar ttprt ttsave"><b>🖨 인쇄 · PDF</b><button class="btn ghost" data-ttprint="week">한 주 한 장 (가로)</button><button class="btn ghost" data-ttprint="view">이 화면</button><button class="btn ghost" data-ttprint="cls">반별 전부 <small>(한 반 한 장)</small></button></div>'
+   +'<div class="toolbar ttprt ttsave"><b>🖼 이미지로 저장</b><button class="btn ghost" data-ttimg="week">한 주 (타임별)</button><button class="btn ghost" data-ttimg="view">이 화면</button><button class="btn ghost" data-ttimg="cls">반별 전부</button></div>'
+   +'<div class="toolbar ttprt ttsave"><b>🖨 인쇄 · PDF</b><button class="btn ghost" data-ttprint="week">한 주 (타임별)</button><button class="btn ghost" data-ttprint="view">이 화면</button><button class="btn ghost" data-ttprint="cls">반별 전부 <small>(한 반 한 장)</small></button></div>'
    +(ttMode==='grid'?'<div class="ttwhen">'+esc(dlab)+'</div>':'')+(ttMode==='week'?'<div class="ttwhen">'+esc(ttMd(ttDOf('월')))+'~'+esc(ttMd(ttDOf('금')))+' 주</div>':'')+'<div class="ttbody">'+body+'</div>'
    +'<div class="ttmeta">'+esc(ttj.version||'')+(ttj.updated?' · '+esc(ttj.updated)+' 기준':'')+'</div>'
    +(ttEdit?'<div class="toolbar"><button class="btn ghost" data-ttedit="1">편집 끝</button></div>':'')
