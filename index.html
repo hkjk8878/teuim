@@ -788,9 +788,13 @@ var PV=window.PV||null;
     body.att .ttbody>.ttmode,body.att .ttbody>.tthelp,body.att .ttbody>.ttwhen,body.att .ttbody>.ttlg,body.att .ttbody>.note,body.att .ttbody>.ttmeta{zoom:calc(1 / var(--z,1))}   /* 시간표 안의 버튼 · 안내 글은 원래 크기로 */
     body.att .ttbody .ttslot{display:inline-block;vertical-align:top;width:auto;margin-right:16px}
     body.att .ttg,body.att .tta,body.att .ttw{width:auto}
-    body.att .ttg th,body.att .ttg td,body.att .tta th,body.att .tta td,body.att .ttw td.wk{width:74px;min-width:74px;max-width:none}
-    body.att .tta th,body.att .tta td{width:118px;min-width:118px}
-    body.att .tta .tc{width:70px;min-width:70px}
+    body.att .ttg th,body.att .ttg td{width:74px;min-width:74px;max-width:74px}      /* 칸 폭은 모두 같게 */
+    body.att .ttg .tc{width:52px;min-width:52px;max-width:52px}
+    body.att .ttw td.wk{width:104px;min-width:104px;max-width:104px}
+    body.att .tta{table-layout:fixed}
+    body.att .tta th,body.att .tta td{width:118px;min-width:118px;max-width:118px}
+    body.att .tta .tc{width:70px;min-width:70px;max-width:70px}
+    body.att .tta td.an,body.att .tta th:last-child{width:84px;min-width:84px;max-width:84px}
     body.att .ttbody .ttscroll{overflow:visible}
   }
   .tthub{border:2px solid #2B2B2B;border-radius:14px;padding:12px;margin:8px 0;background:#fff}.tthubh{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}.tthubh b{font-size:16px}
@@ -4309,11 +4313,11 @@ function viewSet(){
 }
 function resolve0(it){return {it,kind:it.kind,book:it.book||''}}
 
-function ttFit(){                      // 노트북: 시간표 부분만 화면 폭에 맞춰 배율 조정 (0.6~1.2배)
+function ttFit(){                      // 노트북: 시간표가 화면보다 넓을 때만 줄여서 한눈에 (0.6~1배)
   const el=document.querySelector('.ttbody'); if(!el)return; el.style.zoom='';
   if(window.innerWidth<1000||!document.body.classList.contains('att'))return;
   const A=(el.parentElement||document.body).clientWidth-48, W=Math.max(el.scrollWidth,...[...el.querySelectorAll('table')].map(t=>t.scrollWidth));
-  if(!W||A<=0)return; const z=Math.max(0.6,Math.min(1.2,A/W)); el.style.zoom=z.toFixed(3); el.style.setProperty('--z',z.toFixed(3));
+  if(!W||A<=0)return; const z=Math.max(0.6,Math.min(1,A/W));   // 키우지는 않고, 넘칠 때만 줄여서 한눈에 el.style.zoom=z.toFixed(3); el.style.setProperty('--z',z.toFixed(3));
 }
 if(!window.__ttfit){ window.__ttfit=1; let t; window.addEventListener('resize',()=>{ clearTimeout(t); t=setTimeout(ttFit,120) }) }
 function wire(){ try{ ttFit() }catch(e){}
