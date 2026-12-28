@@ -799,6 +799,15 @@ var PV=window.PV||null;
   }
   @media print{ html,body,body *{-webkit-print-color-adjust:exact!important;print-color-adjust:exact!important} }
   .ttsave{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:6px 0}.ttsave>b{font-size:13px;min-width:92px}
+  .ttmsgbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;background:#EAF3FF;border:1px solid #8DB4E8;border-radius:10px;padding:8px 12px;margin:8px 0;font-size:13px;max-width:900px}.ttmsgbar .btn{padding:4px 12px!important}
+  .ctsets{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0;font-size:13px}.ctsets span{background:#EAF3FF;border-radius:8px;padding:3px 8px}
+  .stbar .chips{flex-wrap:wrap}.stbar small{color:#666;font-weight:400}.stnow{color:#1a7f37!important}
+  .stgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:10px;margin-top:8px}
+  .stcard{border:1px solid #ddd;border-radius:12px;padding:10px;background:#fff}.stcard.lost{border-color:#E5484D;background:#FFF5F5;margin-top:10px}
+  .sth{display:flex;gap:8px;align-items:baseline;margin-bottom:6px}.sth span{color:#666;font-size:12px}.sth em{margin-left:auto;font-style:normal;font-weight:700}
+  .stcs{display:flex;flex-wrap:wrap;gap:5px}.stc{border:1px solid #ccc;background:#fafafa;border-radius:14px;padding:3px 9px;font:inherit;font-size:13px;cursor:pointer}.stc.nop{border-color:#E5484D;color:#B3261E}.stc.out{opacity:.5}.stc.add{border-style:dashed;color:#666}
+  .sted{margin-top:8px;background:#F4F1FA;border-radius:10px;padding:8px}
+  .stnew{display:flex;flex-wrap:wrap;gap:8px;align-items:center;background:#EAF3FF;border-radius:10px;padding:8px 10px;margin:6px 0}.stnew input{font:inherit;padding:4px 6px}.stnew small{color:#555}
   .tthub{border:2px solid #2B2B2B;border-radius:14px;padding:12px;margin:8px 0;background:#fff}.tthubh{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}.tthubh b{font-size:16px}
   .tthubc{margin-bottom:8px}.tthubhint{font-size:13px;color:#555;background:#F4F1FA;border-radius:10px;padding:10px}.tthub .ttpick,.tthub .trp{margin-top:4px}.tthubgo{background:#2B2B2B!important;color:#fff!important}
   .chip.delx{background:#FDECEA;color:#B3261E;border-color:#B3261E;text-decoration:line-through}
@@ -3159,7 +3168,7 @@ function ttTeacherView(){
 }
 /* 학부모용 반 시간표 이미지 (트임 시간표 페이지와 같은 그림) */
 const TTIMG={};
-const TTMODEN={grid:'요일별',class:'반별',teacher:'선생님별',all:'한 주',week:'요일 묶음',count:'과목 수',roster:'반 구성',miss:'대체 미정'};
+const TTMODEN={grid:'요일별',class:'반별',teacher:'선생님별',all:'한 주',week:'요일 묶음',count:'과목 수',roster:'반별 인원',miss:'대체 미정'};
 function ttPrintCss(t){ let e=document.getElementById('ptpage'); if(!e){ e=document.createElement('style'); e.id='ptpage'; document.head.appendChild(e) } e.textContent=t }
 function ttPrintDone(){ document.body.classList.remove('pt-view','pt-cls'); const m=document.getElementById('main'); m.style.zoom=''; m.style.width=''; delete m.dataset.pw; delete m.dataset.ph; const x=document.getElementById('pthead'); if(x)x.remove(); const bx=document.getElementById('printbox'); if(bx)bx.remove() }
 function ttPrintFile(name){             // 인쇄 창이 안 뜨는 곳: 지금 인쇄할 모양 그대로 html 파일로
@@ -3198,6 +3207,42 @@ function ttWeekSheet(T,title,sub){
       return '<table class="wkt"><thead><tr><th class="wg">'+esc(g)+'</th>'+KS.map(k=>'<th>'+k+'</th>').join('')+'</tr></thead><tbody>'
         +R.map(r=>{ const d0=Object.values(r.days)[0]; return '<tr><th class="wn">'+esc(r.c.name)+'<small>'+esc([d0&&d0.room,r.c.homeroom].filter(Boolean).join(' · '))+'</small></th>'+KS.map(k=>cell(r.days[k])).join('')+'</tr>' }).join('')+'</tbody></table>' }).join('')+'</div>';
 }
+/* ── 학생명단 탭: 기간별 반 명단 (그 기간에 쓰는 시간표의 반으로 보여 줌) ── */
+let stSel=null, stEd=null, stNew=null;
+async function ctWrite(from,list){ let L=CT.list||[], S=(CT.sets||[]).map(x=>Object.assign({},x));
+  if(!from)L=list; else { const x=S.find(y=>y.from===from); if(x)x.list=list }
+  await PV.db.collection('data/users/'+PV.uid).doc('contacts').set({list:L,at:CT.at||new Date().toISOString(),sets:S}); CT.list=L; CT.sets=S }
+function viewSt(){
+  ctLoad(); try{ ttEnsure() }catch(e){}
+  if(CT.list==null)return '<div class="note">학생 명단을 불러오는 중이에요… (처음엔 문자 비밀번호를 물어봐요)</div>';
+  const today=ymd(new Date()), P=[{k:'',from:'',lab:'지금 명단',list:CT.list||[]}].concat((CT.sets||[]).map(x=>({k:x.from,from:x.from,lab:ttMd(x.from)+'부터',list:x.list||[]})));
+  if(stSel==null||!P.some(p=>p.k===stSel)){ const c=ctSetFor(today); stSel=c?c.from:'' }
+  const cur=P.find(p=>p.k===stSel), D=cur.from||today, k=ttWhich(D), cid=cfg[k]&&cfg[k].id, T=cid?(TTM[cid]||ttGet(cid,()=>{ if(tab==='st')render() })):null;
+  const kl=k==='ttj'?'지금 시간표':k==='ttplan'?'계획 시간표 ('+ttMd(cfg.ttplan.from)+'부터)':ttIsTd(k)?'📅 기간별 · '+ttRngLab(k):'시간표';
+  let h='<div class="stbar"><div class="chips">'+P.map(p=>'<button class="chip'+(p.k===stSel?' on':'')+'" data-stp="'+esc(p.k)+'">'+esc(p.lab)+' <small>'+p.list.length+'명</small>'+((p.k?p.from<=today:!ctSetFor(today))?' <small class="stnow">지금 쓰는 중</small>':'')+'</button>').join('')
+    +'<button class="chip" data-ctopen="1">＋ 새 기간 명단 올리기 (엑셀)</button><button class="chip" data-stcp="1">＋ 이 명단 복사해서 새 기간</button></div>'
+    +(stNew?'<div class="stnew"><label>적용 시작일 <input type="date" id="stnf" value="'+esc(stNew.from||'')+'"></label><button class="btn" data-stmk="1">'+esc(cur.lab)+' 복사해서 만들기</button><button class="btn ghost" data-stnx="1">취소</button><small>만든 뒤 학생을 눌러 반을 바꾸면 돼요</small></div>':'')
+    +'<div class="tthelp">'+(cur.k?'<b>'+esc(ttMd(cur.from))+'부터</b> 쓰는 반 명단이에요.':'기본 명단이에요.')+' 이 기간에 쓰는 시간표: <b>'+esc(kl)+'</b>. 시간표 변경 · 알림장 · 대체 문자도 그 날짜 기준 명단으로 나가요.'
+    +(cur.k?' <button class="ttbtn" data-stdel="'+esc(cur.k)+'">이 명단 지우기</button>':'')+'</div></div>';
+  if(ctImp)h+=ctImpView();
+  const L=cur.list, cls=T?T.classes.slice().sort((a,b)=>a.name.localeCompare(b.name,'ko',{numeric:true})):[];
+  const inCls=(c,name)=>(c.cls||[]).some(x=>ttMem2(name).map(nmKey).indexOf(nmKey(x))>=0);
+  const parts={}; cls.forEach(c=>ttMem2(c.name).forEach(x=>parts[nmKey(x)]=1));
+  const chip=(c)=>{ const i=L.indexOf(c), ok=phoneOk(c.parent)||phoneOk(c.parent2), out=ctOut(c);
+    return '<button class="stc'+(ok?'':' nop')+(out?' out':'')+'" data-sted="'+i+'" title="'+esc([c.parent,c.kid].filter(Boolean).join(' / '))+'">'+esc(c.name)+(out?' <small>'+esc(c.status)+'</small>':'')+'</button>' };
+  const edBox=(name)=>{ if(!stEd||stEd.cls!==name)return ''; const c=stEd.i>=0?L[stEd.i]:{name:'',cls:[name],parent:'',parent2:'',kid:'',status:''};
+    return '<div class="sted"><div class="ttf"><label>이름<input data-ste="name" value="'+esc(c.name)+'"></label><label>반 <small>(여러 반이면 , 로)</small><input data-ste="cls" list="stcls" value="'+esc((c.cls||[]).join(', '))+'"></label>'
+      +'<label>학부모 번호<input data-ste="parent" value="'+esc(c.parent||'')+'"></label><label>학생 번호<input data-ste="kid" value="'+esc(c.kid||'')+'"></label><label>상태<input data-ste="status" value="'+esc(c.status||'')+'" placeholder="비우면 재원"></label></div>'
+      +'<datalist id="stcls">'+cls.map(x=>'<option value="'+esc(x.name)+'">').join('')+'</datalist>'
+      +'<div class="chips"><button class="btn" data-stsave="1">저장</button>'+(stEd.i>=0?'<button class="btn ghost trdel" data-stx="1">명단에서 빼기</button>':'')+'<button class="btn ghost" data-stno="1">닫기</button></div></div>' };
+  h+='<div class="stgrid">'+cls.map(c=>{ const M=L.filter(x=>inCls(x,c.name)), days=TTK.filter(k=>c.days.some(d=>d.day===k)).join('');
+      return '<div class="stcard"><div class="sth"><b>'+esc(c.name)+'</b><span>'+esc([c.homeroom,days].filter(Boolean).join(' · '))+'</span><em>'+M.length+'명</em></div>'
+        +'<div class="stcs">'+M.map(chip).join('')+'<button class="stc add" data-stadd="'+esc(c.name)+'">＋</button></div>'+edBox(c.name)+'</div>' }).join('')+'</div>';
+  const lost=L.filter(x=>!(x.cls||[]).some(y=>parts[nmKey(y)]));
+  if(T&&lost.length)h+='<div class="stcard lost"><div class="sth"><b>이 시간표에 없는 반 학생</b><em>'+lost.length+'명</em></div><div class="tthelp">반 이름이 시간표와 달라요. 눌러서 반을 고쳐 주세요.</div><div class="stcs">'+lost.map(c=>chip(c).replace('</button>',' <small>('+esc((c.cls||[]).join(', ')||'반 없음')+')</small></button>')).join('')+'</div>'+edBox('__lost')+'</div>';
+  if(!T)h+='<div class="note">시간표를 불러오는 중이에요…</div>';
+  return h;
+}
 /* ── 이미지로 저장 (PNG) ── */
 function ttSaveBlob(blob,name){
   try{ const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download=name; document.body.appendChild(a); a.click(); setTimeout(()=>{ URL.revokeObjectURL(a.href); a.remove() },1500); toast('그림 파일을 저장했어요') }
@@ -3232,7 +3277,7 @@ async function ttImg(kind){
       await ttHtmlPng('<div id="wkhead" style="display:flex;justify-content:space-between;gap:20px;border-bottom:2px solid #000;margin:0 0 8px;padding:0 0 4px"><b>트임 시간표 · '+esc(TTMODEN[ttMode]||'')+'</b><span>'+esc(wk+' 주 · '+which+' · '+today)+'</span></div><div class="ttbody" style="width:max-content">'+cl.innerHTML+'</div>','트임_시간표_'+(TTMODEN[ttMode]||'').replace(/\s/g,'')+'_'+ymd(ttDate(ttCur()))+'.png') }
     else {   // 반별 전부: 반 그림을 3줄로 모아 한 장
       try{ await document.fonts.load('700 30px "Pretendard Variable"') }catch(e){}
-      const cvs=ttj.classes.map(c=>ttCanvas(c)), C=3, S=0.6, cw=Math.round(1000*S), gap=24;
+      const cvs=ttSoloList().map(c=>ttCanvas(c)), C=3, S=0.6, cw=Math.round(1000*S), gap=24;
       const rowsH=[]; for(let i=0;i<cvs.length;i+=C)rowsH.push(Math.max(...cvs.slice(i,i+C).map(x=>Math.round(x.height*S))));
       const W=C*cw+(C+1)*gap, H=rowsH.reduce((t,h)=>t+h+gap,gap), out=document.createElement('canvas'); out.width=W; out.height=H; const g=out.getContext('2d'); g.fillStyle='#fff'; g.fillRect(0,0,W,H);
       let y=gap; rowsH.forEach((h,r)=>{ for(let j=0;j<C;j++){ const cv=cvs[r*C+j]; if(!cv)break; g.drawImage(cv,gap+j*(cw+gap),y,cw,Math.round(cv.height*S)) } y+=h+gap });
@@ -3270,14 +3315,23 @@ async function ttPrint(kind){
   }else{
     toast('반별 시간표를 준비하고 있어요…');
     const bx=document.createElement('div'); bx.id='printbox';
-    for(let i=0;i<ttj.classes.length;i++){ try{ await document.fonts.load('700 30px "Pretendard Variable"') }catch(e){}
-      const cv=ttCanvas(ttj.classes[i]); bx.insertAdjacentHTML('beforeend','<div class="pg"><img src="'+cv.toDataURL('image/jpeg',.92)+'" alt=""></div>') }
+    const SL=ttSoloList();
+    for(let i=0;i<SL.length;i++){ try{ await document.fonts.load('700 30px "Pretendard Variable"') }catch(e){}
+      const cv=ttCanvas(SL[i]); bx.insertAdjacentHTML('beforeend','<div class="pg"><img src="'+cv.toDataURL('image/jpeg',.92)+'" alt=""></div>') }
     document.body.appendChild(bx); ttPrintCss('@page{size:A4 portrait;margin:10mm}'); document.body.classList.add('pt-cls');
     const imgs=[...bx.querySelectorAll('img')]; await Promise.all(imgs.map(im=>im.complete?1:new Promise(r=>{ im.onload=im.onerror=r })));
     setTimeout(ttPrintGo,150);
   }
 }
+function ttClsFull(c){                  // 반 시간표에 그 반이 들어간 합반 수업도 같이
+  if(!ttj||!c||ttMem2(c.name).length>1)return c; const k=nmKey(c.name), add=[];
+  ttj.classes.forEach(o=>{ if(o===c)return; const m=ttMem2(o.name); if(m.length>1&&m.some(x=>nmKey(x)===k)) o.days.forEach(d=>add.push(Object.assign({},d,{_mg:o.name}))) });
+  return add.length?Object.assign({},c,{days:c.days.concat(add)}):c }
+function ttSoloList(){                   // '반별 전부'용: 합반은 들어간 반 시간표에 같이 나오니 따로 빼기 (반이 시간표에 없을 때만 따로)
+  const has={}; ttj.classes.forEach(c=>{ if(ttMem2(c.name).length===1)has[nmKey(c.name)]=1 });
+  return ttj.classes.filter(c=>{ const m=ttMem2(c.name); return m.length===1||!m.every(x=>has[nmKey(x)]) }) }
 function ttCanvas(c){
+  c=ttClsFull(c);
   const ds=ttDsort(c), cols=ds.map(([d])=>({d,ps:d.periods.filter(p=>p.kind!=='activity'||p.teacher)}));
   const rows=Math.max(1,...cols.map(x=>x.ps.length)),W=1000,RH=150,TOP=150,HD=70,F='"Pretendard Variable",Pretendard,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif';
   const H=TOP+HD+rows*RH+110,cv=document.createElement('canvas');cv.width=W;cv.height=H;const g=cv.getContext('2d');
@@ -3288,8 +3342,16 @@ function ttCanvas(c){
   const cw=(W-80-(cols.length-1)*16)/Math.max(1,cols.length);
   cols.forEach((col,i)=>{const x=40+i*(cw+16);
     g.fillStyle='#eef1f4';rr(x,TOP,cw,HD-12,10);
+    if(col.d._mg){   // 합반 요일: 노란 머리 + 둘째 줄에 합반 이름
+      g.fillStyle='#FFE7B3';rr(x,TOP,cw,HD-12,10);
+      g.fillStyle='#15171c';g.font='700 24px '+F;g.fillText(col.d.day+'요일',x+16,TOP+28);
+      g.fillStyle='#7a4b00';g.font='700 15px '+F;const t1='합반';g.fillText(t1,x+cw-16-g.measureText(t1).width,TOP+26);
+      let r='합반 '+col.d._mg+(col.d.room?' · '+col.d.room:''); g.font='600 16px '+F; while(r.length>2&&g.measureText(r).width>cw-32)r=r.slice(0,-2)+'…'; g.fillText(r,x+16,TOP+50);
+    } else {
     g.fillStyle='#15171c';g.font='700 26px '+F;g.fillText(col.d.day+'요일',x+16,TOP+38);
-    g.fillStyle='#5b6370';g.font='500 20px '+F;const r=(col.d.slot||'')+(col.d.room?' · '+col.d.room:'');g.fillText(r,x+cw-16-g.measureText(r).width,TOP+38);
+    g.fillStyle='#5b6370';g.font='500 20px '+F;let r=(col.d.slot||'')+(col.d.room?' · '+col.d.room:'');
+    while(r.length>2&&g.measureText(r).width>cw-16-g.measureText(col.d.day+'요일').width-40)r=r.slice(0,-2)+'…';
+    g.fillText(r,x+cw-16-g.measureText(r).width,TOP+38); }
     col.ps.forEach((p,j)=>{const y=TOP+HD+j*RH;
       if(p.kind==='break'){g.fillStyle='#f3f5f7';rr(x,y,cw,RH-14,10);g.fillStyle='#5b6370';g.font='500 22px '+F;g.fillText(p.start+'–'+p.end+' '+(p.subject||p.label||''),x+18,y+44);return}
       const c2=p.teacher?ttCol(p.teacher):'#dde2e8';g.fillStyle=c2;g.globalAlpha=.28;rr(x,y,cw,RH-14,10);g.globalAlpha=1;g.fillRect(x,y,8,RH-14);
@@ -3305,7 +3367,7 @@ function ttCanvas(c){
 }
 async function ttJpeg(cv){ for(const q of [.9,.82,.74,.66,.58,.5]){ const b=await new Promise(r=>cv.toBlob(r,'image/jpeg',q)); if(b&&b.size<=200*1024)return b } return await new Promise(r=>cv.toBlob(r,'image/jpeg',.45)) }
 async function ttClassImg(ci){
-  const c=ttj.classes[ci], key=ttjId+'|'+JSON.stringify(c)+'|'+(ttj.updated||'');
+  const c=ttj.classes[ci], key=ttjId+'|'+JSON.stringify(ttClsFull(c))+'|'+(ttj.updated||'');
   const o=TTIMG[ci]; if(o&&o.key===key)return o;
   try{ await document.fonts.load('700 30px "Pretendard Variable"') }catch(e){}
   const blob=await ttJpeg(ttCanvas(c)); if(o&&o.url)URL.revokeObjectURL(o.url);
@@ -3414,22 +3476,23 @@ function ttTmSave(){
 }
 
 /* ── 문자 탭: 학부모 안내 (알리고 연결 전 · 미리보기) ── */
-let msgKind='tt', msgDate='', msgFrom='', msgOn={}, msgTxt={}, ttPrev=null;
+let msgKind='tt', msgDate='', msgFrom='', msgOn={}, msgTxt={}, ttPrev=null, msgTtK='';
 const msgHead='[트임]';
 function msgCount(name){ try{ return name.split('+').map(x=>x.trim()).reduce((a,x)=>a+(headcount(x)||0),0) }catch(e){ return 0 } }
 function msgDay(ds){ const d=parse(ds); return (d.getMonth()+1)+'월 '+d.getDate()+'일('+TTWK[d.getDay()]+')' }
+function ttBaseId(k){ if(k==='ttj')return (cfg.ttsent&&cfg.ttsent.ttj)||(cfg.ttj&&cfg.ttj.prev&&cfg.ttj.prev.id)||''; return (cfg.ttj&&cfg.ttj.id)||'' }   // 무엇과 비교할지: 지금=마지막 안내 때 · 계획/기간=지금 시간표
+function ttDiffCls(base,cur){ if(!base||!cur)return null;
+  const sig=c=>JSON.stringify(c.days.map(d=>[d.day,d.slot,d.room,d.periods.map(p=>[p.label,p.start,p.end,p.kind,p.teacher,p.subject,!!p.test,!!p.reviewCheck])]));
+  const out={}; cur.classes.forEach(c=>{ const b=base.classes.find(x=>x.name===c.name); if(!b||sig(b)!==sig(c))out[c.name]=1 }); return out }
 function msgPrevLoad(){
-  const p=TTS==='ttplan'?cfg.ttj:(cfg.ttj&&cfg.ttj.prev); if(!p||!p.id){ ttPrev=null; return }
+  const bid=ttBaseId(TTS), p=bid&&bid!==ttjId?{id:bid}:null; if(!p||!p.id){ ttPrev=null; return }
   if(ttPrev&&ttPrev.id===p.id&&ttPrev.o)return;
   ttPrev={id:p.id,o:ttGet(p.id,()=>{ if(tab==='msg')render() })};
 }
-function msgChanged(){
-  const o=ttPrev&&ttPrev.o; if(!o)return null;
-  const sig=c=>JSON.stringify(c.days.map(d=>[d.day,d.slot,d.room,d.periods.map(p=>[p.label,p.start,p.end,p.kind,p.teacher,p.subject,!!p.test,!!p.reviewCheck])]));
-  const out={}; ttj.classes.forEach(c=>{ const b=o.classes.find(x=>x.name===c.name); if(!b||sig(b)!==sig(c))out[c.name]=1 }); return out;
-}
+function msgChanged(){ return ttDiffCls(ttPrev&&ttPrev.o,ttj) }
 function msgTtText(c){
-  return msgHead+' '+c.name+'반 시간표 변경 안내\n'+(msgFrom?msgFrom+'부터 ':'')+'수업 시간표가 아래와 같이 바뀝니다.\n'
+  const rg=ttIsTd(TTS)&&cfg[TTS];
+  return msgHead+' '+c.name+'반 시간표 변경 안내\n'+(rg?(msgFrom||ttRngLab(TTS))+' 기간에는 ':(msgFrom?msgFrom+'부터 ':''))+'수업 시간표가 아래와 같이 바뀝니다.\n'
     +ttDsort(c).map(([d])=>{ const ob=ttPrev&&ttPrev.o&&ttPrev.o.classes.find(x=>x.name===c.name), od=ob&&ob.days.find(x=>x.day===d.day), was=od&&od.room&&od.room!==d.room?od.room:'';
       return '\n■ '+d.day+'요일 '+(d.periods[0]||{}).start+'~'+(d.periods[d.periods.length-1]||{}).end+'\n'+(d.room?'강의실: '+(was?was+' → '+d.room+' (변경)':d.room)+'\n':'')
       +d.periods.filter(p=>p.kind!=='break').map(p=>'- '+(p.label&&p.label!==p.subject?p.label+' ':'')+p.start+'~'+p.end+' '+(p.subject||'')+(p.room?' ('+p.room+')':'')+(p.teacher?' / '+p.teacher:'')).join('\n') }).join('\n');
@@ -3463,26 +3526,32 @@ const phoneOk=p=>/^01[016789]\d{7,8}$/.test(String(p||'').replace(/\D/g,''));
 const phoneN=p=>String(p||'').replace(/\D/g,'');
 
 /* 학부모 번호: data/users/<나>/contacts (원장님 본인만 읽음) */
-const CT={list:null,at:'',loading:false};
+const CT={list:null,at:'',sets:[],loading:false}; let ctDate='';   // ctDate: 문자 보낼 날짜 (그 날 기준 반 명단)
 let ctImp=false, CTI=null;
 async function ctLoad(){
   if(CT.list||CT.loading)return; CT.loading=true;
   try{ await PV.ready; if(!PV.db||!PV.uid){ CT.list=[]; }
-    else{ const d=await PV.db.collection('data/users/'+PV.uid).doc('contacts').get(); const v=d.exists?d.data():{}; CT.list=v.list||[]; CT.at=v.at||'' }
+    else{ const d=await PV.db.collection('data/users/'+PV.uid).doc('contacts').get(); const v=d.exists?d.data():{}; CT.list=v.list||[]; CT.at=v.at||''; CT.sets=Array.isArray(v.sets)?v.sets:[] }
   }catch(e){ CT.list=[] }
-  CT.loading=false; if(tab==='msg')render();
+  CT.loading=false; if(tab==='msg'||tab==='st')render();
 }
-async function ctSave(list){
-  const at=new Date().toISOString();
-  await PV.db.collection('data/users/'+PV.uid).doc('contacts').set({list,at}); CT.list=list; CT.at=at;
+async function ctSave(list,from,file){
+  const at=new Date().toISOString(); let L=CT.list||[], A=CT.at, S=(CT.sets||[]).slice();
+  if(from&&from>ymd(new Date())){ S=S.filter(x=>x.from!==from); S.push({from,list,at,file:file||''}); S.sort((a,b)=>a.from.localeCompare(b.from)) }   // 앞으로 바뀌는 반 명단
+  else { L=list; A=at }
+  await PV.db.collection('data/users/'+PV.uid).doc('contacts').set({list:L,at:A,sets:S}); CT.list=L; CT.at=A; CT.sets=S;
 }
+async function ctDelSet(from){ const S=(CT.sets||[]).filter(x=>x.from!==from); await PV.db.collection('data/users/'+PV.uid).doc('contacts').set({list:CT.list||[],at:CT.at,sets:S}); CT.sets=S }
+function ctSetFor(d){ d=d||ymd(new Date()); let b=null; (CT.sets||[]).forEach(x=>{ if(x.from<=d&&(!b||x.from>b.from))b=x }); return b }   // 그 날 쓰는 날짜별 명단 (없으면 기본)
+const ctL=()=>{ const x=ctSetFor(ctDate); return x?x.list:(CT.list||[]) };
+const ctFut=()=>!!ctSetFor(ctDate);
 const nmKey=s=>String(s||'').replace(/\s/g,'');
 const ctOut=c=>/휴원|퇴원|종료|대기/.test(c.status||'');
 let alKid=true; try{ alKid=localStorage.getItem('al-kid')!=='0' }catch(e){}
 const ctPh=c=>[c.parent,c.parent2].concat(alKid?[c.kid]:[]).map(phoneN).filter(phoneOk).filter((p,i,a)=>a.indexOf(p)===i);
 const alWho=()=>alKid?'받는 번호 (학부모+학생)':'받는 학부모';
 function ctFind(name,part){
-  const k=nmKey(name), L=(CT.list||[]).filter(c=>nmKey(c.name)===k);
+  const k=nmKey(name), L=ctL().filter(c=>nmKey(c.name)===k);
   if(L.length<=1)return L[0]||null;
   return L.find(c=>(c.cls||[]).some(x=>nmKey(x)===nmKey(part)))||L[0];
 }
@@ -3490,8 +3559,8 @@ function ctFind(name,part){
 function ctFor(clsName){
   const parts=String(clsName||'').split(/[+&]/).map(x=>x.trim()).filter(Boolean), to=[], miss=[], seen={}, nm={};
   parts.forEach(pt=>{
-    let names=[]; try{ names=roster(pt)||[] }catch(e){}
-    (CT.list||[]).forEach(c=>{ if((c.cls||[]).some(x=>nmKey(x)===nmKey(pt))&&names.map(nmKey).indexOf(nmKey(c.name))<0)names=names.concat([c.name]) });
+    let names=[]; if(!ctFut()){ try{ names=roster(pt)||[] }catch(e){} }   // 날짜별 명단을 쓰는 날은 그 명단의 반만
+    ctL().forEach(c=>{ if((c.cls||[]).some(x=>nmKey(x)===nmKey(pt))&&names.map(nmKey).indexOf(nmKey(c.name))<0)names=names.concat([c.name]) });
     names.forEach(n=>{ if(nm[nmKey(n)])return; nm[nmKey(n)]=1;
       const c=ctFind(n,pt); if(c&&ctOut(c))return;
       const ps=c?ctPh(c):[];
@@ -3506,8 +3575,8 @@ function ctForNote(cls,ds){              // 알림장 받는 학생 · 번호 (�
   const wk=TTWK[parse(ds).getDay()], c=(ttj&&ttj.classes||[]).find(x=>x.name===cls), d=c&&c.days.find(x=>x.day===wk);
   const outs=d&&typeof ttOuts==='function'?ttOuts(c,wk):[], ins=d&&typeof ttIns==='function'?ttIns(d):[];
   const parts=String(cls||'').split(/[+&]/).map(x=>x.trim()).filter(Boolean), kids=[], seenN={};
-  parts.forEach(pt=>{ let names=[]; try{ names=roster(pt)||[] }catch(e){}
-    (CT.list||[]).forEach(x=>{ if((x.cls||[]).some(y=>nmKey(y)===nmKey(pt))&&names.map(nmKey).indexOf(nmKey(x.name))<0)names=names.concat([x.name]) });
+  parts.forEach(pt=>{ let names=[]; if(!ctFut()){ try{ names=roster(pt)||[] }catch(e){} }
+    ctL().forEach(x=>{ if((x.cls||[]).some(y=>nmKey(y)===nmKey(pt))&&names.map(nmKey).indexOf(nmKey(x.name))<0)names=names.concat([x.name]) });
     names.forEach(n=>{ if(seenN[nmKey(n)])return; seenN[nmKey(n)]=1; if(outs.some(o=>nmKey(o.n)===nmKey(n)))return;
       const x=ctFind(n,pt); if(x&&ctOut(x))return; kids.push({n,ps:x?ctPh(x):[]}) }) });
   ins.forEach(g=>{ if(seenN[nmKey(g.n)])return; seenN[nmKey(g.n)]=1; kids.push({n:g.n,ps:ctOne(g.n,g.from),guest:g.from}) });
@@ -3581,7 +3650,8 @@ function ctImpView(){
       +'</div><div class="ttscroll"><table class="ttg ctprev"><thead><tr><th>이름</th><th>반</th><th>학부모</th><th>학생</th><th>상태</th></tr></thead><tbody>'
       +L.slice(0,8).map(c=>'<tr><td>'+esc(c.name)+'</td><td>'+esc(c.cls.join(', '))+'</td><td>'+esc([c.parent,c.parent2].filter(Boolean).join(' / '))+'</td><td>'+esc(c.kid)+'</td><td>'+esc(c.status)+'</td></tr>').join('')
       +'</tbody></table></div><div class="tthelp">모두 <b>'+L.length+'명</b>'+(bad?' · <span style="color:#B42318">학부모 휴대폰 번호가 없는 '+bad+'명</span>':'')+(CTI.map.cls<0?' · 반 칸이 없으면 반 제목 줄이나 시험앱 반 명단(이름)으로 맞춰요':'')+'</div>'
-      +'<button class="btn" data-ctsave="1"'+(L.length&&CTI.map.name>=0&&CTI.map.parent>=0?'':' disabled')+'>이 '+L.length+'명으로 저장</button>';
+      +'<div class="msgf"><label>적용 시작일 <small>(비우면 지금 명단을 바꿔요 · 예: 1월 1일부터 반이 바뀌면 그 날짜)</small><input type="date" data-ctfrom="1" value="'+esc(CTI.from||'')+'"></label></div>'
+      +'<button class="btn" data-ctsave="1"'+(L.length&&CTI.map.name>=0&&CTI.map.parent>=0?'':' disabled')+'>이 '+L.length+'명으로 저장'+(CTI.from&&CTI.from>ymd(new Date())?' ('+esc(ttMd(CTI.from))+'부터)':'')+'</button>';
   }
   return h+'</div>';
 }
@@ -3594,6 +3664,8 @@ function alBar(){
       :AL.balErr?'<span class="alerr">'+esc(AL.balErr)+'</span>':'알리고 발송 준비됨')+' <button class="ttbtn" data-albal="1">'+(AL.bal||AL.balErr?'다시 확인':'남은 건수 확인')+'</button></div>';
   const n=(CT.list||[]).length;
   h+='<div class="alst">학부모 번호 '+(CT.list==null?'불러오는 중…':n?'<b>'+n+'명</b> ('+esc(String(CT.at).slice(0,10))+' 올림)':'<b style="color:#B42318">아직 없어요</b>')
+    +((CT.sets||[]).length?'<div class="ctsets">'+CT.sets.map(x=>'<span>📅 <b>'+esc(ttMd(x.from))+'부터</b> '+x.list.length+'명'+(x.from<=ymd(new Date())?' (지금 쓰는 중)':'')+' <button class="ttbtn" data-ctdel="'+esc(x.from)+'">지우기</button></span>').join('')+'</div>':'')
+    +(ctFut()?'<div class="ctsets"><span>이 문자는 <b>'+esc(ttMd(ctSetFor(ctDate).from))+'부터 반 명단</b>으로 보내요</span></div>':'')
     +' <label style="white-space:nowrap"><input type="checkbox" data-alkid="1"'+(alKid?' checked':'')+'> 학생 번호에도 같이 보내기</label>'+' <button class="ttbtn" data-ctopen="1">'+(n?'다시 올리기':'엑셀 올리기')+'</button> <button class="ttbtn" data-allog="1">발송 기록</button></div>';
   return h+'</div>';
 }
@@ -3665,10 +3737,12 @@ let alLogOpen=false, MJ=[];
 function viewMsg(){
   ttEnsure(); alInit(); ctLoad();
   if(!cfg.ttj||!cfg.ttj.id) return '<div class="note">시간표 데이터가 먼저 있어야 해요. 시간표 탭에서 올려 주세요.</div>';
-  ttUse(msgKind==='tt'?(cfg.ttplan&&cfg.ttplan.id?'ttplan':'ttj'):ttWhich(msgDate||sel));
+  if(msgTtK&&!(cfg[msgTtK]&&cfg[msgTtK].id))msgTtK='';
+  ttUse(msgKind==='tt'?(msgTtK||(cfg.ttplan&&cfg.ttplan.id?'ttplan':'ttj')):ttWhich(msgDate||sel));
   if(msgKind==='tt'&&TTS==='ttplan'&&!msgFrom){ const x=parse(cfg.ttplan.from); msgFrom=(x.getMonth()+1)+'월 '+x.getDate()+'일('+TTWK[x.getDay()]+')' }
   if(!ttj||ttjId!==TC().id) ttjLoad();
   if(!ttj||ttjId!==TC().id) return '<div class="note">시간표 불러오는 중…</div>';
+  ctDate=msgKind==='tt'?(ttIsTd(TTS)&&cfg[TTS]?cfg[TTS].from:TTS==='ttplan'&&cfg.ttplan?cfg.ttplan.from:ymd(new Date())):(msgDate||sel);
   let h=alBar()
    +'<div class="ttmode">'+[['tt','시간표 변경'],['sub','대체 수업'],['rt','재시험'],['note','알림장']].map(([k,l])=>'<button class="chip'+(msgKind===k?' on':'')+'" data-mk="'+k+'">'+l+'</button>').join('')+'</div>';
   if(ctImp) h+=ctImpView();
@@ -3678,9 +3752,12 @@ function viewMsg(){
     msgPrevLoad(); const ch=msgChanged();
     const cls=ttj.classes.map((c,ci)=>({c,ci})).sort((a,b)=>a.c.name.localeCompare(b.c.name));
     if(!Object.keys(msgOn).length&&ch) cls.forEach(x=>{ msgOn[x.c.name]=!!ch[x.c.name] });
-    h+='<div class="msgf"><label>적용일<input data-mfrom="1" value="'+esc(msgFrom)+'" placeholder="예: 1월 5일(월)"></label></div>'
+    const ks=['ttj'].concat(cfg.ttplan&&cfg.ttplan.id?['ttplan']:[]).concat(ttRngs().filter(k=>(cfg[k].to||cfg[k].from)>=ymd(new Date())));
+    if(ks.length>1)h+='<div class="chips msgtk">'+ks.map(k=>'<button class="chip'+(TTS===k?' on':'')+'" data-mtk="'+k+'">'+esc(k==='ttj'?'지금 시간표':k==='ttplan'?'계획 시간표':'📅 '+ttRngLab(k))+'</button>').join('')+'</div>';
+    h+='<div class="msgf"><label>'+(ttIsTd(TTS)?'기간':'적용일')+'<input data-mfrom="1" value="'+esc(msgFrom)+'" placeholder="'+(ttIsTd(TTS)?esc(ttRngLab(TTS)):'예: 1월 5일(월)')+'"></label></div>'
      +(TTS==='ttplan'?'<div class="tthelp"><b>계획 시간표</b>('+esc(cfg.ttplan.from)+'부터) 안내예요. 이미지도 계획 시간표로 만들어져요.</div>':'')
-     +'<div class="tthelp">'+(ch?(TTS==='ttplan'?'지금 시간표와':'이전 시간표와')+' 비교해서 <b>바뀐 반 '+Object.keys(ch).length+'개</b>를 골라 뒀어요.':'비교할 이전 시간표가 없어요. 보낼 반을 직접 골라 주세요.')+'</div>'
+     +'<div class="tthelp">'+(ch?(TTS==='ttj'?'마지막으로 안내한 뒤로':'지금 시간표와 비교해서')+' <b>바뀐 반 '+Object.keys(ch).length+'개</b>를 골라 뒀어요.':'비교할 이전 시간표가 없어요. 보낼 반을 직접 골라 주세요.')
+       +(TTS==='ttj'&&ch&&Object.keys(ch).length?' <button class="ttbtn" data-msent="1">✓ 안내 다 했어요 (다음부터 지금 시간표 기준)</button>':'')+'</div>'
      +'<div class="chips msgcls">'+cls.map(x=>'<button class="chip'+(msgOn[x.c.name]?' on':'')+'" data-mon="'+esc(x.c.name)+'">'+esc(x.c.name)+(ch&&ch[x.c.name]?' •':'')+'</button>').join('')+'</div>'
      +'<div class="chips"><button class="ttbtn" data-mall="1">전체 선택</button><button class="ttbtn" data-mnone="1">선택 해제</button>'+(ch?'<button class="ttbtn" data-mch="1">바뀐 반만</button>':'')+'</div>';
     cls.filter(x=>msgOn[x.c.name]).forEach(x=>{
@@ -4219,12 +4296,14 @@ function ttjView0(){
    +(ttj&&!ttNew&&!ttMk?(ttHub()):'')
    +(function(){ const more=['teacher','roster','count'], isMore=more.indexOf(ttMode)>=0, open=ttMoreOpen||isMore, B=(m,t)=>'<button class="chip'+(ttMode===m?' on':'')+'" data-ttm="'+m+'">'+t+'</button>';
       return '<div class="ttmode"><button class="chip'+(ttMode==='grid'||ttMode==='week'?' on':'')+'" data-ttm="grid">요일별</button>'+B('all','한 주')+B('class','반별')+'<button class="chip more'+(open?' open':'')+'" data-ttmore="1">더보기 '+(open?'▴':'▾')+'</button>'
-        +(open?'</div><div class="ttmode ttmode2">'+B('teacher','선생님별')+B('roster','반 구성')+B('count','과목 수'):'') })()
+        +(open?'</div><div class="ttmode ttmode2">'+B('teacher','선생님별')+B('roster','반별 인원')+B('count','과목 수'):'') })()
    +(need?'<button class="chip'+(ttMode==='miss'?' on':'')+'" data-ttm="miss">대체 미정</button>':'')+'</div>'
    +((ttMode==='grid'||ttMode==='week')?'<div class="ttdaysub">'+TT.map(x=>'<button class="chip'+(ttMode==='grid'&&x.w===cur?' on':'')+'" data-tt="'+x.w+'">'+x.k+'</button>').join('')+'<span class="sep"></span>'
       +[['MWFx','월수금'],['TTFx','화목금'],['MW','월수'],['TT','화목']].map(g=>'<button class="chip grp'+(ttMode==='week'&&ttWg===g[0]?' on':'')+'" data-ttwg="'+g[0]+'">'+g[1]+'</button>').join('')+'</div>':'')
    +(function(){ const a=ttDate(1), z=ttDate(5), md=x=>(x.getMonth()+1)+'/'+x.getDate(), now=ymd(ttDate.call?new Date():new Date()), th=ymd(a)<=ymd(new Date())&&ymd(new Date())<=ymd(z);
       return '<div class="ttwknav"><button class="btn ghost" data-ttwk="-7">◀</button><b>'+md(a)+' ~ '+md(z)+' 주</b><button class="btn ghost" data-ttwk="7">▶</button>'+(th?'':'<button class="btn ghost" data-ttwk="0">이번 주로</button>')+'</div>' })()
+   +(function(){ if(ttForce==='ttplan'&&TTS!=='ttplan')return ''; const bid=ttBaseId(TTS); if(!bid||bid===ttjId||!ttj||ttj._comp)return ''; const B=ttGet(bid,()=>{ if(tab==='tt')render() }); const ch=ttDiffCls(B,ttj); const n=ch?Object.keys(ch).length:0; if(!n)return '';
+      return '<div class="ttmsgbar">✉️ '+(TTS==='ttj'?'마지막 안내 뒤로 ':ttIsTd(TTS)?'이 기간 시간표에서 ':'계획 시간표에서 ')+'바뀐 반 <b>'+n+'개</b> ('+esc(Object.keys(ch).sort().slice(0,8).join(', '))+(n>8?' 외':'')+') <button class="btn" data-ttmsg="'+TTS+'">문자 보내기 ›</button></div>' })()
    +(ttIsTd(TTS)&&cfg[TTS]?'<div class="tdnote">📅 <b>기간별 시간표</b> · '+esc(ttRngLab(TTS))+' — 여기서 고치면 <b>이 기간에만</b> 바뀌어요.'+(ttForce?' <button class="btn ghost tdb" data-trdone="1">보기 끝내기</button>':'')+'</div>'
       :TDDATES.length?'<div class="tdnote">📅 '+TDDATES.map(ttMdw).join(', ')+'은 <b>기간별 시간표</b>로 보여요. 점선 칸을 누르면 그 날 시간표를 고칠 수 있어요.</div>':'')
    +'<div class="toolbar ttprt ttsave"><b>🖼 이미지로 저장</b><button class="btn ghost" data-ttimg="week">한 주 (타임별)</button><button class="btn ghost" data-ttimg="view">이 화면</button><button class="btn ghost" data-ttimg="cls">반별 전부</button></div>'
@@ -4280,6 +4359,7 @@ async function ttjApply(){
     const id=await upImg('data:image/json;base64,'+btoa(bin));
     if(ttMk&&ttMk.json){ K='ttplan'; ttForce='ttplan'; cfg.ttplan={from:ttMk.from}; ttMk=null }   // JSON으로 계획 만들기
     const C=cfg[K]||{}, old=C.id?{id:C.id,version:C.version,updated:C.updated,at:C.at}:null;
+    if(K==='ttj'&&old){ cfg.ttsent=cfg.ttsent||{}; if(!cfg.ttsent.ttj)cfg.ttsent.ttj=old.id }   // 문자 안내 기준: 처음 고치기 전 시간표
     cfg[K]=Object.assign({id,version:ttNew.o.version||'',updated:ttNew.o.updated||'',at:ymd(new Date()),prev:old},K==='ttplan'?{from:C.from}:ttIsTd(K)?{from:C.from,to:C.to,name:C.name||'',made:C.made||Date.now()}:{});
     TTS=K; ttj=ttNew.o; ttjId=id; TTM[id]=ttj; ttNew=null; ttShowImg=false;
     try{ localStorage.setItem('ttj-cache'+ttCK(K),JSON.stringify({id,txt:JSON.stringify(ttj)})) }catch(e){}
@@ -4471,6 +4551,9 @@ function wire(){ try{ ttFit() }catch(e){}
   document.querySelectorAll('[data-tmadd]').forEach(b=>b.onclick=()=>{ ttTm.push({name:'',role:'',color:'#cfd8e3',native:false,old:'',del:false,to:''}); render(); const ins=document.querySelectorAll('[data-tmn]'); if(ins.length)ins[ins.length-1].focus() });
   document.querySelectorAll('[data-tmsave]').forEach(b=>b.onclick=()=>ttTmSave());
   document.querySelectorAll('[data-mk]').forEach(b=>b.onclick=()=>{msgKind=b.dataset.mk;render()});
+  document.querySelectorAll('[data-mtk]').forEach(b=>b.onclick=()=>{ msgTtK=b.dataset.mtk; msgOn={}; msgTxt={}; msgFrom=''; ttPrev=null; render() });
+  document.querySelectorAll('[data-msent]').forEach(b=>b.onclick=()=>{ if(b.dataset.sure!=='1'){ b.dataset.sure='1'; b.textContent='정말 다 보냈나요? 한 번 더 누르면 기준을 바꿔요'; return } cfg.ttsent=cfg.ttsent||{}; cfg.ttsent.ttj=cfg.ttj.id; msgOn={}; ttPrev=null; saveCfg(); render(); toast('기준을 지금 시간표로 바꿨어요') });
+  document.querySelectorAll('[data-ttmsg]').forEach(b=>b.onclick=()=>{ const k=b.dataset.ttmsg; tab='msg'; msgKind='tt'; msgTtK=k==='ttj'?'ttj':k; msgOn={}; msgTxt={}; msgFrom=''; ttPrev=null; ttEdit=false; history.replaceState({a:1},''); window.scrollTo(0,0); render() });
   document.querySelectorAll('[data-mon]').forEach(b=>b.onclick=()=>{msgOn[b.dataset.mon]=!msgOn[b.dataset.mon];render()});
   document.querySelectorAll('[data-mall]').forEach(b=>b.onclick=()=>{ttj.classes.forEach(c=>msgOn[c.name]=true);render()});
   document.querySelectorAll('[data-mnone]').forEach(b=>b.onclick=()=>{ttj.classes.forEach(c=>msgOn[c.name]=false);render()});
@@ -4483,12 +4566,26 @@ function wire(){ try{ ttFit() }catch(e){}
   document.querySelectorAll('[data-albal]').forEach(b=>b.onclick=async()=>{ if(!AL.mcp)return; b.disabled=true; b.textContent='확인 중…';
     try{ const r=await AL.mcp.callTool('Aligo','check_balance',{},{cache:false}); AL.bal=r.payload||{}; AL.balErr='' }catch(e){ AL.bal=null; AL.balErr=alErr(e) } render() });
   document.querySelectorAll('[data-ctopen]').forEach(b=>b.onclick=()=>{ctImp=!ctImp;CTI=null;render()});
+  document.querySelectorAll('[data-stp]').forEach(b=>b.onclick=()=>{ stSel=b.dataset.stp; stEd=null; render() });
+  document.querySelectorAll('[data-stdel]').forEach(b=>b.onclick=async()=>{ if(b.dataset.sure!=='1'){ b.dataset.sure='1'; b.textContent='정말 지울까요?'; return } await ctDelSet(b.dataset.stdel); stSel=null; render(); toast('지웠어요') });
+  document.querySelectorAll('[data-sted]').forEach(b=>b.onclick=()=>{ const i=+b.dataset.sted, card=b.closest('.stcard'), nm=card&&card.classList.contains('lost')?'__lost':(card.querySelector('.sth b')||{}).textContent; stEd={i,cls:nm}; render() });
+  document.querySelectorAll('[data-stadd]').forEach(b=>b.onclick=()=>{ stEd={i:-1,cls:b.dataset.stadd}; render() });
+  document.querySelectorAll('[data-stno]').forEach(b=>b.onclick=()=>{ stEd=null; render() });
+  const stCur=()=>{ const L=(stSel?((CT.sets||[]).find(x=>x.from===stSel)||{}).list:CT.list)||[]; return L.map(x=>Object.assign({},x)) };
+  document.querySelectorAll('[data-stsave]').forEach(b=>b.onclick=async()=>{ const v=k=>((document.querySelector('[data-ste="'+k+'"]')||{}).value||'').trim(), L=stCur();
+    const c={name:v('name'),cls:v('cls').split(/[,，]/).map(x=>x.trim()).filter(Boolean),parent:v('parent'),parent2:stEd.i>=0?(L[stEd.i].parent2||''):'',kid:v('kid'),status:v('status')};
+    if(!c.name)return toast('이름을 넣어 주세요'); if(stEd.i>=0)L[stEd.i]=c; else L.push(c);
+    try{ await ctWrite(stSel||'',L); stEd=null; render(); toast('저장했어요') }catch(e){ toast('저장하지 못했어요') } });
+  document.querySelectorAll('[data-stx]').forEach(b=>b.onclick=async()=>{ if(b.dataset.sure!=='1'){ b.dataset.sure='1'; b.textContent='정말 뺄까요?'; return } const L=stCur(); L.splice(stEd.i,1);
+    try{ await ctWrite(stSel||'',L); stEd=null; render(); toast('명단에서 뺐어요') }catch(e){ toast('저장하지 못했어요') } });
   document.querySelectorAll('[data-ctx]').forEach(b=>b.onclick=()=>{ctImp=false;CTI=null;render()});
   document.querySelectorAll('[data-ctfile]').forEach(b=>b.onchange=async()=>{ const f=b.files&&b.files[0]; if(!f)return; toast('엑셀 읽는 중…');
     try{ await ctRead(f) }catch(e){ toast((e&&e.message)||'엑셀을 읽지 못했어요') } render() });
   document.querySelectorAll('[data-ctm]').forEach(b=>b.onchange=()=>{ if(CTI){ CTI.map[b.dataset.ctm]=+b.value; render() } });
   document.querySelectorAll('[data-ctsave]').forEach(b=>b.onclick=async()=>{ b.disabled=true;
-    try{ await ctSave(ctBuild()); ctImp=false; CTI=null; toast('학부모 번호를 저장했어요') }catch(e){ toast('저장하지 못했어요') } render() });
+    try{ const fr=CTI.from||''; await ctSave(ctBuild(),fr,CTI.file); ctImp=false; CTI=null; toast(fr&&fr>ymd(new Date())?ttMd(fr)+'부터 쓸 반 명단을 저장했어요':'학부모 번호를 저장했어요') }catch(e){ toast('저장하지 못했어요') } render() });
+  document.querySelectorAll('[data-ctfrom]').forEach(b=>b.onchange=()=>{ CTI.from=b.value; render() });
+  document.querySelectorAll('[data-ctdel]').forEach(b=>b.onclick=async()=>{ if(b.dataset.sure!=='1'){ b.dataset.sure='1'; b.textContent='정말 지울까요?'; return } await ctDelSet(b.dataset.ctdel); render(); toast('지웠어요') });
   document.querySelectorAll('[data-allog]').forEach(b=>b.onclick=()=>{alLogOpen=!alLogOpen;AL.log=null;render()});
   document.querySelectorAll('[data-almy]').forEach(b=>{ b.oninput=()=>{AL.my=b.value.trim()}; b.onchange=()=>{ try{localStorage.setItem('al-my',AL.my)}catch(e){} render() } });
   document.querySelectorAll('[data-altest]').forEach(b=>b.onclick=()=>{ if(MJ[0]&&phoneOk(AL.my))alSend([MJ[0]],true) });
@@ -4610,6 +4707,12 @@ function wire(){ try{ ttFit() }catch(e){}
   document.querySelectorAll('[data-sjadd]').forEach(b=>b.onclick=()=>{ ttSj.push({old:'',name:'',del:false,to:''}); render(); setTimeout(()=>{ const L=document.querySelectorAll('[data-sjn]'); if(L.length)L[L.length-1].focus() },30) });
   document.querySelectorAll('[data-sjsave]').forEach(b=>b.onclick=ttSjSave);
   document.querySelectorAll('[data-sjx]').forEach(b=>b.onclick=()=>{ ttSj=null; render() });
+  document.querySelectorAll('[data-stcp]').forEach(b=>b.onclick=()=>{ stNew={from:''}; render() });
+  document.querySelectorAll('[data-stnx]').forEach(b=>b.onclick=()=>{ stNew=null; render() });
+  document.querySelectorAll('#stnf').forEach(el=>el.onchange=()=>{ stNew.from=el.value });
+  document.querySelectorAll('[data-stmk]').forEach(b=>b.onclick=async()=>{ const f=(stNew&&stNew.from)||''; if(!f)return toast('적용 시작일을 골라 주세요'); if(f<=ymd(new Date()))return toast('오늘 뒤 날짜로 골라 주세요 (지금 명단은 바로 고치면 돼요)');
+    const src=stSel?(((CT.sets||[]).find(x=>x.from===stSel)||{}).list||[]):(CT.list||[]);
+    try{ await ctSave(JSON.parse(JSON.stringify(src)),f,'복사'); stNew=null; stSel=f; render(); toast(ttMd(f)+'부터 쓸 명단을 만들었어요') }catch(e){ toast('저장하지 못했어요') } });
   document.querySelectorAll('[data-tdmk]').forEach(b=>b.onclick=()=>{ const day=b.dataset.tdmk; if(!ttj)return;
     const o=JSON.parse(JSON.stringify(ttj)), x=parse(day); o.version=(o.version||'')+' · '+(x.getMonth()+1)+'/'+x.getDate()+' 임시';
     const n=new Date(); o.updated=ymd(n)+' '+pad(n.getHours())+':'+pad(n.getMinutes());
@@ -5606,12 +5709,12 @@ function aTop(){
   if(!AWS)AWS=amonday(sel);
   const today=ymd(new Date()), base=aBase(), n=7*(2*AWEEKS+1), days=[]; for(let i=0;i<n;i++)days.push(shift(base,i));
   const y=+AWS.slice(0,4), m=+AWS.slice(5,7);
-  if(tab!=='day') return '<div class="atop"><div class="amrow"><b style="cursor:default">'+(tab==='tt'?'시간표':'달력')+'</b><button class="ame" data-amenu aria-label="내 메뉴"></button></div>'
-   +'<div class="atabs">'+[['day','시험'],['tt','시간표'],['cal','달력']].map(([k,t])=>'<button class="'+(tab===k?'on':'')+'" data-atab="'+k+'">'+t+'</button>').join('')+'</div></div>';
+  if(tab!=='day') return '<div class="atop"><div class="amrow"><b style="cursor:default">'+(tab==='tt'?'시간표':tab==='st'?'반 구성':'달력')+'</b><button class="ame" data-amenu aria-label="내 메뉴"></button></div>'
+   +'<div class="atabs">'+[['day','시험'],['tt','시간표'],['cal','달력'],['st','반 구성']].map(([k,t])=>'<button class="'+(tab===k?'on':'')+'" data-atab="'+k+'">'+t+'</button>').join('')+'</div></div>';
   return '<div class="atop"><div class="amrow"><button class="aar" data-awk="-1" aria-label="이전 주">‹</button><b data-acal><span id="aml">'+y+'년 '+m+'월</span> <span class="acar">▼</span></b><button class="aar" data-awk="1" aria-label="다음 주">›</button>'
    +'<button class="atdy" data-atoday>오늘</button><button class="ame" data-amenu aria-label="내 메뉴"></button></div>'
    +(tab==='day'?'<div class="aweek" id="awk">'+days.map(d=>'<button class="awd'+(d===sel?' on':'')+(isHol(d)?' hol':'')+'" data-aday="'+d+'"><span>'+AWK[parse(d).getDay()]+'</span><i>'+parse(d).getDate()+'</i></button>').join('')+'</div>':'')
-   +'<div class="atabs">'+[['day','시험'],['tt','시간표'],['cal','달력']].map(([k,t])=>'<button class="'+(tab===k?'on':'')+'" data-atab="'+k+'">'+t+'</button>').join('')+'</div></div>' }
+   +'<div class="atabs">'+[['day','시험'],['tt','시간표'],['cal','달력'],['st','반 구성']].map(([k,t])=>'<button class="'+(tab===k?'on':'')+'" data-atab="'+k+'">'+t+'</button>').join('')+'</div></div>' }
 function aExBox(r,d,own){
   const id=r.it.id, e=entry(d,id), urls=aImgs(d,id).map(imgSrc);
   const kids=own?aKids(i=>i.parent===own):aKids(i=>i.ex===id&&i.from===d&&!i.parent);
@@ -5823,7 +5926,7 @@ render=function(){
   try{
     if(c.s==='add')H=aAddScr(); else if(c.s==='ex')H=aExScr(); else if(c.s==='cls')H=aClsScr(); else if(c.s==='fx')H=aFxScr(); else if(c.s==='ed')H=aEdScr();
     else{ H=(tab==='doc'||tab==='msg')?'<div class="ahd"><button class="abk" data-atab="day">‹</button><h1>'+(tab==='doc'?'서류':'문자 (테스트)')+'</h1></div>':aTop();
-      H+= tab==='day'?aList():tab==='tt'?viewTime():tab==='cal'?viewCal():tab==='doc'?viewDocs():tab==='msg'?viewMsg():aList() }
+      H+= tab==='day'?aList():tab==='tt'?viewTime():tab==='cal'?viewCal():tab==='st'?viewSt():tab==='doc'?viewDocs():tab==='msg'?viewMsg():aList() }
   }catch(err){ console.error(err); H=renderErr(err) }
   H+=aOverlay();
   document.body.classList.toggle('aw',c.s!=='list'||tab==='day'||tab==='doc'||tab==='msg'); document.body.classList.toggle('asub',c.s!=='list'); document.body.classList.toggle('att',c.s==='list'&&tab==='tt');
