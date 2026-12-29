@@ -654,9 +654,10 @@ var PV=window.PV||null;
   .acar{font-size:14px}
   .atdy{border:none;background:#2B2B2B;color:#fff;border-radius:999px;padding:4px 12px;font-size:13px;font-weight:700;cursor:pointer;margin-left:2px;font-family:inherit}
   .ame{margin-left:auto;width:30px;height:30px;border-radius:50%;background:#666;flex:none;border:none;cursor:pointer;padding:0}
-  .aweek{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain}
+  .awd.w0{scroll-snap-align:none}
+  .aweek{display:flex;overflow-x:auto;scroll-snap-type:none!important;scroll-behavior:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain}
   .aweek::-webkit-scrollbar{display:none}
-  .awd{flex:0 0 calc(100%/7);scroll-snap-align:start;border:none;background:none;display:flex;flex-direction:column;align-items:center;gap:2px;padding:2px 0 8px;cursor:pointer;font-size:13px;color:#2B2B2B;font-family:inherit}
+  .awd{flex:0 0 calc(100%/7);scroll-snap-align:none;border:none;background:none;display:flex;flex-direction:column;align-items:center;gap:2px;padding:2px 0 8px;cursor:pointer;font-size:13px;color:#2B2B2B;font-family:inherit}
   .awd i{font-style:normal;width:30px;height:30px;display:flex;align-items:center;justify-content:center;border-radius:50%;font-size:15px}
   .awd.on i{background:#2B2B2B;color:#fff;font-weight:700}
   .awd.hol{color:#B8332A}
@@ -771,10 +772,6 @@ var PV=window.PV||null;
 .wkt{border-collapse:collapse;width:100%;font-size:12.5px;table-layout:fixed;break-inside:avoid;page-break-inside:avoid}.wkt th,.wkt td{border:1px solid #999;padding:2px 3px;vertical-align:top}.wkt thead th{background:#eee}.wkt th.wg{width:96px;background:#2B2B2B;color:#fff;font-size:15px}.wkt th.wn{text-align:left;background:#fafafa}.wkt th.wn small{display:block;font-weight:400;color:#666;font-size:10.5px}
 .wkt .wz{background:repeating-linear-gradient(45deg,#f4f4f4 0 4px,#fff 4px 8px)}.wkt .wp{border-radius:3px;padding:1px 3px;margin:1px 0;color:#1d1d1d;line-height:1.25;word-break:keep-all;overflow-wrap:anywhere}.wkt .wp i{display:inline-block;width:6px;height:6px;border-radius:50%;margin-right:2px;vertical-align:middle}.wkt .wp small{display:block;color:#555;font-size:10.5px}.wkt .wp.ws{color:#666}.wkt .wp u{font-size:10px;color:#7a4b00;text-decoration:none}
   @media (min-width:1000px){   /* 노트북 · 컴퓨터: 넓게 펼쳐서 한눈에 */
-    .wrap{max-width:1440px;padding:0 24px}
-    body.aw:not(.asub) #main{max-width:1440px}
-    .acards{display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:14px;align-items:start}
-    .acards .acard{margin-bottom:0}
     .ttslot{display:inline-block;vertical-align:top;width:calc(50% - 16px);margin-right:16px}
     .ttg,.tta,.ttw{width:100%}
     .ttg th,.ttg td,.tta th,.tta td,.ttw td.wk{width:auto;max-width:none}
@@ -782,6 +779,9 @@ var PV=window.PV||null;
     .tsheet{max-width:760px}
     .tthubc{flex-wrap:wrap}
     body.att .wrap,body.att #main{max-width:none!important;padding:0 24px}
+    body.att .atop{max-width:480px;margin-left:auto;margin-right:auto}
+    body.att #main>*{margin-left:auto;margin-right:auto}
+    body.att .ttbody{margin-left:auto;margin-right:auto}
     body.att .atop,body.att .ttmode,body.att .ttdaysub,body.att .toolbar,body.att .tthub,body.att .ttwknav,body.att .tdnote,body.att #main>.note,body.att .ttmeta,body.att .tthelp,body.att .ttpick,body.att .trp,body.att .ttwhen,body.att .ttlg{max-width:900px}   /* 위 탭 · 버튼은 늘리지 않고 */
     body.att .ttbody{white-space:nowrap;width:max-content;max-width:none}     /* 시간표만: 원래 비율 그대로, 화면에 맞게 배율로 키우거나 줄임 */
     body.att .ttbody>*{white-space:normal}
@@ -5647,7 +5647,7 @@ function aRows(key,d){   // 고정 시험 + 그날 답지·범위가 올라가 �
     if(!it||it.kind==='retest'||aKeyOf(it.cls,d)!==key)return;
     const r=resolve(Object.assign({},it,{until:null,off:false,hide:[],skip:[]}),d,true)||{kind:it.kind,cls:it.cls,n:headcount(it.cls),label:it.label||'',book:it.book||'',src:it.src||'',note:it.note||''};
     r.it=it; rows.push(r); seen[id]=1 });
-  return rows }
+  return rows.sort((a,b)=>(aIsFix(a)?1:0)-(aIsFix(b)?1:0)) }   // 고정 시험은 아래로
 const aOff=(key,d)=>cancelledOn(d).filter(x=>aKeyOf(x.r.cls,d)===key&&!AHIDE[x.r.kind]);
 const aQty=(r,d)=>{ const e=entry(d,r.it.id); return e.qty!=null?e.qty:(r.n||0) };
 const aIsFix=r=>r.kind==='seq'||r.kind==='book'||(r.kind==='manual'&&!!(r.it.book||r.book));
@@ -5713,7 +5713,7 @@ function aTop(){
    +'<div class="atabs">'+[['day','시험'],['tt','시간표'],['cal','달력'],['st','반 구성']].map(([k,t])=>'<button class="'+(tab===k?'on':'')+'" data-atab="'+k+'">'+t+'</button>').join('')+'</div></div>';
   return '<div class="atop"><div class="amrow"><button class="aar" data-awk="-1" aria-label="이전 주">‹</button><b data-acal><span id="aml">'+y+'년 '+m+'월</span> <span class="acar">▼</span></b><button class="aar" data-awk="1" aria-label="다음 주">›</button>'
    +'<button class="atdy" data-atoday>오늘</button><button class="ame" data-amenu aria-label="내 메뉴"></button></div>'
-   +(tab==='day'?'<div class="aweek" id="awk">'+days.map(d=>'<button class="awd'+(d===sel?' on':'')+(isHol(d)?' hol':'')+'" data-aday="'+d+'"><span>'+AWK[parse(d).getDay()]+'</span><i>'+parse(d).getDate()+'</i></button>').join('')+'</div>':'')
+   +(tab==='day'?'<div class="aweek" id="awk">'+days.map((d,i)=>'<button class="awd'+(i%7===0?' w0':'')+(d===sel?' on':'')+(isHol(d)?' hol':'')+'" data-aday="'+d+'"><span>'+AWK[parse(d).getDay()]+'</span><i>'+parse(d).getDate()+'</i></button>').join('')+'</div>':'')
    +'<div class="atabs">'+[['day','시험'],['tt','시간표'],['cal','달력'],['st','반 구성']].map(([k,t])=>'<button class="'+(tab===k?'on':'')+'" data-atab="'+k+'">'+t+'</button>').join('')+'</div></div>' }
 function aExBox(r,d,own){
   const id=r.it.id, e=entry(d,id), urls=aImgs(d,id).map(imgSrc);
@@ -5822,7 +5822,7 @@ function aExScr(){ const S=acur(), it=cfg.items.find(i=>i.id===S.id); if(!it){ r
     else if(S.pz){ h+='<div class="anote" style="margin-top:12px">언제부터 다시 보나요?</div><label class="adfield" style="margin-top:6px"><span>'+afull(S.pz)+'</span>'+AI.cal+'<input type="date" id="apz" value="'+S.pz+'"></label>'
         +'<div class="apf" style="margin-top:0"><button class="abtn gray" data-apzx>취소</button><button class="abtn" data-apzok>이 날부터 다시 보기</button></div>' }
     else h+='<div class="aopts" style="margin-top:12px">'
-        +(r.num!=null?'<button class="abtn line" data-ttacx="next">다음 수업으로 미루기</button>':'')
+        +(r.num!=null?'<button class="abtn line" data-acx="next">다음 수업으로 미루기</button>':'')
         +'<button class="abtn line" data-apz>한동안 쉬기</button></div>';
     h+='</div>' }
   h+=aPhotoBox(S,'답지')
@@ -5901,7 +5901,7 @@ function aOverlay(){ if(!AO)return '';
     +'<button data-amt="doc">서류</button><button data-amt="msg">문자 (테스트)</button><button data-amt="sync">최신으로 불러오기</button>'+(deferredPrompt?'<button data-amt="inst">앱으로 설치</button>':'')+'</div></div>';
   if(AO.t==='cal'){ const y=+AO.m.slice(0,4), mo=+AO.m.slice(5,7), off=(parse(AO.m+'-01').getDay()+6)%7, n=new Date(y,mo,0).getDate(), today=ymd(new Date());
     let g='월화수목금토일'.split('').map(w=>'<i>'+w+'</i>').join(''); for(let i=0;i<off;i++)g+='<span></span>';
-    for(let d=1;d<=n;d++){ const s2=AO.m+'-'+String(d).padStart(2,'0'); g+='<button class="'+(s2===sel?'on':'')+(s2===today?' td':'')+'" data-ttacd="'+s2+'">'+d+'</button>' }
+    for(let d=1;d<=n;d++){ const s2=AO.m+'-'+String(d).padStart(2,'0'); g+='<button class="'+(s2===sel?'on':'')+(s2===today?' td':'')+'" data-acd="'+s2+'">'+d+'</button>' }
     return '<div class="aov" data-aovx><div class="apop acal"><div class="ch"><button data-acm="-1">‹</button><b>'+y+'년 '+mo+'월</b><button data-acm="1">›</button></div><div class="acg">'+g+'</div></div></div>' }
   if(AO.t==='rt'){ const pool=AO.pool||roster(AO.cls), any=Object.values(AO.pick).some(Boolean);
     return '<div class="aov" data-aovx><div class="apop"><h3>'+esc(AO.name)+' '+arname(AO.round)+(AO.id?' 수정':'')+'</h3>'
@@ -5957,9 +5957,9 @@ function aWire(){
     wk.scrollLeft=AWSL!=null?AWSL:idx(AWS||amonday(sel))*cw();
     if(AWSL==null)requestAnimationFrame(()=>{ wk.scrollLeft=idx(AWS||amonday(sel))*cw(); lab() });
     wk.onscroll=()=>{ AWSL=wk.scrollLeft; lab() }; lab();
-    let md0=null; wk.onpointerdown=e=>{ if(e.pointerType!=='mouse')return; md0={x:e.clientX,s:wk.scrollLeft,m:false}; wk.style.scrollSnapType='none' };
+    let md0=null; wk.onpointerdown=e=>{ if(e.pointerType!=='mouse')return; md0={x:e.clientX,s:wk.scrollLeft,m:false} };
     wk.onpointermove=e=>{ if(!md0)return; const dx=e.clientX-md0.x; if(Math.abs(dx)>4)md0.m=true; wk.scrollLeft=md0.s-dx };
-    wk.onpointerup=wk.onpointerleave=()=>{ if(!md0)return; if(md0.m)wk._drag=Date.now(); md0=null; wk.style.scrollSnapType=''; wk.scrollTo({left:Math.round(wk.scrollLeft/cw())*cw(),behavior:'smooth'}) };
+    wk.onpointerup=wk.onpointerleave=()=>{ if(!md0)return; if(md0.m)wk._drag=Date.now(); md0=null };   // 놓은 자리에 그대로 (주 단위로 끌어당기지 않음)
     on('[data-awk]',b=>wk.scrollBy({left:(+b.dataset.awk)*wk.clientWidth,behavior:'smooth'}));
     on('[data-aday]',b=>{ if(wk._drag&&Date.now()-wk._drag<300)return; go(b.dataset.aday) }); }
   else on('[data-awk]',b=>{ go(shift(sel,7*(+b.dataset.awk))) });
