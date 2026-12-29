@@ -3335,7 +3335,7 @@ function viewSt(){
   h+=clspLine()+sbView();
   if(ctImp)h+=ctImpView();
   const L=cur.list, cls=T?T.classes.slice().sort((a,b)=>a.name.localeCompare(b.name,'ko',{numeric:true})):[];
-  const inCls=(c,name)=>(c.cls||[]).some(x=>ttMem2(name).map(nmKey).indexOf(nmKey(x))>=0);
+  const inCls=(c,name)=>ctClsOf(c).some(x=>ttMem2(name).map(y=>nmKey(y).toUpperCase()).indexOf(nmKey(x).toUpperCase())>=0);
   const parts={}; cls.forEach(c=>ttMem2(c.name).forEach(x=>parts[nmKey(x)]=1));
   const chip=(c)=>{ const i=L.indexOf(c), ok=phoneOk(c.parent)||phoneOk(c.parent2), out=ctOut(c);
     return '<button class="stc'+(ok?'':' nop')+(out?' out':'')+'" data-sted="'+i+'" title="'+esc([c.parent,c.kid].filter(Boolean).join(' / '))+'">'+esc(c.name)+(out?' <small>'+esc(c.status)+'</small>':'')+'</button>' };
@@ -3347,7 +3347,7 @@ function viewSt(){
   h+='<div class="stgrid">'+cls.map(c=>{ const M=L.filter(x=>inCls(x,c.name)), days=TTK.filter(k=>c.days.some(d=>d.day===k)).join('');
       return '<div class="stcard"><div class="sth"><b>'+esc(c.name)+'</b><span>'+esc([c.homeroom,days].filter(Boolean).join(' · '))+'</span><em>'+M.length+'명</em></div>'
         +'<div class="stcs">'+M.map(chip).join('')+'<button class="stc add" data-stadd="'+esc(c.name)+'">＋</button></div>'+edBox(c.name)+'</div>' }).join('')+'</div>';
-  const lost=L.filter(x=>!(x.cls||[]).some(y=>parts[nmKey(y)]));
+  const lost=L.filter(x=>!ctClsOf(x).some(y=>parts[nmKey(y)]||parts[nmKey(y).toUpperCase()]));
   if(T&&lost.length)h+='<div class="stcard lost"><div class="sth"><b>이 시간표에 없는 반 학생</b><em>'+lost.length+'명</em></div><div class="tthelp">반 이름이 시간표와 달라요. 눌러서 반을 고쳐 주세요.</div><div class="stcs">'+lost.map(c=>chip(c).replace('</button>',' <small>('+esc((c.cls||[]).join(', ')||'반 없음')+')</small></button>')).join('')+'</div>'+edBox('__lost')+'</div>';
   if(!T)h+='<div class="note">시간표를 불러오는 중이에요…</div>';
   return h;
@@ -3655,23 +3655,31 @@ function ctSetFor(d){ d=d||ymd(new Date()); let b=null; (CT.sets||[]).forEach(x=
 const ctL=()=>{ const x=ctSetFor(ctDate); return x?x.list:(CT.list||[]) };
 const ctFut=()=>!!ctSetFor(ctDate);
 const nmKey=s=>String(s||'').replace(/\s/g,'');
+function ctSplit(n){ n=String(n||'').trim(); const m=n.match(/^([가-힣]{2,5})(.*)$/); if(!m)return {base:n,tags:[]};
+  const tags=m[2].split(/[\s,\/&+()\[\]{}<>·_]+/).map(x=>x.replace(/^-+|-+$/g,'').toUpperCase()).filter(x=>/^[A-Z][A-Z0-9-]*$/.test(x));
+  return {base:m[1],tags} }                                   // '홍길동 (신입)' 같은 메모도 이름만 봄
+const ctBase=n=>nmKey(ctSplit(n).base);                        // 이름만 (붙여 둔 반 이름 뺌)
+const ctClsOf=c=>(c.cls||[]).concat(ctSplit(c.name).tags);     // 적어 둔 반 + 이름에 붙인 반
 const ctOut=c=>/휴원|퇴원|종료|대기/.test(c.status||'');
 let alKid=true; try{ alKid=localStorage.getItem('al-kid')!=='0' }catch(e){}
 const ctPh=c=>[c.parent,c.parent2].concat(alKid?[c.kid]:[]).map(phoneN).filter(phoneOk).filter((p,i,a)=>a.indexOf(p)===i);
 const alWho=()=>alKid?'받는 번호 (학부모+학생)':'받는 학부모';
 function ctFind(name,part){
-  const k=nmKey(name), L=ctL().filter(c=>nmKey(c.name)===k);
+  const k=ctBase(name), want=ctSplit(name).tags, L=ctL().filter(c=>ctBase(c.name)===k);
   if(L.length<=1)return L[0]||null;
-  return L.find(c=>(c.cls||[]).some(x=>nmKey(x)===nmKey(part)))||L[0];
+  const P=[part].concat(want).filter(Boolean).map(x=>nmKey(x).toUpperCase());
+  return L.find(c=>ctSplit(c.name).tags.some(x=>P.indexOf(x)>=0))       // 이름에 붙인 반이 맞는 학생 먼저
+    ||L.find(c=>(c.cls||[]).some(x=>P.indexOf(nmKey(x).toUpperCase())>=0))
+    ||null;                                                            // 같은 이름이 여럿인데 반으로 못 가리면 보내지 않음 (엉뚱한 집에 가지 않게)
 }
 /* 반 이름(합반 'TPD+TPD-1', 'TPE & TPE-1')의 학부모 번호 */
 function ctFor(clsName){
   const parts=String(clsName||'').split(/[+&]/).map(x=>x.trim()).filter(Boolean), to=[], miss=[], seen={}, nm={};
   parts.forEach(pt=>{
     let names=[]; if(!ctFut()){ try{ names=roster(pt)||[] }catch(e){} }   // 날짜별 명단을 쓰는 날은 그 명단의 반만
-    ctL().forEach(c=>{ if((c.cls||[]).some(x=>nmKey(x)===nmKey(pt))&&names.map(nmKey).indexOf(nmKey(c.name))<0)names=names.concat([c.name]) });
-    names.forEach(n=>{ if(nm[nmKey(n)])return; nm[nmKey(n)]=1;
-      const c=ctFind(n,pt); if(c&&ctOut(c))return;
+    ctL().forEach(c=>{ if(ctClsOf(c).some(x=>nmKey(x).toUpperCase()===nmKey(pt).toUpperCase())&&names.map(nmKey).indexOf(nmKey(c.name))<0)names=names.concat([c.name]) });
+    names.forEach(n=>{ const c=ctFind(n,pt), key=c?'c'+ctL().indexOf(c):'n'+ctBase(n)+'|'+pt; if(nm[key])return; nm[key]=1;
+      if(c&&ctOut(c))return;
       const ps=c?ctPh(c):[];
       if(!ps.length){ miss.push(n); return }
       ps.forEach(p=>{ if(!seen[p]){ seen[p]=1; to.push(p) } });
@@ -3685,7 +3693,7 @@ function ctForNote(cls,ds){              // 알림장 받는 학생 · 번호 (�
   const outs=d&&typeof ttOuts==='function'?ttOuts(c,wk):[], ins=d&&typeof ttIns==='function'?ttIns(d):[];
   const parts=String(cls||'').split(/[+&]/).map(x=>x.trim()).filter(Boolean), kids=[], seenN={};
   parts.forEach(pt=>{ let names=[]; if(!ctFut()){ try{ names=roster(pt)||[] }catch(e){} }
-    ctL().forEach(x=>{ if((x.cls||[]).some(y=>nmKey(y)===nmKey(pt))&&names.map(nmKey).indexOf(nmKey(x.name))<0)names=names.concat([x.name]) });
+    ctL().forEach(x=>{ if(ctClsOf(x).some(y=>nmKey(y).toUpperCase()===nmKey(pt).toUpperCase())&&names.map(nmKey).indexOf(nmKey(x.name))<0)names=names.concat([x.name]) });
     names.forEach(n=>{ if(seenN[nmKey(n)])return; seenN[nmKey(n)]=1; if(outs.some(o=>nmKey(o.n)===nmKey(n)))return;
       const x=ctFind(n,pt); if(x&&ctOut(x))return; kids.push({n,ps:x?ctPh(x):[]}) }) });
   ins.forEach(g=>{ if(seenN[nmKey(g.n)])return; seenN[nmKey(g.n)]=1; kids.push({n:g.n,ps:ctOne(g.n,g.from),guest:g.from}) });
@@ -3695,7 +3703,7 @@ function ctForNote(cls,ds){              // 알림장 받는 학생 · 번호 (�
 }
 function ctOne(name,cls){
   const parts=String(cls||'').split(/[+&]/).map(x=>x.trim());
-  const c=ctFind(name,parts[0]); if(!c||ctOut(c))return [];
+  let c=null; parts.some(p=>(c=ctFind(name,p))); if(!c||ctOut(c))return [];
   return ctPh(c);
 }
 
@@ -5894,7 +5902,7 @@ function ctAuto(){   // 비밀번호를 한 번 넣은 기기면 조용히 명�
 function rosterSet(d){ try{ return CT.list!=null?ctSetFor(d):null }catch(e){ return null } }   // 그 날 쓰는 기간별 명단 (없으면 null = 지금 명단)
 function rosterOn(cls,d){ const x=rosterSet(d); if(!x)return roster(cls);
   const ps=String(cls||'').split(/[+&]/).map(y=>nmKey(y.trim())).filter(Boolean), seen={}, out=[];
-  (x.list||[]).forEach(c=>{ if(ctOut(c))return; if(!(c.cls||[]).some(y=>ps.indexOf(nmKey(y))>=0))return; const k=nmKey(c.name); if(seen[k])return; seen[k]=1; out.push(c.name) });
+  (x.list||[]).forEach(c=>{ if(ctOut(c))return; if(!ctClsOf(c).some(y=>ps.indexOf(nmKey(y))>=0||ps.map(z=>z.toUpperCase()).indexOf(nmKey(y).toUpperCase())>=0))return; const k=nmKey(c.name); if(seen[k])return; seen[k]=1; out.push(c.name) });
   return out }
 function headcountOn(cls,d){ if(rosterSet(d))return rosterOn(cls,d).length; const k=(typeof aKids27==='function')?aKids27(cls,d):null; return k?k.length:headcount(cls) }
 function aWdsGap(d){   // 이 날짜의 시간표(지금/계획)와 요일이 다른 고정 시험들
