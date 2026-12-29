@@ -808,6 +808,7 @@ var PV=window.PV||null;
   .stcs{display:flex;flex-wrap:wrap;gap:5px}.stc{border:1px solid #ccc;background:#fafafa;border-radius:14px;padding:3px 9px;font:inherit;font-size:13px;cursor:pointer}.stc.nop{border-color:#E5484D;color:#B3261E}.stc.out{opacity:.5}.stc.add{border-style:dashed;color:#666}
   .sted{margin-top:8px;background:#F4F1FA;border-radius:10px;padding:8px}
   .stnew{display:flex;flex-wrap:wrap;gap:8px;align-items:center;background:#EAF3FF;border-radius:10px;padding:8px 10px;margin:6px 0}.stnew input{font:inherit;padding:4px 6px}.stnew small{color:#555}
+  .anott{font-size:12px;color:#8A5300;background:#FFF1D6;border-radius:8px;padding:6px 8px;margin:0 48px 8px 0}
   .tthub{border:2px solid #2B2B2B;border-radius:14px;padding:12px;margin:8px 0;background:#fff}.tthubh{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}.tthubh b{font-size:16px}
   .tthubc{margin-bottom:8px}.tthubhint{font-size:13px;color:#555;background:#F4F1FA;border-radius:10px;padding:10px}.tthub .ttpick,.tthub .trp{margin-top:4px}.tthubgo{background:#2B2B2B!important;color:#fff!important}
   .chip.delx{background:#FDECEA;color:#B3261E;border-color:#B3261E;text-decoration:line-through}
@@ -835,7 +836,12 @@ var PV=window.PV||null;
   .aopts small{display:block;font-weight:400;color:#666;font-size:12px}
   .anote{font-size:13px;color:#555;margin-top:6px}
   .adel{display:block;margin:24px auto 0;border:none;background:none;color:#E0382D;text-decoration:underline;font-size:15px;cursor:pointer;font-family:inherit}
-  .abar{position:fixed;left:0;right:0;bottom:0;z-index:30;background:#fff;padding:10px 16px calc(12px + env(safe-area-inset-bottom))}
+  .awds{background:#FFF4E5;border:1px solid #F5C27A;border-radius:12px;padding:12px 14px;margin:0 0 12px;font-size:14px;line-height:1.5}.awds ul{margin:6px 0 10px;padding-left:18px}.awds small{color:#8a6a3a;display:block}.awdsb{background:#2B2B2B;color:#fff;border:0;border-radius:10px;padding:10px 14px;font:inherit;font-weight:700;cursor:pointer;margin-bottom:4px}
+.afab{position:fixed;right:max(16px,calc(50% - 215px + 16px));bottom:calc(20px + env(safe-area-inset-bottom));z-index:25;background:#2B2B2B;color:#fff;border:0;border-radius:28px;padding:14px 20px;font:inherit;font-size:16px;font-weight:700;box-shadow:0 4px 14px rgba(0,0,0,.25);cursor:pointer}
+.acards{padding-bottom:84px}   /* 맨 아래 카드가 ＋ 만들기 버튼에 가리지 않게 */
+@media(max-width:360px){.afab{padding:12px 16px;font-size:15px}}
+.apick{width:100%;font:inherit;font-size:16px;padding:10px;border:1px solid #bbb;border-radius:10px;background:#fff}
+.abar{position:fixed;left:0;right:0;bottom:0;z-index:30;background:#fff;padding:10px 16px calc(12px + env(safe-area-inset-bottom))}
   .abar .in{max-width:398px;margin:0 auto;display:flex;gap:10px}
   .abar .abtn{flex:1;height:50px;font-size:16px}
   .asub{font-size:14px;margin-top:4px}
@@ -953,7 +959,7 @@ const N={TWC:5,TPG:9,TPA:3,THA:6,TPP:10,TPV:7,TPD:7,'TPD-1':0,'TPD & TPD-1':7,TP
   TPH:10,TPT:9,TPW:10,TMA:3,TPQ:11,TPX:5,TPO:5,
   TMX:9,TMP:8,TMG:8,TMB:7,TPF:4,'TPF-1':0,TP1:5,TM1:8};
 
-const SEEDV=22;
+const SEEDV=23;
 const APP_VER='3.0';
 
 /* 반별 명단 — 시간표에서 읽음. 틀린 이름은 아래 ROSTER에서 고치면 됩니다. */
@@ -1112,6 +1118,19 @@ function merge(old){
         pattern:['영단어·뜻 둘 다'], ul:'Day', noprint:true, sure:true, off:false
       });
     });
+  }
+
+  // TPF-1은 TPF와 합쳐져서 TPF 한 반 (2026-12-29)
+  if((old.v||0)<23){
+    const A='TPF-1', B='TPF', T=new Date(Date.now()+9*3600e3).toISOString().slice(0,10);
+    const live=i=>!i.off&&!(i.until&&i.until<=T);
+    const hasB=(old.items||[]).some(i=>i.cls===B&&i.kind==='seq'&&live(i));
+    (old.items||[]).forEach(i=>{ if(i.cls!==A)return;
+      if(i.kind==='seq'&&hasB){ if(live(i))i.until=T }      // 같은 단어시험이 TPF에도 있으니 TPF-1 쪽은 오늘로 끝
+      else i.cls=B });                                        // 그 밖의 시험 · 재시험 기록은 TPF로
+    if(old.roster&&old.roster[A]){ const r=old.roster[B]=old.roster[B]||[]; old.roster[A].forEach(n=>{ if(r.indexOf(n)<0)r.push(n) }); delete old.roster[A] }
+    old.removedCls=(old.removedCls||[]).filter(x=>x!==A).concat([A]);   // 반 목록에서도 TPF-1 빼기
+    ['cnote','books','teachers'].forEach(k=>{ const m=old[k]; if(m&&m[A]!=null){ if(m[B]==null)m[B]=m[A]; delete m[A] } });
   }
 
   // 자체교재 반 순서를 한 번에 맞춤
@@ -2806,7 +2825,7 @@ async function ttjLoad(){
       if(k&&k.id===c.id){ ttj=ttjCheck(JSON.parse(k.txt)); ttjId=c.id; TTM[c.id]=ttj } else ttjErr='시간표를 못 불러왔어요 — 인터넷 연결을 확인해 주세요';
     }catch(e2){ ttjErr='시간표를 못 불러왔어요' }
   }
-  ttjBusy=false; if(tab==='tt'||tab==='cal'||tab==='msg')render();
+  ttjBusy=false; if(tab==='tt'||tab==='cal'||tab==='msg'||tab==='day'||tab==='st')render();
 }
 function ttGet(id,done){              // 번호로 시간표 하나 가져오기 (있으면 바로, 없으면 받아 와서 다시 그림)
   if(!id)return null; if(TTM[id])return TTM[id];
@@ -5618,23 +5637,43 @@ const afull=s=>s+'('+AWK[parse(s).getDay()]+')';
 const arname=n=>((n||1)>1?(n||1)+'차 ':'')+'재시험';
 
 /* ── 반 · 시험 찾기 ── */
-function aTT(){ return (ttj&&ttj.classes)?ttj:((TT_BUILTIN&&TT_BUILTIN.now)||{classes:[]}) }
+function aTTD(d){   // 그 날짜에 쓰는 시간표 (기간별 → 임시 → 계획 → 지금). 아직 못 받았으면 null
+  try{ if(typeof ttEnsure==='function')ttEnsure() }catch(e){}
+  const k=ttWhich(d||sel), c=cfg[k];
+  if(!c||!c.id) return (TT_BUILTIN&&TT_BUILTIN.now)||{classes:[]};
+  if(ttjId===c.id&&ttj&&ttj.classes&&!ttj._comp) return ttj;
+  if(TTM[c.id]) return TTM[c.id];
+  if(c.id.indexOf('local:')===0){ try{ return TTM[c.id]=ttjCheck(ttLocal(c.id)) }catch(e){ return (TT_BUILTIN&&TT_BUILTIN.now)||{classes:[]} } }
+  try{ const x=JSON.parse(localStorage.getItem('ttj-cache'+ttCK(k))||'null'); if(x&&x.id===c.id) return TTM[c.id]=ttjCheck(JSON.parse(x.txt)) }catch(e){}
+  if(aTTD.err[c.id]) return null;
+  if(!aTTD.busy[c.id]){ aTTD.busy[c.id]=1; const id=c.id;
+    (id.indexOf('data:')===0?Promise.resolve().then(()=>dataTxt(id)):fetch(imgSrc(id)).then(r=>{ if(!r.ok)throw new Error(r.status); return r.text() }))
+      .then(t=>{ TTM[id]=ttjCheck(JSON.parse(t)); try{ localStorage.setItem('ttj-cache'+ttCK(k),JSON.stringify({id,txt:t})) }catch(e){} })
+      .catch(()=>{ aTTD.err[id]=1; setTimeout(()=>{ delete aTTD.err[id] },30000) })
+      .then(()=>{ delete aTTD.busy[id]; if(tab==='day'||tab==='cal'||tab==='st')render() }) }
+  return null }
+aTTD.busy={}; aTTD.err={};
+function aTTOr(d){ return aTTD(d)||(ttj&&ttj.classes&&!ttj._comp?ttj:null)||(TT_BUILTIN&&TT_BUILTIN.now)||{classes:[]} }   // 못 받았을 때 대신 쓸 것
+function aTT(){ return aTTOr(sel) }
 function aItemCls(key,fallback){ const it=cfg.items.find(i=>AN(i.cls)===key); if(it)return it.cls;
   const r=Object.keys(cfg.roster||{}).find(c=>AN(c)===key); return r||String(fallback||key).replace(/\s*\+\s*/g,' & ') }
-function aInfo(key,name){ const c=aTT().classes.find(x=>AN(x.name)===key);
+function aInfo(key,name,d){ d=d||sel; const c=aTTOr(d).classes.find(x=>AN(x.name)===key);
   const o={key,name:name||(c&&c.name)||key,start:'',end:'',days:'',t:''};
   if(c){ const days=['월','화','수','목','금','토'].filter(k=>c.days.some(x=>x.day===k)); o.days=days.join('');
-    const d0=c.days.find(x=>x.day===AWK[parse(sel).getDay()])||c.days[0]||{periods:[]}, ps=(d0.periods||[]).filter(p=>p.kind!=='break');
+    const d0=c.days.find(x=>x.day===AWK[parse(d).getDay()])||c.days[0]||{periods:[]}, ps=(d0.periods||[]).filter(p=>p.kind!=='break');
     o.start=(ps[0]||{}).start||''; o.end=(ps[ps.length-1]||{}).end||''; o.t=c.homeroom||(ps[0]||{}).teacher||'' }
   o.cls=aItemCls(key,o.name); o.t=teacherOf(o.cls)||o.t; return o }
 function aKeyOf(cls,d){   // 시험의 반 이름 → 그날 시간표의 반 (예: 월요일 TPD 시험 → 시간표 'TPD+TPD-1' 카드)
-  const k=AN(cls), wk=AWK[parse(d).getDay()], tt=aTT().classes.filter(c=>c.days.some(x=>x.day===wk));
+  const k=AN(cls), wk=AWK[parse(d).getDay()], tt=aTTOr(d).classes.filter(c=>c.days.some(x=>x.day===wk));
   if(tt.some(c=>AN(c.name)===k))return k;
   const ps=k.split('+'), hit=tt.find(c=>{ const q=AN(c.name).split('+'); return ps.every(x=>q.includes(x)) });
   return hit?AN(hit.name):k }
 function aClasses(d){
   const wk=AWK[parse(d).getDay()], out={};
-  aTT().classes.forEach(c=>{ if(c.days.some(x=>x.day===wk)){ const k=AN(c.name); out[k]=aInfo(k,c.name) } });
+  aTTOr(d).classes.forEach(c=>{ if(c.days.some(x=>x.day===wk)){ const k=AN(c.name); out[k]=aInfo(k,c.name,d) } });
+  // 시간표에 그 날 수업이 없어도, 그 날 볼 시험이 있거나 답지가 올라가 있으면 카드를 보여 줌 (시험이 안 보여서 놓치지 않게)
+  try{ forDate(d).forEach(r=>{ if(r.kind==='retest'||AHIDE[r.kind])return; const k=aKeyOf(r.cls,d); if(!out[k]){ const o=aInfo(k); o.noTT=1; out[k]=o } });
+    Object.keys(((logs[d.slice(0,7)]||{})[d])||{}).forEach(id=>{ if(!aHas(d,id))return; const it=cfg.items.find(i=>i.id===id); if(!it||it.kind==='retest')return; const k=aKeyOf(it.cls,d); if(!out[k]){ const o=aInfo(k); o.noTT=1; out[k]=o } }) }catch(e){}
   return Object.values(out).sort((a,b)=>(a.start||'99').localeCompare(b.start||'99')||cidx(a.cls)-cidx(b.cls)||a.name.localeCompare(b.name)) }
 function aAllClasses(){ const out={}; aTT().classes.forEach(c=>{ out[AN(c.name)]=c.name }); allClasses().forEach(c=>{ const k=AN(c); if(!out[k])out[k]=c });
   return Object.keys(out).map(k=>({key:k,name:out[k]})).sort((a,b)=>cidx(aItemCls(a.key))-cidx(aItemCls(b.key))||a.name.localeCompare(b.name)) }
@@ -5727,11 +5766,42 @@ function aExBox(r,d,own){
 function aOffLine(x){ const how=x.how, p=how.split(':'), r=x.r;
   const w=how==='next'?'다음 수업으로 미룸':how==='none'?'이번만 안 봄':how==='stop'?'이제 안 봄':p[0]==='pause'?(amd(p[2]||sel)+'부터 다시 봄 · 쉬는 중'):p[0]==='date'?amd(p[1]||sel)+'로 옮김':p[0]==='by'?'밀림':'안 봄';
   return '<div class="aoff" data-aex="'+r.it.id+'|'+sel+'"><b>'+esc(aText(r,sel))+'</b> — '+esc(w)+'</div>' }
-function aTTFor(d){ try{ if(typeof ttEnsure==='function'&&!ttEnsure())return; const k=ttWhich(d); if(TTS!==k||!ttj){ ttUse(k); if((!ttj||ttjId!==TC().id)&&!aTTFor.b){ aTTFor.b=1; Promise.resolve(ttjLoad()).then(()=>{ aTTFor.b=0; render() }) } } }catch(e){} }
+function aTTFor(d){ return; try{ if(typeof ttEnsure==='function'&&!ttEnsure())return; const k=ttWhich(d), want=(cfg[k]||{}).id; if(TTS!==k||!ttj||(want&&ttjId!==want)){ if(TTS!==k)ttUse(k); if((!ttj||ttjId!==TC().id)&&!aTTFor.b){ aTTFor.b=1; Promise.resolve(ttjLoad()).then(()=>{ aTTFor.b=0; render() }) } } }catch(e){} }
+function aWdsGap(d){   // 이 날짜의 시간표(지금/계획)와 요일이 다른 고정 시험들
+  const k=ttWhich(d); if(k!=='ttj'&&k!=='ttplan')return null;
+  const T=aTTD(d); if(!T)return null;
+  const today=ymd(new Date()), F=k==='ttplan'?cfg.ttplan.from:today; if(d<today)return null;
+  const W=['일','월','화','수','목','금','토'], out=[];
+  cfg.items.forEach(it=>{ if(it.kind!=='seq'||it.off||it.once||(it.until&&it.until<=F))return;
+    if(it.from&&it.from>F)return;
+    const ps=AN(it.cls).split('+'), cs=T.classes.filter(c=>{ const q=AN(c.name).split('+'); return ps.every(x=>q.includes(x)) });
+    if(!cs.length)return;   // 시간표에 없는 반은 카드에 따로 경고가 뜸 — 여기서 시험을 끝내지 않음
+    const cw=[...new Set([].concat(...cs.map(c=>c.days.map(x=>W.indexOf(x.day)))))].filter(w=>w>=1&&w<=6).sort();
+    const ow=(it.wds||[]).slice().sort();
+    if(ow.every(w=>cw.includes(w)))return;   // 수업 있는 날에만 시험 → 괜찮음 (수업은 있는데 시험은 안 보는 요일은 그대로 둠)
+    const nw=ow.filter(w=>cw.includes(w)), n=Math.min(ow.length,cw.length);   // 수업 없는 요일만 빼고, 시험 횟수는 될 수 있는 만큼 유지
+    cw.forEach(w=>{ if(nw.length<n&&!nw.includes(w))nw.push(w) }); nw.sort();
+    out.push({it,F,nw,ow,lab:(x=>x.map(w=>W[w]).join(''))}) });
+  return out.length?out:null }
+function aWdsFix(G){   // 지난 기록은 그대로 두고, 적용일부터 새 요일로 이어 감 (번호는 순서대로 계속)
+  G.forEach(({it,F,nw})=>{
+    if(!nw.length){ it.until=F; return }
+    const cp=Object.assign(JSON.parse(JSON.stringify(it)),{id:'k'+Date.now()+Math.floor(Math.random()*1000),wds:nw,from:F,anchor:F,phase:seqIndex(it,F)});
+    delete cp.until; cp.book=bookOfItem(it,F)||it.book;
+    cp.skip=(it.skip||[]).filter(x=>x>=F); cp.hide=(it.hide||[]).filter(x=>x>=F);
+    if(it.anchor&&it.anchor>=F){ Object.assign(it,{wds:nw}); return }   // 아직 시작 전이면 요일만 바꿈
+    it.until=F; cfg.items.push(cp) }) }
 function aList(){ aTTFor(sel);
   let h='<label class="asearch">'+AI.search+'<input id="aq" placeholder="반 검색 (예: TPG, 티피지)" value="'+esc(AQ)+'">'+(AQ?'<button type="button" class="aqx" id="aqx" aria-label="검색어 지우기">'+AI.xs+'</button>':'')+'</label>';
   if(isHol(sel))h+='<div class="ahol"><b>'+esc(holName(sel)||'공휴일')+'</b> · 학원 쉬는 날이라 매주 시험은 안 나와요.</div>';
   const q=AQ.replace(/\s+/g,'').toUpperCase(), hit=c=>!q||akeys(c).some(k=>k&&k.includes(q));
+  if(!aTTD(sel)){ const c0=cfg[ttWhich(sel)]||{}; if(!aTTD.err[c0.id]) return h+'<div class="aempty">시간표를 불러오는 중이에요…</div>';
+    h+='<div class="ahol">⚠ 이 날 시간표를 못 불러와서 지금 시간표로 보여 줘요. 인터넷 연결을 확인해 주세요.</div>' }
+  const G=aWdsGap(sel);
+  if(G){ const F=G[0].F;
+    h+='<div class="awds"><b>⚠ 시간표와 고정 시험 요일이 달라요</b>'+(F>ymd(new Date())?' <small>('+esc(amd(F))+'부터 쓰는 시간표 기준)</small>':'')
+      +'<ul>'+G.map(g=>'<li><b>'+esc(g.it.cls)+'</b> '+esc(g.it.book||'')+' — 시험 '+esc(g.lab(g.ow)||'없음')+' → '+'<b>'+esc(g.lab(g.nw))+'</b> <small style="display:inline">(시간표 수업 요일)</small>'+'</li>').join('')+'</ul>'
+      +'<button class="awdsb" data-afixwd="1">'+esc(amd(F))+'부터 시간표 요일에 맞추기</button><small>지난 기록과 Day 번호는 그대로 이어져요</small></div>' }
   const rts=aRetests(sel).filter(r=>hit(aInfo(AN(r.cls))));
   const cs=aClasses(sel).filter(hit);
   if(q&&!cs.length&&!rts.length) return h+'<div class="aempty">찾는 반이 없어요.</div>';
@@ -5746,7 +5816,7 @@ function aList(){ aTTFor(sel);
     const extra=rows.some(r=>!aIsFix(r));   // 매주 시험 말고 넣은 시험이 있으면 추가 칸은 안 나옴 (상자에서 수정)
     const nox=!rows.length&&!!((((logs[sel.slice(0,7)]||{})[sel]||{})['nox:'+c.key]||{}).no);   // 오늘 시험 없음 체크
     const aHas=r=>aIsFix(r)||aImgs(sel,r.it.id).length||String(entry(sel,r.it.id).memo||'').trim()||(r.it.once&&r.it.kind==='set'&&r.it.label&&r.it.label!=='답지'), up=rows.filter(aHas).length, band=nox?'':(rows.length&&up===rows.length?' st-g':' st-r');   // 고정(매주) 시험 · 글만 적은 시험도 올린 걸로 봄 · 시험지(답지) 다 올림=초록 · 안 올린 게 있으면=빨강
-    h+='<div class="acard'+(nox?' done':'')+band+'"><button class="agear" data-acls="'+c.key+'" aria-label="반 설정">'+AI.gear+'</button><div class="acn">'+esc(c.name)+' · '+headcount(c.cls)+'명 <span>('+esc(c.t||'담임')+')</span></div>'
+    h+='<div class="acard'+(nox?' done':'')+band+'">'+(c.noTT?'<div class="anott">⚠ 이 날 시간표에는 수업이 없는 반인데 시험이 있어요. 시간표를 확인해 주세요.</div>':'')+'<button class="agear" data-acls="'+c.key+'" aria-label="반 설정">'+AI.gear+'</button><div class="acn">'+esc(c.name)+' · '+headcount(c.cls)+'명 <span>('+esc(c.t||'담임')+')</span></div>'
       +(c.start?'<div class="act">'+esc(c.start)+'-'+esc(c.end)+'&nbsp; '+esc(c.days)+'</div>':'')
       +(nt?'<div class="act">특이사항: '+esc(nt.split('\n')[0])+'</div>':'')
       +rows.map(r=>aExBox(r,sel)).join('')+off.map(aOffLine).join('')
@@ -5756,7 +5826,7 @@ function aList(){ aTTFor(sel);
   return h+'</div>' }
 
 /* ── 시험 추가 (+) ── */
-function aMeets(cls,d){ const k=AN(cls), wk=AWK[parse(d).getDay()], tt=aTT().classes;   // 이 반이 이 날 수업하나 (시간표 기준)
+function aMeets(cls,d){ const k=AN(cls), wk=AWK[parse(d).getDay()], tt=aTTOr(d).classes;   // 이 반이 이 날 수업하나 (시간표 기준)
   let c=tt.find(x=>AN(x.name)===k); if(!c){ const ps=k.split('+'); c=tt.find(x=>{ const q=AN(x.name).split('+'); return ps.every(y=>q.includes(y)) }) }
   if(c) return c.days.some(x=>x.day===wk);
   const w=parse(d).getDay(); return cfg.items.some(i=>AN(i.cls)===k&&!i.once&&(i.wd===w||(i.wds||[]).includes(w))) }
@@ -5764,13 +5834,20 @@ function aDates(cls,base,k){ const today=ymd(new Date()), o=[]; let d=base;   //
   if(aMeets(cls,d)&&!isHol(d))o.push(d);
   for(let i=0;i<60&&o.length<k;i++){ d=shift(d,1); if(aMeets(cls,d)&&!isHol(d))o.push(d) }
   return o.map(x=>[x,x===today?'오늘':amd(x)]) }
-function aNext(cls,from,k){ const it=cfg.items.filter(i=>AN(i.cls)===AN(cls)&&!i.once), c=aTT().classes.find(x=>AN(x.name)===AN(cls)), o=[]; let d=from;
-  for(let i=0;i<40&&o.length<k;i++){ d=shift(d,1); const wk=AWK[parse(d).getDay()];
+function aNext(cls,from,k){ const it=cfg.items.filter(i=>AN(i.cls)===AN(cls)&&!i.once), o=[]; let d=from;
+  for(let i=0;i<40&&o.length<k;i++){ d=shift(d,1); const wk=AWK[parse(d).getDay()], c=aTTOr(d).classes.find(x=>AN(x.name)===AN(cls));
     const meets=c?c.days.some(x=>x.day===wk):it.some(x=>x.wd===parse(d).getDay()||(x.wds||[]).includes(parse(d).getDay()));
     if(meets&&!isHol(d))o.push(d) } return o }
-function aAddScr(){ const S=acur(), rows=aRows(S.key,sel), today=ymd(new Date());
+function aPickCls(S){ const today=aClasses(sel).map(c=>c.key), all=aAllClasses();
+  const opt=(k,n)=>'<option value="'+esc(k)+'"'+(S.key===k?' selected':'')+'>'+esc(n)+'</option>';
+  return '<div class="abox"><div class="alab">어느 반 시험인가요</div><select class="apick" data-apkc="1"><option value="">반 고르기</option>'
+    +(today.length?'<optgroup label="이 날 수업 있는 반">'+today.map(k=>opt(k,(all.find(x=>x.key===k)||{name:k}).name)).join('')+'</optgroup>':'')
+    +'<optgroup label="다른 반">'+all.filter(x=>today.indexOf(x.key)<0).map(x=>opt(x.key,x.name)).join('')+'</optgroup></select></div>' }
+function aAddScr(){ const S=acur();
+  if(S.pick&&!S.key) return '<div class="ahd"><button class="abk" data-aback>‹</button><h1>'+esc(amd(sel))+' 시험 추가</h1></div>'+aPickCls(S);
+  const rows=aRows(S.key,sel), today=ymd(new Date());
   const chips=aDates(S.key,sel<today?today:sel,4), other=!chips.some(x=>x[0]===S.date);
-  let h='<div class="ahd"><button class="abk" data-aback>‹</button><h1>'+esc(S.name)+' 시험추가</h1></div>';
+  let h='<div class="ahd"><button class="abk" data-aback>‹</button><h1>'+esc(S.name)+' 시험추가</h1></div>'+(S.pick?aPickCls(S):'');
   if(rows.length){ h+='<div class="abox"><div class="alab">어느 시험에 넣을까요</div><div class="awch">'
      +rows.map(r=>'<button class="achip'+(S.target===r.it.id?' on':'')+'" data-atg="'+r.it.id+'">'+(aIsFix(r)?'매주 · ':'')+esc(aText(r,sel))+(aImgs(sel,r.it.id).length?' (답지 '+aImgs(sel,r.it.id).length+'장 있음)':'')+'</button>').join('')
      +'<button class="achip'+(S.target==='new'?' on':'')+'" data-atg="new">＋ 새 시험</button></div></div>' }
@@ -5926,7 +6003,7 @@ render=function(){
   try{
     if(c.s==='add')H=aAddScr(); else if(c.s==='ex')H=aExScr(); else if(c.s==='cls')H=aClsScr(); else if(c.s==='fx')H=aFxScr(); else if(c.s==='ed')H=aEdScr();
     else{ H=(tab==='doc'||tab==='msg')?'<div class="ahd"><button class="abk" data-atab="day">‹</button><h1>'+(tab==='doc'?'서류':'문자 (테스트)')+'</h1></div>':aTop();
-      H+= tab==='day'?aList():tab==='tt'?viewTime():tab==='cal'?viewCal():tab==='st'?viewSt():tab==='doc'?viewDocs():tab==='msg'?viewMsg():aList() }
+      H+= (tab==='day'?'<button class="afab" data-afab="1">＋ 만들기</button>':'')+(tab==='day'?aList():tab==='tt'?viewTime():tab==='cal'?viewCal():tab==='st'?viewSt():tab==='doc'?viewDocs():tab==='msg'?viewMsg():aList()) }
   }catch(err){ console.error(err); H=renderErr(err) }
   H+=aOverlay();
   document.body.classList.toggle('aw',c.s!=='list'||tab==='day'||tab==='doc'||tab==='msg'); document.body.classList.toggle('asub',c.s!=='list'); document.body.classList.toggle('att',c.s==='list'&&tab==='tt');
@@ -5972,6 +6049,10 @@ function aWire(){
   /* 카드 */
   on('[data-acls]',b=>ago({s:'cls',key:b.dataset.acls}));
   on('[data-ttcls]',b=>{ const all=aAllClasses(); let k=b.dataset.ttcls; if(!k||!all.some(x=>x.key===k))k=k||((all[0]||{}).key); if(!k)return; ttPop=''; ago({s:'cls',key:k}) });
+  on('[data-afixwd]',stop(async b=>{ if(b.dataset.sure!=='1'){ b.dataset.sure='1'; b.textContent='정말 바꿀까요? 한 번 더 누르세요'; return }
+    const G=aWdsGap(sel); if(!G)return; aWdsFix(G); await saveCfg(); render(); asay('고정 시험 요일을 시간표에 맞췄어요') }));
+  on('[data-afab]',stop(()=>ago({s:'add',key:'',name:'',cls:'',pick:1,target:'new',date:sel,files:[],text:'',err:false})));
+  document.querySelectorAll('[data-apkc]').forEach(el=>el.onchange=()=>{ const S=acur(), k=el.value; if(!k)return; const c=aInfo(k); S.key=k; S.name=c.name; S.cls=c.cls; S.target='new'; S.date=sel; render() });
   on('[data-aplus]',stop(b=>{ const k=b.dataset.aplus, c=aInfo(k), rows=aRows(k,sel);
     ago({s:'add',key:k,name:c.name,cls:c.cls,target:'new',date:sel,files:[],text:'',err:false}) }));
   on('[data-aex]',stop(b=>{ const [id,d]=b.dataset.aex.split('|'); aExOpen(id,d) }));
@@ -6045,7 +6126,7 @@ function aWire(){
   on('[data-arm]',b=>{ acur().files.splice(+b.dataset.arm,1); render() });
   on('[data-aview]',b=>{ const fs=acur().files; if(fs[+b.dataset.aview])openLb(null,null,fs.map((f,j)=>({src:f.url,name:'답지_'+(j+1)})),+b.dataset.aview) });
   on('[data-aedi]',b=>{ acur().edq=[]; aEdOpen(+b.dataset.aedi) });
-  on('[data-aup]',async()=>{ const S=acur(); if(S.busy)return; if(!aOk(S)){ S.err=true; render(); return }
+  on('[data-aup]',async()=>{ const S=acur(); if(S.pick&&!S.key){ asay('먼저 어느 반 시험인지 골라 주세요'); return } if(S.busy)return; if(!aOk(S)){ S.err=true; render(); return }
     S.busy=true; render();
     try{ const ids=await aUpload(S.files), txt=String(S.text||'').trim();
       if(S.target!=='new'){ const e=entry(sel,S.target); if(ids.length)e.imgs=(e.imgs||[]).concat(ids); if(txt)e.memo=[e.memo,txt].filter(Boolean).join('\n'); await saveLog(sel.slice(0,7)) }
