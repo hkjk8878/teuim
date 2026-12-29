@@ -961,7 +961,7 @@ const N={TWC:5,TPG:9,TPA:3,THA:6,TPP:10,TPV:7,TPD:7,'TPD-1':0,'TPD & TPD-1':7,TP
   TPH:10,TPT:9,TPW:10,TMA:3,TPQ:11,TPX:5,TPO:5,
   TMX:9,TMP:8,TMG:8,TMB:7,TPF:4,'TPF-1':0,TP1:5,TM1:8};
 
-const SEEDV=23;
+const SEEDV=24;
 const APP_VER='3.0';
 
 /* 반별 명단 — 시간표에서 읽음. 틀린 이름은 아래 ROSTER에서 고치면 됩니다. */
@@ -1045,7 +1045,7 @@ function merge(old){
   const dedup={}, kept=[];
   (old.items||[]).forEach(i=>{
     const k2=skeyOf(i);
-    if(/^[umkr]/.test(i.id||'')){ kept.push(i); return }   // 직접 넣은 건 그대로
+    if(/^[umkr]/.test(i.id||'')||(old.v||0)>=22){ kept.push(i); return }   // 직접 넣은 건 그대로 · v22부터는 정리 안 함
     if(dedup[k2])return;
     dedup[k2]=1; kept.push(i);
   });
@@ -1067,13 +1067,13 @@ function merge(old){
     if(nm&&!keepName[i.cls])keepName[i.cls]=nm;
   });
   const seqCls={}; fresh.items.filter(i=>i.kind==='seq').forEach(i=>seqCls[i.cls]=1);
-  old=Object.assign({}, old, {items:(old.items||[]).filter(i=>!(
+  old=Object.assign({}, old, {items:(old.items||[]).filter(i=>(old.v||0)>=22||!(
     (seqCls[i.cls] && i.noprint && i.kind!=='seq' && !i.once)   // 자체교재 반의 옛 항목
     || (i.cls==='TP1'&&i.kind==='blank'&&i.wd===4)))});
   // 같은 반에 '순서대로'가 둘 이상이면 하나만 남김
   const seenSeq={};
   old=Object.assign({}, old, {items:(old.items||[]).filter(i=>{
-    if(i.kind!=='seq')return true;
+    if(i.kind!=='seq'||(old.v||0)>=22)return true;   // v22부터는 손대지 않음 (끝난 것 + 지금 것이 같이 있는 게 정상)
     if(seenSeq[i.cls])return false;
     seenSeq[i.cls]=1; return true;
   })});
@@ -1133,6 +1133,32 @@ function merge(old){
     if(old.roster&&old.roster[A]){ const r=old.roster[B]=old.roster[B]||[]; old.roster[A].forEach(n=>{ if(r.indexOf(n)<0)r.push(n) }); delete old.roster[A] }
     old.removedCls=(old.removedCls||[]).filter(x=>x!==A).concat([A]);   // 반 목록에서도 TPF-1 빼기
     ['cnote','books','teachers'].forEach(k=>{ const m=old[k]; if(m&&m[A]!=null){ if(m[B]==null)m[B]=m[A]; delete m[A] } });
+  }
+
+  // 2026-12-29 v23 때 지워진 고정 시험 되살리기: 끝난 고정 시험만 남고 이어지는 게 없는 반
+  if((old.v||0)<24){
+    const T=new Date(Date.now()+9*3600e3).toISOString().slice(0,10), items=old.items=old.items||[], known={};
+    items.forEach(i=>known[i.id]=1);
+    const orphan={}; try{ Object.keys(logs||{}).forEach(mo=>Object.keys(logs[mo]||{}).forEach(d=>Object.keys(logs[mo][d]||{}).forEach(id=>{ if(!known[id])(orphan[id]=orphan[id]||[]).push(d) }))) }catch(e){}
+    const ofCls={}; items.forEach(i=>{ if(typeof i.from==='string'&&!known[i.from]&&i.from.length>3&&!/^\d{4}-/.test(i.from))ofCls[i.from]=normCls(i.cls) });
+    const live=i=>!i.off&&!(i.until&&i.until<=T), D0='2026-10-20', BK={TPF:'워드마스터 수능 2000',TP1:'뜯중 1800',TM1:'뜯중 1800'};
+    const dead={}; (old.removedCls||[]).forEach(c=>dead[normCls(c)]=1);
+    const by={}; items.filter(i=>i.kind==='seq'&&!i.once).forEach(i=>(by[i.cls]=by[i.cls]||[]).push(i));
+    const reb=[];
+    Object.keys(by).forEach(c=>{ if(dead[normCls(c)])return; const S=by[c]; if(S.some(live))return;
+      const L=S.slice().sort((a,b)=>(b.until||'').localeCompare(a.until||''))[0]; if(!L||!L.until||L.off)return;
+      const U=L.until, wd=L.wds||[];
+      let cand=Object.keys(orphan).filter(id=>(!ofCls[id]||ofCls[id]===normCls(c))&&orphan[id].every(d=>d>=U)&&orphan[id].some(d=>wd.indexOf(parse(d).getDay())>=0));
+      const sure=cand.filter(id=>ofCls[id]===normCls(c)); if(sure.length)cand=sure;   // 재시험이 가리키는 원래 시험 번호로 반을 확인
+      const v22=U===D0&&BK[c];
+      if(!cand.length&&!v22)return;                 // 이어지던 기록이 없으면 정말 끝낸 시험 — 그대로 둠
+      let it;
+      if(v22) it={cls:c,kind:'seq',book:L.book||BK[c],books:L.books,wds:[2,4],anchor:D0,from:D0,base:2,phase:0,pattern:['영단어·뜻 둘 다'],ul:'Day',noprint:true,sure:true,off:false};
+      else { it=JSON.parse(JSON.stringify(L)); delete it.until; it.from=U; it.anchor=U; it.phase=seqIndex(L,U); it.skip=(L.skip||[]).filter(x=>x>=U); it.hide=(L.hide||[]).filter(x=>x>=U) }
+      it.rebuilt=T; reb.push({it,cand}) });
+    reb.forEach(r=>{ const own=r.cand.filter(id=>reb.filter(x=>x.cand.indexOf(id)>=0).length===1);
+      r.it.id=own.length===1?own[0]:'r'+Math.random().toString(36).slice(2,9); items.push(r.it) });
+    if(reb.length)old.rebuiltAt=T;
   }
 
   // 자체교재 반 순서를 한 번에 맞춤
@@ -1444,12 +1470,20 @@ const imgSrc=v=> v.indexOf('data:')===0 ? v : WORKER+'/img?id='+v;
 async function load(){
   try{
     const st = await pullAll();
+    let rescued=0;
+    try{ const loc=JSON.parse(localStorage.getItem('tracker')||'null'), lc=loc&&loc.cfg, sc=st.cfg;
+      if(WORKER&&lc&&sc&&(lc.v||0)<23&&(sc.v||0)>=23&&!sc.rescued){
+        const T=new Date(Date.now()+9*3600e3).toISOString().slice(0,10), have={}; (sc.items||[]).forEach(i=>have[i.id]=1);
+        (lc.items||[]).forEach(i=>{ if(i.kind!=='seq'||i.once||have[i.id]||i.cls==='TPF-1')return; if(i.off||(i.until&&i.until<=T&&!(st.logs&&JSON.stringify(st.logs).indexOf('"'+i.id+'"')>=0)))return;
+          sc.items=(sc.items||[]).filter(x=>!(x.rebuilt&&x.cls===i.cls)); sc.items.push(i); rescued++ });
+        if(rescued)sc.rescued=T } }catch(e){}
     base = clone(st);
     if(st.logs) logs = st.logs;
     if(st.cfg && st.cfg.v===SEEDV) cfg = st.cfg;
     else if(st.cfg && st.cfg.v>SEEDV) cfg = st.cfg;           // 이 기기 앱이 더 옛날 — 손대지 않음
     else if(st.cfg){ cfg = merge(st.cfg); await pushAll(); }  // 내용은 그대로, 새것만 더함
     else { cfg = seed(); await pushAll(); }
+    if(rescued){ await pushAll(); setTimeout(()=>toast('이 기기에 남아 있던 고정 시험 '+rescued+'개를 되살렸어요'),1500) }
   }catch(e){
     memory = true;
     toast('저장소에 연결 못 했어요 — 이 화면에서만 유지됩니다');
