@@ -3836,8 +3836,14 @@ async function alCall(j,to){
   const title=j.text.split('\n')[0].slice(0,40);
   for(let i=0;i<to.length;i+=100){
     const rc=to.slice(i,i+100).join(',');
-    if(j.type==='MMS'){ const o=await ttClassImg(j.ci); await AL.mcp.callTool('Aligo','send_mms',{receivers:rc,message:j.text,title,image_base64:await blob64(o.blob)},{cache:false}) }
-    else await AL.mcp.callTool('Aligo','send_sms',{receivers:rc,message:j.text,title},{cache:false});
+    if(j.type==='MMS'&&!AL.noMms){
+      try{ const o=await ttClassImg(j.ci); await AL.mcp.callTool('Aligo','send_mms',{receivers:rc,message:j.text,title,image_base64:await blob64(o.blob)},{cache:false}); continue }
+      catch(e){ if(/unknown tool|send_mms|not_in_manifest|not in manifest/i.test(String(e&&e.message)+' '+(e&&e.code)))AL.noMms=1; else throw e } }
+    let msg=j.text;
+    if(j.type==='MMS'){   // 그림 문자 대신: 그림 링크를 붙인 장문
+      if(j.link==null){ j.link=''; try{ if(WORKER&&!PREVIEW){ const o=await ttClassImg(j.ci), id=await upImg(await blob64(o.blob)); j.link=WORKER+'/img?id='+encodeURIComponent(id) } }catch(e){ j.link='' } }
+      if(j.link)msg=j.text+'\n\n▶ 시간표 보기: '+j.link }
+    await AL.mcp.callTool('Aligo','send_sms',{receivers:rc,message:msg,title},{cache:false});
   }
 }
 async function alLogAdd(rows){
@@ -3857,7 +3863,7 @@ async function alSend(jobs,test){
   toast(test?(ok?'내 번호로 보냈어요':'시험 발송 실패 — '+(AL.lastErr||'이유를 알 수 없어요')):'보냄 '+ok+'건('+ppl+'명)'+(fail?' · 실패 '+fail+'건 — '+(AL.lastErr||''):''));
 }
 function sendBar(jobs){
-  const ppl=jobs.reduce((a,j)=>a+j.to.length,0), mms=jobs.filter(j=>j.type==='MMS').reduce((a,j)=>a+j.to.length,0), cost=mms*60+(ppl-mms)*26;
+  const ppl=jobs.reduce((a,j)=>a+j.to.length,0), mms=AL.noMms?0:jobs.filter(j=>j.type==='MMS').reduce((a,j)=>a+j.to.length,0), cost=mms*60+(ppl-mms)*26;
   const off=!AL.mcp||AL.busy||!ppl;
   return '<div class="msgsum"><b>'+jobs.length+'건 · 학부모 '+ppl+'명</b><span>예상 '+cost.toLocaleString()+'원 (부가세 별도 · 사진 문자 약 60원 · 장문 약 26원)</span>'
     +'<div class="chips alsend"><input data-almy="1" inputmode="tel" placeholder="내 번호 (시험용)" value="'+esc(AL.my)+'">'
