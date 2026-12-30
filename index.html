@@ -3631,8 +3631,11 @@ function alErr(e){
   return '알리고 연결 중 문제가 생겼어요'+(c?' ('+c+')':'');
 }
 const alStop=['server_not_connected','server_not_found','needs_reauth','approval_required','not_in_manifest','server_unavailable','upstream_error','blocked_by_policy'];
-const phoneOk=p=>/^01[016789]\d{7,8}$/.test(String(p||'').replace(/\D/g,''));
-const phoneN=p=>String(p||'').replace(/\D/g,'');
+const phoneN=p=>{ let d=String(p||'').replace(/\.0+$/,'').replace(/\D/g,'');
+  if(/^821[016789]\d{7,8}$/.test(d))d='0'+d.slice(2);          // +82 10-…
+  else if(/^1[016789]\d{7,8}$/.test(d))d='0'+d;                // 엑셀이 앞 0을 뗀 번호
+  return d };
+const phoneOk=p=>/^01[016789]\d{7,8}$/.test(phoneN(p));
 
 /* 학부모 번호: data/users/<나>/contacts (원장님 본인만 읽음) */
 const CT={list:null,at:'',sets:[],loading:false}; let ctDate='';   // ctDate: 문자 보낼 날짜 (그 날 기준 반 명단)
@@ -3714,8 +3717,8 @@ function xlsxLib(){ if(window.XLSX)return Promise.resolve(window.XLSX); if(XLSXp
   return XLSXp }
 const CTF=[['name','학생 이름',1],['cls','반',0],['parent','학부모 연락처',1],['parent2','학부모 연락처 2',0],['kid','학생 연락처',0],['status','상태(재원·휴원)',0]];
 const CTRX={name:/^(원생|학생)?\s*(명|이름|성명)$|원생명|학생명|^이름|^성명/,cls:/반|클래스|class|강좌|수강/i,
-  parent:/(학부모|보호자|부모|어머니|모친|母|엄마).*(연락처|전화|휴대|핸드폰|핸펀|폰|번호|HP|H\.P)|^학부모$|보호자/i,
-  parent2:/(아버지|부친|父|아빠).*(연락처|전화|휴대|핸드폰|핸펀|폰|번호|HP|H\.P)/i,kid:/(학생|원생|본인).*(연락처|전화|휴대|핸드폰|핸펀|폰|번호|HP|H\.P)/i,status:/상태|재원|구분/};
+  parent:/(학부모|보호자|부모|어머니|모친|母|엄마).*(연락처|전화|휴대|핸드폰|핸펀|폰|번호|HP|H\.P)|^학부모$|보호자|^모\s*(연락처|전화|휴대|핸드폰|핸펀|폰|번호|HP|H\.P)/i,
+  parent2:/(아버지|부친|父|아빠).*(연락처|전화|휴대|핸드폰|핸펀|폰|번호|HP|H\.P)|^부\s*(연락처|전화|휴대|핸드폰|핸펀|폰|번호|HP|H\.P)/i,kid:/(학생|원생|본인).*(연락처|전화|휴대|핸드폰|핸펀|폰|번호|HP|H\.P)/i,status:/상태|재원|구분/};
 async function ctRead(file){
   const X=await xlsxLib(), wb=X.read(await file.arrayBuffer(),{type:'array'});
   const sh=wb.Sheets[wb.SheetNames[0]], rows=X.utils.sheet_to_json(sh,{header:1,defval:'',raw:false}).map(r=>r.map(v=>String(v).trim()));
