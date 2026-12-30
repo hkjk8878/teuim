@@ -836,7 +836,8 @@ var PV=window.PV||null;
   .aopts small{display:block;font-weight:400;color:#666;font-size:12px}
   .anote{font-size:13px;color:#555;margin-top:6px}
   .adel{display:block;margin:24px auto 0;border:none;background:none;color:#E0382D;text-decoration:underline;font-size:15px;cursor:pointer;font-family:inherit}
-  .stpick{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 8px}.stpk{border:1px solid #C9C8BC;background:#fff;border-radius:14px;padding:4px 10px;font:inherit;font-size:13px;cursor:pointer}.stpk.on{background:#2B2B2B;color:#fff;border-color:#2B2B2B}.sth .strn{margin-left:6px}.stmk2,.stflag{display:block;background:#FFF7E6;border-color:#F5C27A}.stmk2 .btn{margin:6px 0}.stflag div{font-size:13px;margin:4px 0}.stnewc{display:flex;align-items:center;justify-content:center;min-height:60px}
+  .stsug{display:flex;flex-direction:column;gap:4px;margin:-2px 0 8px}.stsg{text-align:left;border:1px solid #E2E1D6;background:#fff;border-radius:8px;padding:6px 10px;font:inherit;font-size:14px;cursor:pointer}.stsg small{color:#6E6D62}.stsgn{color:#6E6D62;font-size:12px}
+.stpick{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 8px}.stpk{border:1px solid #C9C8BC;background:#fff;border-radius:14px;padding:4px 10px;font:inherit;font-size:13px;cursor:pointer}.stpk.on{background:#2B2B2B;color:#fff;border-color:#2B2B2B}.sth .strn{margin-left:6px}.stmk2,.stflag{display:block;background:#FFF7E6;border-color:#F5C27A}.stmk2 .btn{margin:6px 0}.stflag div{font-size:13px;margin:4px 0}.stnewc{display:flex;align-items:center;justify-content:center;min-height:60px}
 .sbbox{display:block}.sbbox label{margin-right:8px}.sbh{display:flex;gap:8px;align-items:baseline;margin-bottom:6px}.sbh small{color:#6E6D62;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.sbt{width:100%;margin:8px 0}.sbt td,.sbt th{padding:3px 6px;font-size:13px;text-align:left}.sbt select{font:inherit;font-size:13px;background:#fff}.sbt td:nth-child(3){white-space:nowrap}.sbg{background:#FFF1B8}.clsp span{white-space:nowrap}
 .arsn{font-size:12px;color:#8a6a3a;font-weight:500}.astu.ro span{display:inline-block;padding:6px 10px;margin:0 6px 6px 0;border-radius:16px;background:#F1F1EE;font-size:14px}
 .awds{background:#FFF4E5;border:1px solid #F5C27A;border-radius:12px;padding:12px 14px;margin:0 0 12px;font-size:14px;line-height:1.5}.awds ul{margin:6px 0 10px;padding-left:18px}.awds small{color:#8a6a3a;display:block}.awdsb{background:#2B2B2B;color:#fff;border:0;border-radius:10px;padding:10px 14px;font:inherit;font-weight:700;cursor:pointer;margin-bottom:4px}
@@ -3353,7 +3354,7 @@ function viewSt(){
   const chip=(c)=>{ const i=L.indexOf(c), ok=phoneOk(c.parent)||phoneOk(c.parent2), out=ctOut(c);
     return '<button class="stc'+(ok?'':' nop')+(out?' out':'')+'" data-sted="'+i+'" title="'+esc([c.parent,c.kid].filter(Boolean).join(' / '))+'">'+esc(c.name)+(out?' <small>'+esc(c.status)+'</small>':'')+'</button>' };
   const edBox=(name)=>{ if(!stEd||stEd.cls!==name)return ''; const c=stEd.i>=0?L[stEd.i]:{name:'',cls:[name],parent:'',parent2:'',kid:'',status:''};
-    return '<div class="sted"><div class="ttf"><label>이름<input data-ste="name" value="'+esc(c.name)+'"></label><label>반 <small>(눌러서 고르기 · 여러 반 가능)</small><input data-ste="cls" list="stcls" value="'+esc((c.cls||[]).join(', '))+'"></label>'
+    return '<div class="sted"><div class="ttf"><label>이름<input data-ste="name" value="'+esc(c.name)+'"'+(stEd.i<0?' data-stnm="1" autocomplete="off" placeholder="이름을 쓰면 기존 학생이 떠요"':'')+'></label>'+(stEd.i<0?'<div class="stsug" id="stsug"></div>':'')+'<label>반 <small>(눌러서 고르기 · 여러 반 가능)</small><input data-ste="cls" list="stcls" value="'+esc((c.cls||[]).join(', '))+'"></label>'
       +'<div class="stpick">'+cls.map(x=>'<button class="stpk'+((c.cls||[]).some(y=>nmKey(y).toUpperCase()===nmKey(x.name).toUpperCase())?' on':'')+'" data-stpk="'+esc(x.name)+'">'+esc(x.name)+'</button>').join('')+'</div>'
       +'<label>학부모 번호<input data-ste="parent" value="'+esc(c.parent||'')+'"></label><label>학생 번호<input data-ste="kid" value="'+esc(c.kid||'')+'"></label><label>상태<input data-ste="status" value="'+esc(c.status||'')+'" placeholder="비우면 재원"></label></div>'
       +'<datalist id="stcls">'+cls.map(x=>'<option value="'+esc(x.name)+'">').join('')+'</datalist>'
@@ -4707,6 +4708,26 @@ function wire(){ try{ ttFit() }catch(e){}
   document.querySelectorAll('[data-sted]').forEach(b=>b.onclick=()=>{ const i=+b.dataset.sted, card=b.closest('.stcard'), nm=card&&card.classList.contains('lost')?'__lost':(card.querySelector('.sth b')||{}).textContent; stEd={i,cls:nm}; render() });
   document.querySelectorAll('[data-stadd]').forEach(b=>b.onclick=()=>{ stEd={i:-1,cls:b.dataset.stadd}; render() });
   document.querySelectorAll('[data-stno]').forEach(b=>b.onclick=()=>{ stEd=null; render() });
+  document.querySelectorAll('[data-stnm]').forEach(inp=>{ const box=document.getElementById('stsug'); if(!box)return;
+    let L=null, all=[];
+    const prep=()=>{ if(L)return; L=stCur(); const seen={};   // 처음 쓸 때 모음
+      const add=(c,where)=>{ const k=ctBase(c.name)+'|'+phoneN(c.parent||c.parent2||c.kid); if(seen[k]){ seen[k].where.push(where); return } const x={c,where:[where],k}; seen[k]=x; all.push(x) };
+      L.forEach(c=>add(c,'이 명단'));
+      (CT.sets||[]).filter(x=>x.from!==stSel).forEach(x=>(x.list||[]).forEach(c=>add(c,ttMd(x.from)+'부터')));
+      if(stSel)(CT.list||[]).forEach(c=>add(c,'지금')) };
+    const here=stEd.cls;
+    const show=()=>{ prep(); const q=nmKey(inp.value); if(!q){ box.innerHTML=''; return }
+      const M=all.filter(x=>ctBase(x.c.name).indexOf(ctBase(q))>=0).slice(0,8); window.__stSug=M;
+      box.innerHTML=M.length?M.map((x,i)=>{ const inL=L.findIndex(c=>ctBase(c.name)+'|'+phoneN(c.parent||c.parent2||c.kid)===x.k), ph=phoneN(x.c.parent||x.c.parent2||'');
+        return '<button class="stsg" data-stsg="'+i+'"><b>'+esc(x.c.name)+'</b> <small>'+esc((x.c.cls||[]).join(', ')||'반 없음')+(ph?' · '+esc(ph.slice(-4)):' · 번호 없음')+(inL>=0?' · 이 명단에 있음':' · '+esc(x.where[0]))+'</small></button>' }).join('')+'<small class="stsgn">누르면 번호 · 상태를 그대로 가져와요</small>':'<small class="stsgn">처음 보는 이름이에요 — 새 학생으로 넣어요</small>';
+      box.querySelectorAll('[data-stsg]').forEach(b=>b.onclick=()=>{ const x=window.__stSug[+b.dataset.stsg], c=x.c, set=(k,v)=>{ const e=document.querySelector('[data-ste="'+k+'"]'); if(e)e.value=v||'' };
+        const inL=L.findIndex(y=>ctBase(y.name)+'|'+phoneN(y.parent||y.parent2||y.kid)===x.k);
+        let cls, oldc=[]; if(inL>=0){ stEd.i=inL; oldc=(L[inL].cls||[]).filter(y=>nmKey(y).toUpperCase()!==nmKey(here).toUpperCase()); cls=here&&here!=='__lost'?[here]:(L[inL].cls||[]).slice() }   // 이 명단에 있으면 그 학생을 이 반으로 옮김 (전반)
+        else { cls=here&&here!=='__lost'?[here]:(c.cls||[]); stEd.p2=c.parent2||'' }                                                     // 다른 기간 학생 → 정보는 그대로, 반은 이 반으로
+        set('name',c.name); set('parent',c.parent); set('kid',c.kid); set('status',c.status); set('cls',cls.join(', '));
+        document.querySelectorAll('[data-stpk]').forEach(p=>p.classList.toggle('on',cls.some(y=>nmKey(y).toUpperCase()===nmKey(p.dataset.stpk).toUpperCase())));
+        box.innerHTML='<small class="stsgn">✓ '+esc(c.name)+' 정보를 가져왔어요'+(inL>=0&&oldc.length?' · '+esc(oldc.join(', '))+' → '+esc(here)+' 로 옮겨요 (두 반 다 다니면 위에서 '+esc(oldc.join(', '))+'도 켜세요)':'')+'</small>' }) };
+    inp.oninput=show; setTimeout(()=>inp.focus(),30) });
   document.querySelectorAll('[data-stpk]').forEach(b=>b.onclick=()=>{ const inp=document.querySelector('[data-ste="cls"]'); if(!inp)return; const v=b.dataset.stpk;
     let a=inp.value.split(/[,，]/).map(x=>x.trim()).filter(Boolean); const i=a.findIndex(x=>nmKey(x).toUpperCase()===nmKey(v).toUpperCase());
     if(i>=0)a.splice(i,1); else a.push(v); inp.value=a.join(', '); b.classList.toggle('on',i<0) });
@@ -4731,7 +4752,7 @@ function wire(){ try{ ttFit() }catch(e){}
     await saveCfg(); stNc=false; render(); toast('새 반을 만들었어요 — 학생 카드에서 ＋ 로 넣어 주세요') });
   const stCur=()=>{ const L=(stSel?((CT.sets||[]).find(x=>x.from===stSel)||{}).list:CT.list)||[]; return L.map(x=>Object.assign({},x)) };
   document.querySelectorAll('[data-stsave]').forEach(b=>b.onclick=async()=>{ const v=k=>((document.querySelector('[data-ste="'+k+'"]')||{}).value||'').trim(), L=stCur();
-    const c={name:v('name'),cls:v('cls').split(/[,，]/).map(x=>x.trim()).filter(Boolean),parent:v('parent'),parent2:stEd.i>=0?(L[stEd.i].parent2||''):'',kid:v('kid'),status:v('status')};
+    const c={name:v('name'),cls:v('cls').split(/[,，]/).map(x=>x.trim()).filter(Boolean),parent:v('parent'),parent2:stEd.i>=0?(L[stEd.i].parent2||''):(stEd.p2||''),kid:v('kid'),status:v('status')};
     if(!c.name)return toast('이름을 넣어 주세요'); if(stEd.i>=0)L[stEd.i]=c; else L.push(c);
     try{ await ctWrite(stSel||'',L); stEd=null; render(); toast('저장했어요') }catch(e){ toast('저장하지 못했어요') } });
   document.querySelectorAll('[data-stx]').forEach(b=>b.onclick=async()=>{ if(b.dataset.sure!=='1'){ b.dataset.sure='1'; b.textContent='정말 뺄까요?'; return } const L=stCur(); L.splice(stEd.i,1);
